@@ -9,9 +9,10 @@
     Shell.ForegroundColor="{DynamicResource AppText}"
     Shell.TitleColor="{DynamicResource AppText}">
 
-    <!-- Գլխավոր էջը զինվորի տախտակն է։ Հին տեսակների էջը (MainPage) բացվում է «Բոլոր խնդիրները» կոճակով։ -->
+    <!-- Հիմնական էջը երեք ներդիրով (աշխարհներ, գլխավոր, կարգավորումներ) և մեր սեփական ներքևի գոտով։
+         Հին տեսակների էջը (MainPage) բացվում է գլխավոր ներդիրի «Բոլոր խնդիրները» կոճակով։ -->
     <ShellContent
-        ContentTemplate="{DataTemplate pages:HomePage}"
-        Route="HomePage" />
+        ContentTemplate="{DataTemplate pages:MainTabsPage}"
+        Route="MainTabsPage" />
 
 </Shell>

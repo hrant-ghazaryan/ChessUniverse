@@ -23,6 +23,17 @@
   <data name="Home_NoNewPuzzles" xml:space="preserve"><value>You've solved every puzzle. New ones are on the way.</value></data>
   <data name="Home_AllPuzzles" xml:space="preserve"><value>All puzzles</value></data>
 
+  <data name="Tab_Worlds" xml:space="preserve"><value>Worlds</value></data>
+  <data name="Tab_Home" xml:space="preserve"><value>Home</value></data>
+
+  <data name="Worlds_Title" xml:space="preserve"><value>Worlds</value></data>
+  <data name="Worlds_Subtitle" xml:space="preserve"><value>Your path from world to world</value></data>
+  <data name="World_Name" xml:space="preserve"><value>World {0}</value></data>
+  <data name="World_Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="World_Current" xml:space="preserve"><value>Current · {0}</value></data>
+  <data name="World_CurrentBadge" xml:space="preserve"><value>Current</value></data>
+  <data name="World_LockedAfter" xml:space="preserve"><value>Opens after World {0}</value></data>
+
   <data name="Home_Title" xml:space="preserve"><value>Chess puzzles</value></data>
   <data name="Home_Subtitle" xml:space="preserve"><value>Choose a puzzle type</value></data>
 

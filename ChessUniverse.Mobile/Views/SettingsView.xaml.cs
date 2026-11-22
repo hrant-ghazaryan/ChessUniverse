@@ -1,17 +1,18 @@
 using ChessUniverse.Library.Enums;
+using ChessUniverse.Mobile.Controls;
 using ChessUniverse.Mobile.Localization;
 using ChessUniverse.Mobile.Settings;
 
-namespace ChessUniverse.Mobile.Pages;
+namespace ChessUniverse.Mobile.Views;
 
-// Կարգավորումների էջ. լեզու, խաղալու կողմ, տախտակի թեմա և կենդանի նախադիտում։
+// Կարգավորումների ներդիր. լեզու, խաղալու կողմ, տախտակի թեմա և կենդանի նախադիտում։
 //
 // Ամեն ընտրություն անմիջապես պահվում է SettingsService-ում (Preferences),
 // հետո RefreshSelection()-ը թարմացնում է, թե որ կոճակն է ընդգծված, և նախադիտումը։
 //
 // Էջի գույները գալիս են ընտրված թեմայից. XAML-ը օգտագործում է DynamicResource-ներ,
 // իսկ կոդում ստեղծված կոճակները գունավորվում են RefreshSelection-ում՝ theme.Palette-ից։
-public partial class SettingsPage : ContentPage
+public partial class SettingsView : ContentView, ITabView
 {
     private readonly SettingsService _settings = SettingsService.Instance;
     private readonly List<Label> _themeNames = [];
@@ -21,7 +22,7 @@ public partial class SettingsPage : ContentPage
     private readonly List<(PlayerSidePreference Side, Border View)> _sideButtons = [];
     private readonly List<(BoardTheme Theme, Border View)> _themeCards = [];
 
-    public SettingsPage()
+    public SettingsView()
     {
         InitializeComponent();
 
@@ -29,6 +30,12 @@ public partial class SettingsPage : ContentPage
         BuildSideOptions();
         BuildThemeOptions();
         RefreshSelection();
+    }
+
+    public Task ShowAsync()
+    {
+        RefreshSelection();
+        return Task.CompletedTask;
     }
 
     private void BuildLanguageOptions()

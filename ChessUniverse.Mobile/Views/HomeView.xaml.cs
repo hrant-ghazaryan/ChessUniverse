@@ -3,18 +3,18 @@ using ChessUniverse.Library.Enums;
 using ChessUniverse.Library.Progress;
 using ChessUniverse.Mobile.Controls;
 using ChessUniverse.Mobile.Localization;
+using ChessUniverse.Mobile.Pages;
 using ChessUniverse.Mobile.Progress;
 using ChessUniverse.Mobile.Settings;
 
-namespace ChessUniverse.Mobile.Pages;
+namespace ChessUniverse.Mobile.Views;
 
-// Գլխավոր էջ. կենտրոնում խաղացողի զինվորն է տախտակի վրա, իսկ վերևում՝ նրա դիրքը
+// Գլխավոր ներդիր. կենտրոնում խաղացողի զինվորն է տախտակի վրա, իսկ վերևում՝ նրա դիրքը
 // («Աշխարհ 1 · A2»), որը նաև խաղացողի մակարդակն է։
 //
-// Էջը ինքը ոչինչ չի հաշվում. ամեն ինչ գալիս է ProgressService.Journey-ից։
-// Ամեն անգամ էջը երևալիս (օր. խնդիր լուծելուց հետո վերադառնալիս) Refresh-ը թարմացնում է
-// տեքստերը, իսկ տախտակը անիմացիայով տեղափոխում է զինվորին նոր վանդակ։
-public partial class HomePage : ContentPage
+// Սա ContentView է, ոչ թե էջ. այն ապրում է MainTabsPage-ի մեջ։ ContentView-ն չունի OnAppearing,
+// դրա համար MainTabsPage-ը ինքն է կանչում ShowAsync()-ը, երբ ներդիրը երևում է։
+public partial class HomeView : ContentView, ITabView
 {
     private static readonly PieceType[] PromotionPieces =
         [PieceType.Queen, PieceType.Rook, PieceType.Bishop, PieceType.Knight];
@@ -22,15 +22,14 @@ public partial class HomePage : ContentPage
     private readonly ProgressService _progress = ProgressService.Instance;
     private bool _busy;
 
-    public HomePage()
+    public HomeView()
     {
         InitializeComponent();
         BuildPromotionChoices();
     }
 
-    protected override async void OnAppearing()
+    public async Task ShowAsync()
     {
-        base.OnAppearing();
         await _progress.LoadAsync();
         await RefreshAsync();
     }
@@ -99,16 +98,14 @@ public partial class HomePage : ContentPage
         }
     }
 
+    // ContentView-ն ինքը նավիգացիայի ստեկ չունի, դրա համար էջերը բացում ենք Shell-ի միջոցով։
     private async void OnContinueClicked(object? sender, EventArgs e)
     {
         if (_progress.NextPuzzle() is ChessPuzzle next)
-            await Navigation.PushAsync(new PuzzleBoardPage(next));
+            await Shell.Current.Navigation.PushAsync(new PuzzleBoardPage(next));
     }
-
-    private async void OnSettingsClicked(object? sender, EventArgs e) =>
-        await Navigation.PushAsync(new SettingsPage());
 
     // Հին «տեսակ → բարդություն → ցուցակ» ճանապարհը մնում է հասանելի։
     private async void OnAllPuzzlesClicked(object? sender, EventArgs e) =>
-        await Navigation.PushAsync(new MainPage());
+        await Shell.Current.Navigation.PushAsync(new MainPage());
 }

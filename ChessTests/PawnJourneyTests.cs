@@ -110,6 +110,10 @@ public sealed class PawnJourneyTests
         Assert.Equal(2, journey.World);
         Assert.Equal("A2", journey.SquareName);
         Assert.Empty(journey.Promotions);
+
+        IReadOnlyList<PieceType> firstWorld = Assert.Single(journey.CompletedWorlds);
+        Assert.Equal(8, firstWorld.Count);
+        Assert.All(firstWorld, piece => Assert.Equal(PieceType.Queen, piece));
     }
 
     [Fact]

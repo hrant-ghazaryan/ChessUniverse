@@ -20,6 +20,7 @@ public sealed class PawnJourney
 
     private readonly HashSet<int> _solvedPuzzles = [];
     private readonly List<PieceType> _promotions = [];
+    private readonly List<IReadOnlyList<PieceType>> _completedWorlds = [];
 
     public int World { get; private set; } = 1;
 
@@ -29,6 +30,10 @@ public sealed class PawnJourney
 
     // Այս աշխարհում արդեն փոխակերպված խաղաքարերը՝ ֆայլերի հերթականությամբ (a, b, ...)։
     public IReadOnlyList<PieceType> Promotions => _promotions;
+
+    // Ավարտված աշխարհների 8-րդ շարքերը (աշխարհ 1, 2, ...)։ Աշխարհների էջը սրանով է ցույց տալիս,
+    // թե ինչպես է անցել ամեն աշխարհը։
+    public IReadOnlyList<IReadOnlyList<PieceType>> CompletedWorlds => _completedWorlds;
 
     public bool IsAwaitingPromotion => Rank == PromotionRank;
 
@@ -91,6 +96,7 @@ public sealed class PawnJourney
 
         if (File == FileCount - 1)
         {
+            _completedWorlds.Add(_promotions.ToArray());   // պատճեն, որովհետև _promotions-ը մաքրվելու է
             World++;
             File = 0;
             _promotions.Clear();

@@ -1,14 +1,12 @@
 <?xml version="1.0" encoding="utf-8" ?>
-<ContentPage
+<ContentView
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:loc="clr-namespace:ChessUniverse.Mobile.Localization"
     xmlns:controls="clr-namespace:ChessUniverse.Mobile.Controls"
-    x:Class="ChessUniverse.Mobile.Pages.SettingsPage"
-    Title="{loc:Translate Settings_Title}"
-    BackgroundColor="{DynamicResource AppBackground}">
+    x:Class="ChessUniverse.Mobile.Views.SettingsView">
 
-    <ContentPage.Resources>
+    <ContentView.Resources>
         <Style x:Key="SectionTitle" TargetType="Label">
             <Setter Property="FontSize" Value="14" />
             <Setter Property="TextColor" Value="{DynamicResource AppTextMuted}" />
@@ -20,14 +18,16 @@
             <Setter Property="StrokeShape" Value="RoundRectangle 12" />
             <Setter Property="Padding" Value="4" />
         </Style>
-    </ContentPage.Resources>
+    </ContentView.Resources>
 
     <ScrollView>
-        <!-- Ընտրության կոճակները ստեղծվում են կոդում (SettingsPage.xaml.cs), իսկ այստեղ միայն տեղերն են։ -->
+        <!-- Ընտրության կոճակները ստեղծվում են կոդում (SettingsView.xaml.cs), իսկ այստեղ միայն տեղերն են։ -->
         <VerticalStackLayout
-            Padding="20,8,20,32"
+            Padding="20,24,20,32"
             Spacing="8"
             MaximumWidthRequest="480">
+
+            <Label Text="{loc:Translate Settings_Title}" FontSize="22" FontAttributes="Bold" TextColor="{DynamicResource AppText}" />
 
             <Label Text="{loc:Translate Settings_Language}" Style="{StaticResource SectionTitle}" />
             <Border Style="{StaticResource OptionGroup}">
@@ -50,4 +50,4 @@
                 HorizontalOptions="Center" />
         </VerticalStackLayout>
     </ScrollView>
-</ContentPage>
+</ContentView>

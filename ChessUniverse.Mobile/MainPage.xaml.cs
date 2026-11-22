@@ -18,11 +18,6 @@ public partial class MainPage : ContentPage
         BindingContext = new PuzzleCategoriesViewModel();
     }
 
-    private async void OnSettingsClicked(object? sender, EventArgs e)
-    {
-        await Navigation.PushAsync(new SettingsPage());
-    }
-
     private async void OnCategorySelectionChanged(
     object? sender,
     SelectionChangedEventArgs e)

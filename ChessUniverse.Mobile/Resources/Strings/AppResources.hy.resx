@@ -18,6 +18,17 @@
   <data name="Home_NoNewPuzzles" xml:space="preserve"><value>Բոլոր խնդիրները լուծված են։ Նորերը շուտով կավելանան։</value></data>
   <data name="Home_AllPuzzles" xml:space="preserve"><value>Բոլոր խնդիրները</value></data>
 
+  <data name="Tab_Worlds" xml:space="preserve"><value>Աշխարհներ</value></data>
+  <data name="Tab_Home" xml:space="preserve"><value>Գլխավոր</value></data>
+
+  <data name="Worlds_Title" xml:space="preserve"><value>Աշխարհներ</value></data>
+  <data name="Worlds_Subtitle" xml:space="preserve"><value>Քո ճանապարհը աշխարհից աշխարհ</value></data>
+  <data name="World_Name" xml:space="preserve"><value>Աշխարհ {0}</value></data>
+  <data name="World_Completed" xml:space="preserve"><value>Ավարտված</value></data>
+  <data name="World_Current" xml:space="preserve"><value>Ընթացիկ · {0}</value></data>
+  <data name="World_CurrentBadge" xml:space="preserve"><value>Ընթացիկ</value></data>
+  <data name="World_LockedAfter" xml:space="preserve"><value>Կբացվի Աշխարհ {0}-ից հետո</value></data>
+
   <data name="Home_Title" xml:space="preserve"><value>Շախմատային խնդիրներ</value></data>
   <data name="Home_Subtitle" xml:space="preserve"><value>Ընտրիր խնդրի տեսակը</value></data>
 
