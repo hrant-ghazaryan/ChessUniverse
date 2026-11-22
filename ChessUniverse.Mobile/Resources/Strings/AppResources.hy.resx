@@ -47,6 +47,25 @@
   <data name="Puzzle_Incorrect" xml:space="preserve"><value>Սա ճիշտ քայլը չէ։ Կրկին փորձիր։</value></data>
   <data name="Puzzle_Invalid" xml:space="preserve"><value>Այս քայլը հնարավոր չէ։</value></data>
   <data name="Puzzle_Error" xml:space="preserve"><value>Խնդիր առաջացավ։</value></data>
+  <data name="Puzzle_WhiteToMove" xml:space="preserve"><value>Սպիտակները քայլում են</value></data>
+  <data name="Puzzle_BlackToMove" xml:space="preserve"><value>Սևերը քայլում են</value></data>
+  <data name="Puzzle_GoalMateIn" xml:space="preserve"><value>Մատ տուր {0} քայլում</value></data>
+  <data name="Puzzle_SelectPiece" xml:space="preserve"><value>Ընտրիր խաղաքար՝ հպելով կամ քաշելով</value></data>
+  <data name="Puzzle_Opponent" xml:space="preserve"><value>Ճիշտ է։ Հակառակորդը պատասխանում է…</value></data>
+  <data name="Puzzle_KeepGoing" xml:space="preserve"><value>Շարունակիր</value></data>
+  <data name="Puzzle_Mate" xml:space="preserve"><value>Մատ</value></data>
+  <data name="Puzzle_Hint" xml:space="preserve"><value>Օգնություն</value></data>
+  <data name="Puzzle_Restart" xml:space="preserve"><value>Նորից</value></data>
+  <data name="Puzzle_HintPiece" xml:space="preserve"><value>Այս խաղաքարով է պետք քայլել</value></data>
+  <data name="Puzzle_HintMove" xml:space="preserve"><value>Ահա ամբողջ քայլը</value></data>
+  <data name="Puzzle_PawnWillMove" xml:space="preserve"><value>Լուծումը կտանի զինվորիդ {0} → {1}</value></data>
+  <data name="Puzzle_PawnStays" xml:space="preserve"><value>Օգնությամբ լուծելիս զինվորը մնում է {0}-ում</value></data>
+  <data name="Puzzle_Practice" xml:space="preserve"><value>Արդեն լուծված է։ Սա մարզում է։</value></data>
+  <data name="Puzzle_PawnMoved" xml:space="preserve"><value>Զինվորը քայլեց {0} → {1}</value></data>
+  <data name="Puzzle_PawnStayed" xml:space="preserve"><value>Զինվորը մնաց {0}-ում</value></data>
+  <data name="Puzzle_Home" xml:space="preserve"><value>Գլխավոր</value></data>
+  <data name="Puzzle_Next" xml:space="preserve"><value>Հաջորդ</value></data>
+  <data name="Puzzle_ChoosePromotion" xml:space="preserve"><value>Ընտրիր փոխակերպումը</value></data>
 
   <data name="Settings_Title" xml:space="preserve"><value>Կարգավորումներ</value></data>
   <data name="Settings_Language" xml:space="preserve"><value>Լեզու</value></data>

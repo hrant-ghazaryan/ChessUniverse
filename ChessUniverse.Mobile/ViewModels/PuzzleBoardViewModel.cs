@@ -1,4 +1,3 @@
-using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using ChessUniverse.Library;
@@ -9,165 +8,232 @@ using ChessUniverse.Mobile.Progress;
 
 namespace ChessUniverse.Mobile.ViewModels;
 
+// Խաղացողի մեկ փորձի արդյունքը։ Էջը սրանով գիտի, թե ինչ անիմացիա ցույց տալ.
+//   BoardAfterPlayer — տախտակը խաղացողի քայլից հետո, մինչև հակառակորդի պատասխանը;
+//   Replies          — հակառակորդի պատասխանները (քայլը և տախտակը դրանից հետո);
+//   Restarted        — սխալ փոխակերպումից հետո խնդիրը վերադարձվեց սկզբնական դիրքին։
+public sealed record MoveAttempt(
+    PuzzleMoveStatus Status,
+    ChessBoard? BoardAfterPlayer = null,
+    IReadOnlyList<(MoveInfo Move, ChessBoard Board)>? Replies = null,
+    bool Restarted = false);
+
+// Մեկ խնդրի վիճակը. սեսիան (կանոնները), սխալները, օգնությունը և էկրանի տեքստերը։
+// Անիմացիաները և տախտակի նկարելը էջինն են. ViewModel-ը չգիտի, թե ինչպես է այն ցույց տրվում։
 public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
 {
+    private readonly ChessPuzzle _puzzle;
     private readonly ChessPuzzleSession _session;
-    private readonly int _puzzleId;
-    private readonly bool _hasNextPuzzle;
-    private int _mistakes;   // սխալ քայլերի քանակը. որոշում է գնահատականը (!! կամ !)
-    private BoardSquareViewModel? _selectedSquare;
+    private readonly ProgressService _progress = ProgressService.Instance;
+    private readonly LocalizationService _loc = LocalizationService.Instance;
+
+    private int _mistakes;
+    private bool _assisted;
+    private int _hintLevel;
+    private MoveInfo? _hintMove;
     private string _statusMessage;
+    private string _pawnText = string.Empty;
+
+    // puzzle-ը արդեն պատրաստված է խաղացողի կողմի համար (տես PuzzleTransform.ForSide)։
+    public PuzzleBoardViewModel(ChessPuzzle puzzle)
+    {
+        _puzzle = puzzle;
+        _session = new ChessPuzzleSession(puzzle);
+        _statusMessage = _loc["Puzzle_SelectPiece"];
+
+        Title = PuzzleTexts.PuzzleTitle(puzzle);
+        TurnText = _loc[puzzle.ActiveTurn == PieceColor.White ? "Puzzle_WhiteToMove" : "Puzzle_BlackToMove"];
+        GoalText = PuzzleTexts.Goal(puzzle.Category);
+
+        UpdatePawnText();
+    }
 
     public string Title { get; }
 
-    // Խաղացողի գույնը այս խնդրում (կարող է լինել սև, եթե կարգավորումներում այդպես է ընտրված)։
+    public string TurnText { get; }
+
+    public string GoalText { get; }
+
+    public int PuzzleId => _puzzle.Id;
+
     public PieceColor PlayerColor => _session.PlayerColor;
 
-    public ObservableCollection<BoardSquareViewModel> Squares { get; }
+    public ChessBoard Board => _session.Board;
 
-    public bool IsNextButtonVisible =>
-        _session.IsCompleted && _hasNextPuzzle;
+    public bool IsCompleted => _session.IsCompleted;
+
+    public bool IsAssisted => _assisted;
+
+    public int HintLevel => _hintLevel;
+
+    public MoveInfo? HintMove => _hintMove;
+
+    public SolveGrade Grade =>
+        _assisted ? SolveGrade.Assisted : _mistakes == 0 ? SolveGrade.Brilliant : SolveGrade.Good;
+
+    // «!!» առանց սխալի, «!» սխալներով, «✓» օգնությամբ։
+    public string GradeText => Grade switch
+    {
+        SolveGrade.Brilliant => "!!",
+        SolveGrade.Good => "!",
+        _ => "✓",
+    };
 
     public string StatusMessage
     {
         get => _statusMessage;
-        private set
-        {
-            _statusMessage = value;
-            OnPropertyChanged();
-        }
+        private set => SetField(ref _statusMessage, value);
     }
 
-    // puzzle-ը արդեն պատրաստված է խաղացողի կողմի համար (տես PuzzleTransform.ForSide)։
-    public PuzzleBoardViewModel(
-        ChessPuzzle puzzle,
-        bool hasNextPuzzle)
+    public string PawnText
     {
-        Title = PuzzleTexts.PuzzleTitle(puzzle);
-        _session = new ChessPuzzleSession(puzzle);
-        _puzzleId = puzzle.Id;
-        _hasNextPuzzle = hasNextPuzzle;
-        _statusMessage = LocalizationService.Instance[
-            puzzle.ActiveTurn == PieceColor.White ? "Puzzle_SelectWhite" : "Puzzle_SelectBlack"];
-        Squares = [];
+        get => _pawnText;
+        private set => SetField(ref _pawnText, value);
+    }
 
-        for (int row = 0; row < 8; row++)
+    public bool IsOwnPiece(PiecePosition position) =>
+        !IsCompleted && Board[position]?.Color == PlayerColor;
+
+    public IReadOnlyList<PiecePosition> GetLegalTargets(PiecePosition from) =>
+        _session.GetLegalMoves(from);
+
+    public void ShowSelectTarget() => StatusMessage = _loc["Puzzle_SelectTarget"];
+
+    public void ShowInvalid() => StatusMessage = _loc["Puzzle_Invalid"];
+
+    public MoveAttempt Attempt(PiecePosition from, PiecePosition to, PieceType? promotion)
+    {
+        int step = _session.CurrentStep;
+        PuzzleMoveResult result = _session.TryMove(new MoveInfo(from, to) { PromotionType = promotion });
+
+        bool restarted = false;
+
+        if (result.Status == PuzzleMoveStatus.PromotionRequired && promotion is PieceType chosen)
         {
-            for (int col = 0; col < 8; col++)
+            result = _session.PromotePawn(chosen);
+
+            // Սխալ փոխակերպման դեպքում խաղը մնում է «կիսատ» քայլով. վերադառնում ենք սկզբին։
+            if (result.Status == PuzzleMoveStatus.IncorrectMove)
             {
-                Squares.Add(new BoardSquareViewModel(row, col));
+                _session.Restart();
+                restarted = true;
             }
         }
 
-        RefreshBoard();
-    }
-
-    public void SelectSquare(BoardSquareViewModel square)
-    {
-        if (_session.IsCompleted)
-            return;
-
-        if (_selectedSquare is null)
+        switch (result.Status)
         {
-            Piece? piece = _session.Board[square.Row, square.Col];
+            case PuzzleMoveStatus.IncorrectMove:
+                _mistakes++;
+                StatusMessage = _loc["Puzzle_Incorrect"];
+                OnGradeChanged();
+                return new MoveAttempt(PuzzleMoveStatus.IncorrectMove, Restarted: restarted);
 
-            if (piece?.Color != _session.PlayerColor)
-            {
-                StatusMessage = LocalizationService.Instance["Puzzle_SelectOwnPiece"];
-                return;
-            }
+            case PuzzleMoveStatus.CorrectMove or PuzzleMoveStatus.Completed:
+                _hintLevel = 0;
+                _hintMove = null;
+                OnPropertyChanged(nameof(HintLevel));
 
-            _selectedSquare = square;
-            square.IsSelected = true;
-            StatusMessage = LocalizationService.Instance["Puzzle_SelectTarget"];
-            return;
-        }
+                // Հակառակորդի պատասխանները. քայլերը լուծումից են, տախտակները՝ սեսիայից։
+                var replies = result.AutomaticMoveResults
+                    .Select((reply, i) => (_puzzle.SolutionMoves[step + 1 + i], reply.Board))
+                    .ToList();
 
-        MoveInfo move = new(
-            new PiecePosition(_selectedSquare.Row, _selectedSquare.Col),
-            new PiecePosition(square.Row, square.Col));
+                StatusMessage = result.Status == PuzzleMoveStatus.Completed
+                    ? _loc["Puzzle_Mate"]
+                    : _loc[replies.Count > 0 ? "Puzzle_Opponent" : "Puzzle_KeepGoing"];
 
-        _selectedSquare.IsSelected = false;
-        _selectedSquare = null;
+                return new MoveAttempt(result.Status, result.GameMoveResult?.Board ?? Board, replies);
 
-        PuzzleMoveResult result = _session.TryMove(move);
-
-        StatusMessage = PuzzleTexts.MoveStatus(result.Status);
-
-        if (result.Status == PuzzleMoveStatus.IncorrectMove)
-            _mistakes++;
-
-        RefreshBoard();
-
-        if (result.Status == PuzzleMoveStatus.Completed)
-        {
-            // Գրանցում ենք լուծումը. գլխավոր էջ վերադառնալիս զինվորը կքայլի։
-            // Օգնություն դեռ չկա, դրա համար գնահատականը կամ Brilliant է, կամ Good։
-            SolveGrade grade = _mistakes == 0 ? SolveGrade.Brilliant : SolveGrade.Good;
-            _ = ProgressService.Instance.RecordSolveAsync(_puzzleId, grade);
-
-            OnPropertyChanged(nameof(IsNextButtonVisible));
+            default:
+                StatusMessage = _loc["Puzzle_Invalid"];
+                return new MoveAttempt(result.Status);
         }
     }
 
-    private void RefreshBoard()
+    // Հակառակորդի պատասխանից հետո։
+    public void ShowKeepGoing() => StatusMessage = _loc["Puzzle_KeepGoing"];
+
+    // Առաջին սեղմում՝ ցույց տալ խաղաքարը, երկրորդ՝ ամբողջ քայլը։
+    public void UseHint()
     {
-        foreach (BoardSquareViewModel square in Squares)
+        if (IsCompleted)
+            return;
+
+        _hintMove ??= _session.GetHint();
+        _hintLevel = Math.Min(_hintLevel + 1, 2);
+        _assisted = true;
+
+        StatusMessage = _loc[_hintLevel == 1 ? "Puzzle_HintPiece" : "Puzzle_HintMove"];
+        OnPropertyChanged(nameof(HintLevel));
+        OnGradeChanged();
+    }
+
+    // «Նորից». դիրքը սկզբնական է, բայց սխալներն ու օգնությունը մնում են (գնահատականը չի վերականգնվում)։
+    public void Restart()
+    {
+        _session.Restart();
+        _hintLevel = 0;
+        _hintMove = null;
+        StatusMessage = _loc["Puzzle_SelectPiece"];
+        OnPropertyChanged(nameof(HintLevel));
+    }
+
+    // Գրանցում է լուծումը և վերադարձնում արդյունքի տեքստը (օր. «Զինվորը քայլեց A4 → A5»)։
+    public async Task<string> RecordSolveAsync()
+    {
+        string before = _progress.Journey.SquareName;
+        bool alreadySolved = _progress.Journey.IsSolved(_puzzle.Id);
+
+        await _progress.RecordSolveAsync(_puzzle.Id, Grade);
+        string after = _progress.Journey.SquareName;
+
+        if (alreadySolved)
+            return _loc["Puzzle_Practice"];
+
+        return before == after
+            ? _loc.Format("Puzzle_PawnStayed", before)
+            : _loc.Format("Puzzle_PawnMoved", before, after);
+    }
+
+    private void OnGradeChanged()
+    {
+        OnPropertyChanged(nameof(Grade));
+        OnPropertyChanged(nameof(GradeText));
+        OnPropertyChanged(nameof(IsAssisted));
+        UpdatePawnText();
+    }
+
+    // Ներքևի տողը. ինչ կտա լուծումը զինվորին՝ ընթացիկ գնահատականով։
+    private void UpdatePawnText()
+    {
+        PawnJourney journey = _progress.Journey;
+
+        if (journey.IsSolved(_puzzle.Id))
         {
-            square.UpdatePiece(_session.Board[square.Row, square.Col]);
+            PawnText = _loc["Puzzle_Practice"];
+            return;
         }
+
+        string current = journey.SquareName;
+        string next = _progress.PreviewSolve(_puzzle.Id, Grade).SquareName;
+
+        PawnText = current == next
+            ? _loc.Format("Puzzle_PawnStays", current)
+            : _loc.Format("Puzzle_PawnWillMove", current, next);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
-    private void OnPropertyChanged(
-        [CallerMemberName] string? propertyName = null)
-    {
+    private void OnPropertyChanged([CallerMemberName] string? propertyName = null) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
-    }
-}
 
-// Մեկ վանդակի վիճակը։ Գույնը այստեղ չէ. այն կախված է թեմայից, և նկարում է էջը։
-public sealed class BoardSquareViewModel : INotifyPropertyChanged
-{
-    private bool _isSelected;
-
-    public int Row { get; }
-
-    public int Col { get; }
-
-    // Վանդակի խաղաքարը (null, եթե դատարկ է)։ Tuple-ը պահում է միայն այն, ինչ պետք է նկարելու համար։
-    public (PieceType Type, PieceColor Color)? Piece { get; private set; }
-
-    public bool IsLight => (Row + Col) % 2 == 0;
-
-    public bool IsSelected
+    // Փոխում է դաշտը և հայտնում UI-ին միայն այն դեպքում, երբ արժեքը իսկապես փոխվել է։
+    private void SetField<T>(ref T field, T value, [CallerMemberName] string? propertyName = null)
     {
-        get => _isSelected;
-        set
-        {
-            _isSelected = value;
-            OnPropertyChanged();
-        }
-    }
+        if (EqualityComparer<T>.Default.Equals(field, value))
+            return;
 
-    public BoardSquareViewModel(int row, int col)
-    {
-        Row = row;
-        Col = col;
-    }
-
-    public void UpdatePiece(Piece? piece)
-    {
-        Piece = piece is null ? null : (piece.Type, piece.Color);
-        OnPropertyChanged(nameof(Piece));
-    }
-
-    public event PropertyChangedEventHandler? PropertyChanged;
-
-    private void OnPropertyChanged(
-        [CallerMemberName] string? propertyName = null)
-    {
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+        field = value;
+        OnPropertyChanged(propertyName);
     }
 }

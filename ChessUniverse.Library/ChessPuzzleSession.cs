@@ -44,6 +44,18 @@ public sealed class ChessPuzzleSession
         _nextSolutionMoveIndex = 0;
         _pendingPromotionMove = null;
     }
+    // Ընտրված խաղաքարի օրինական քայլերը (UI-ի կետերի համար)։ Դատարկ է, եթե խնդիրը
+    // ավարտված է կամ հիմա խաղացողի հերթը չէ։
+    public IReadOnlyList<PiecePosition> GetLegalMoves(PiecePosition from)
+    {
+        ArgumentNullException.ThrowIfNull(from);
+
+        if (IsCompleted || ActiveTurn != PlayerColor)
+            return [];
+
+        return _game.GetLegalMoves(from);
+    }
+
     public MoveInfo? GetHint()
     {
         if (IsCompleted)

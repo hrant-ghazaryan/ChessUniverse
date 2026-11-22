@@ -44,6 +44,15 @@ public sealed class ProgressService
     public Task<bool> PromoteAsync(PieceType piece) =>
         AppendAsync(new PawnPromoted(piece, DateTime.UtcNow));
 
+    // «Ի՞նչ կլինի, եթե լուծեմ». վերադարձնում է զինվորի ապագա վիճակը՝ առանց իրականում
+    // ոչինչ պահելու։ Իրադարձությունների պատճենի վրա կիրառում ենք ևս մեկը (event sourcing-ի առավելությունը)։
+    public PawnJourney PreviewSolve(int puzzleId, SolveGrade grade)
+    {
+        PawnJourney preview = PawnJourney.Replay(_events);
+        preview.Apply(new PuzzleSolved(puzzleId, grade, DateTime.UtcNow));
+        return preview;
+    }
+
     // Հաջորդ չլուծված խնդիրը՝ կատալոգի հերթականությամբ։ null, եթե բոլորը լուծված են։
     public ChessPuzzle? NextPuzzle() =>
         PuzzleCatalog.Worlds

@@ -29,6 +29,14 @@ public static class PuzzleTexts
         _ => "Difficulty_EasyNote",
     }];
 
+    // Խնդրի նպատակը, օր. «Մատ տուր 2 քայլում»։
+    public static string Goal(PuzzleCategory category) => category switch
+    {
+        PuzzleCategory.MateInOne => Loc.Format("Puzzle_GoalMateIn", 1),
+        PuzzleCategory.MateInTwo => Loc.Format("Puzzle_GoalMateIn", 2),
+        _ => Loc["Category_Puzzles"],
+    };
+
     // Օր. «Մատ 1 քայլում · №3»։ Կազմվում է տեսակից և համարից, որ թարգմանվի ավտոմատ։
     public static string PuzzleTitle(ChessPuzzle puzzle) =>
         Loc.Format("Puzzle_TitleFormat", Category(puzzle.Category), puzzle.LevelNumber);

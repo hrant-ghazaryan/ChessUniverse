@@ -2,59 +2,143 @@
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:ChessUniverse.Mobile.Localization"
+    xmlns:controls="clr-namespace:ChessUniverse.Mobile.Controls"
     x:Class="ChessUniverse.Mobile.Pages.PuzzleBoardPage"
     Title="{Binding Title}"
     BackgroundColor="{DynamicResource AppBackground}">
 
-    <VerticalStackLayout
-        Padding="16"
-        Spacing="16">
-
-        <Label
-            Text="{Binding Title}"
-            FontSize="28"
-            FontAttributes="Bold"
-            TextColor="{DynamicResource AppText}" />
-
-        <Label
-            Text="{Binding StatusMessage}"
-            FontSize="16"
-            TextColor="{DynamicResource AppTextMuted}" />
-
-        <Grid
-    HorizontalOptions="Center"
-    ColumnDefinitions="Auto,Auto"
-    ColumnSpacing="10">
-
-        <Grid
-            x:Name="BoardGrid"
-            Grid.Column="0"
-            WidthRequest="260"
-            HeightRequest="260"
-            RowSpacing="0"
-            ColumnSpacing="0"
-            RowDefinitions="*,*,*,*,*,*,*,*"
-            ColumnDefinitions="*,*,*,*,*,*,*,*" />
-
+    <!-- ScrollView չենք օգտագործում. այն «կխլեր» խաղաքարը քաշելու ժեստը Android-ում։ -->
+    <Grid>
         <VerticalStackLayout
-            Grid.Column="1"
-            WidthRequest="48"
-            VerticalOptions="Center">
+            Padding="16,12,16,24"
+            Spacing="12"
+            MaximumWidthRequest="480">
 
-        <Button
-            Text="→"
-            WidthRequest="48"
-            HeightRequest="56"
-            FontSize="26"
-            FontAttributes="Bold"
-            TextColor="White"
-            BackgroundColor="{DynamicResource AppAccent}"
-            CornerRadius="14"
-            IsVisible="{Binding IsNextButtonVisible}"
-            Clicked="OnNextClicked" />
+            <!-- Ով է քայլում, նպատակը և հնարավոր գնահատականը -->
+            <Grid ColumnDefinitions="*,Auto">
+                <VerticalStackLayout Spacing="2">
+                    <HorizontalStackLayout Spacing="8">
+                        <Ellipse
+                            x:Name="TurnDot"
+                            WidthRequest="12"
+                            HeightRequest="12"
+                            StrokeThickness="1"
+                            Stroke="{DynamicResource AppTextMuted}"
+                            VerticalOptions="Center" />
+                        <Label Text="{Binding TurnText}" FontSize="15" TextColor="{DynamicResource AppText}" />
+                    </HorizontalStackLayout>
+                    <Label Text="{Binding GoalText}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" />
+                </VerticalStackLayout>
+
+                <Border
+                    Grid.Column="1"
+                    BackgroundColor="{DynamicResource AppSurface}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 8"
+                    Padding="12,4"
+                    VerticalOptions="Center">
+                    <Label x:Name="GradeLabel" Text="{Binding GradeText}" FontSize="17" FontAttributes="Bold" />
+                </Border>
+            </Grid>
+
+            <controls:PuzzleBoardView x:Name="Board" />
+
+            <Label
+                Text="{Binding StatusMessage}"
+                FontSize="14"
+                TextColor="{DynamicResource AppTextMuted}"
+                HorizontalTextAlignment="Center" />
+
+            <Grid x:Name="ActionRow" ColumnDefinitions="*,*" ColumnSpacing="10">
+                <Button
+                    Text="{loc:Translate Puzzle_Hint}"
+                    HeightRequest="46"
+                    CornerRadius="12"
+                    BackgroundColor="{DynamicResource AppSurface}"
+                    TextColor="{DynamicResource AppText}"
+                    Clicked="OnHintClicked" />
+                <Button
+                    Grid.Column="1"
+                    Text="{loc:Translate Puzzle_Restart}"
+                    HeightRequest="46"
+                    CornerRadius="12"
+                    BackgroundColor="{DynamicResource AppSurface}"
+                    TextColor="{DynamicResource AppText}"
+                    Clicked="OnRestartClicked" />
+            </Grid>
+
+            <Label
+                Text="{Binding PawnText}"
+                FontSize="13"
+                TextColor="{DynamicResource AppTextMuted}"
+                HorizontalTextAlignment="Center" />
         </VerticalStackLayout>
 
-        </Grid>
+        <!-- Լուծելուց հետո ներքևից բարձրացող վահանակ -->
+        <Border
+            x:Name="DonePanel"
+            VerticalOptions="End"
+            BackgroundColor="{DynamicResource AppSurface}"
+            StrokeThickness="0"
+            StrokeShape="RoundRectangle 20,20,0,0"
+            Padding="16,16,16,28"
+            TranslationY="400"
+            IsVisible="False">
+            <VerticalStackLayout Spacing="14" MaximumWidthRequest="480">
+                <HorizontalStackLayout Spacing="12">
+                    <Border
+                        BackgroundColor="{DynamicResource AppBackground}"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 10"
+                        WidthRequest="52"
+                        HeightRequest="44">
+                        <Label
+                            x:Name="DoneGradeLabel"
+                            FontSize="22"
+                            FontAttributes="Bold"
+                            HorizontalTextAlignment="Center"
+                            VerticalTextAlignment="Center" />
+                    </Border>
+                    <VerticalStackLayout VerticalOptions="Center">
+                        <Label Text="{loc:Translate Puzzle_Solved}" FontSize="17" FontAttributes="Bold" TextColor="{DynamicResource AppText}" />
+                        <Label x:Name="DonePawnLabel" FontSize="13" TextColor="{DynamicResource AppTextMuted}" />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
 
-    </VerticalStackLayout>
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                    <Button
+                        Text="{loc:Translate Puzzle_Home}"
+                        HeightRequest="46"
+                        CornerRadius="12"
+                        BackgroundColor="Transparent"
+                        BorderColor="{DynamicResource AppAccent}"
+                        BorderWidth="1"
+                        TextColor="{DynamicResource AppText}"
+                        Clicked="OnHomeClicked" />
+                    <Button
+                        x:Name="NextButton"
+                        Grid.Column="1"
+                        Text="{loc:Translate Puzzle_Next}"
+                        HeightRequest="46"
+                        CornerRadius="12"
+                        BackgroundColor="{DynamicResource AppAccent}"
+                        TextColor="White"
+                        FontAttributes="Bold"
+                        Clicked="OnNextClicked" />
+                </Grid>
+            </VerticalStackLayout>
+        </Border>
+
+        <!-- Փոխակերպման ընտրություն, եթե լուծումը պահանջում է զինվորի փոխակերպում -->
+        <Grid x:Name="PromotionOverlay" BackgroundColor="#B3000000" IsVisible="False">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnPromotionCancelled" />
+            </Grid.GestureRecognizers>
+            <VerticalStackLayout Spacing="14" VerticalOptions="Center" HorizontalOptions="Center">
+                <Label Text="{loc:Translate Puzzle_ChoosePromotion}" FontSize="16" TextColor="White" HorizontalTextAlignment="Center" />
+                <HorizontalStackLayout x:Name="PromotionChoices" Spacing="10" />
+            </VerticalStackLayout>
+        </Grid>
+    </Grid>
 </ContentPage>
