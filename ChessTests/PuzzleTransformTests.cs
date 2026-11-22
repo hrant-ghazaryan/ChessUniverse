@@ -16,6 +16,22 @@ public sealed class PuzzleTransformTests
         return data;
     }
 
+    // Կատալոգի ամեն խնդիր (այդ թվում փորձնական աշխարհներինը) պետք է լուծելի լինի իր լուծումով։
+    [Theory]
+    [MemberData(nameof(PuzzleIds))]
+    public void CatalogPuzzle_IsSolvableWithItsSolution(int puzzleId)
+    {
+        ChessPuzzle puzzle = AllPuzzles.Single(p => p.Id == puzzleId);
+
+        Assert.Equal(PuzzleMoveStatus.Completed, PlaySolution(puzzle));
+    }
+
+    [Fact]
+    public void PuzzleIds_AreUniqueAcrossWorlds()
+    {
+        Assert.Equal(AllPuzzles.Count, AllPuzzles.Select(p => p.Id).Distinct().Count());
+    }
+
     // Ամեն խնդիր պետք է լուծելի լինի նաև մյուս կողմով. խաղում ենք լուծման
     // խաղացողի քայլերը (զույգ ինդեքսներ), իսկ հակառակորդի պատասխանները սեսիան ինքն է անում։
     [Theory]

@@ -5,6 +5,9 @@ namespace ChessUniverse.Library;
 
 public static class PuzzleCatalog
 {
+    // ԺԱՄԱՆԱԿԱՎՈՐ. փորձնական աշխարհները (տես TestWorlds.cs)։ Հրապարակելուց առաջ դարձրու false։
+    public const bool IncludeTestWorlds = true;
+
     public static IReadOnlyList<ChessWorld> Worlds { get; } =
         CreateWorlds();
 
@@ -28,7 +31,9 @@ public static class PuzzleCatalog
             title: "Սկսնակ աշխարհ",
             puzzles: [mateInOne, mateInTwo, mateInOneLevel2, mateInOneLevel3]);
 
-        return [firstWorld];
+        return IncludeTestWorlds
+            ? [firstWorld, .. TestWorlds.Create()]   // `..` (spread)՝ ցուցակի բոլոր տարրերը ավելացնում է այստեղ
+            : [firstWorld];
     }
     public static IReadOnlyList<PuzzleCategory> Categories { get; } =
     [
