@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:ChessUniverse.Mobile.Localization"
+    xmlns:controls="clr-namespace:ChessUniverse.Mobile.Controls"
+    x:Class="ChessUniverse.Mobile.Pages.HomePage"
+    BackgroundColor="#14122B"
+    Shell.NavBarIsVisible="False">
+
+    <ScrollView>
+        <VerticalStackLayout
+            Padding="20,24,20,32"
+            Spacing="16"
+            MaximumWidthRequest="480">
+
+            <!-- Վերևի գոտի. դիրքը և կարգավորումների կոճակը -->
+            <Grid ColumnDefinitions="*,Auto">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{loc:Translate Home_YourPosition}" FontSize="13" TextColor="#AFA9EC" />
+                    <Label x:Name="PositionLabel" FontSize="24" FontAttributes="Bold" TextColor="#EEEDFE" />
+                    <Label x:Name="StepsLabel" FontSize="13" TextColor="#AFA9EC" />
+                </VerticalStackLayout>
+
+                <Button
+                    Grid.Column="1"
+                    Text="⚙︎"
+                    FontSize="24"
+                    TextColor="#AFA9EC"
+                    BackgroundColor="Transparent"
+                    Padding="8,0"
+                    VerticalOptions="Start"
+                    Clicked="OnSettingsClicked" />
+            </Grid>
+
+            <!-- Տախտակը զինվորով -->
+            <controls:PawnBoardView
+                x:Name="Board"
+                MaximumWidthRequest="360" />
+
+            <!-- Սովորական վիճակ. հաջորդ խնդիրը -->
+            <Button
+                x:Name="ContinueButton"
+                Text="{loc:Translate Home_Continue}"
+                FontSize="18"
+                FontAttributes="Bold"
+                HeightRequest="52"
+                MinimumWidthRequest="200"
+                Padding="24,0"
+                CornerRadius="14"
+                BackgroundColor="#7F77DD"
+                TextColor="White"
+                HorizontalOptions="Center"
+                Clicked="OnContinueClicked" />
+
+            <Label
+                x:Name="NoPuzzlesLabel"
+                Text="{loc:Translate Home_NoNewPuzzles}"
+                FontSize="14"
+                TextColor="#AFA9EC"
+                HorizontalTextAlignment="Center"
+                IsVisible="False" />
+
+            <!-- Զինվորը 8-րդ շարքում է. փոխակերպման ընտրություն (կոճակները ստեղծվում են կոդում) -->
+            <VerticalStackLayout x:Name="PromotionPanel" Spacing="12" IsVisible="False">
+                <Label
+                    Text="{loc:Translate Home_ChoosePromotion}"
+                    FontSize="15"
+                    TextColor="#EEEDFE"
+                    HorizontalTextAlignment="Center" />
+                <HorizontalStackLayout x:Name="PromotionChoices" Spacing="10" HorizontalOptions="Center" />
+            </VerticalStackLayout>
+
+            <Button
+                Text="{loc:Translate Home_AllPuzzles}"
+                FontSize="14"
+                TextColor="#AFA9EC"
+                BackgroundColor="Transparent"
+                HorizontalOptions="Center"
+                Clicked="OnAllPuzzlesClicked" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

@@ -8,6 +8,16 @@
 
   <data name="Splash_Start" xml:space="preserve"><value>Սկսել</value></data>
 
+  <data name="Home_YourPosition" xml:space="preserve"><value>Քո դիրքը</value></data>
+  <data name="Home_PositionFormat" xml:space="preserve"><value>Աշխարհ {0} · {1}</value></data>
+  <data name="Home_StepsToPromotion" xml:space="preserve"><value>Մինչև փոխակերպում՝ {0} քայլ</value></data>
+  <data name="Home_OneStepToPromotion" xml:space="preserve"><value>Մինչև փոխակերպում՝ 1 քայլ</value></data>
+  <data name="Home_PromotionReady" xml:space="preserve"><value>Պատրաստ է փոխակերպման</value></data>
+  <data name="Home_Continue" xml:space="preserve"><value>Շարունակել</value></data>
+  <data name="Home_ChoosePromotion" xml:space="preserve"><value>Զինվորը հասավ 8-րդ շարք։ Ընտրիր, թե ինչի փոխակերպվի</value></data>
+  <data name="Home_NoNewPuzzles" xml:space="preserve"><value>Բոլոր խնդիրները լուծված են։ Նորերը շուտով կավելանան։</value></data>
+  <data name="Home_AllPuzzles" xml:space="preserve"><value>Բոլոր խնդիրները</value></data>
+
   <data name="Home_Title" xml:space="preserve"><value>Շախմատային խնդիրներ</value></data>
   <data name="Home_Subtitle" xml:space="preserve"><value>Ընտրիր խնդրի տեսակը</value></data>
 

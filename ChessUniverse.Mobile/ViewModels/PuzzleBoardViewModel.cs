@@ -3,14 +3,18 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using ChessUniverse.Library;
 using ChessUniverse.Library.Enums;
+using ChessUniverse.Library.Progress;
 using ChessUniverse.Mobile.Localization;
+using ChessUniverse.Mobile.Progress;
 
 namespace ChessUniverse.Mobile.ViewModels;
 
 public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
 {
     private readonly ChessPuzzleSession _session;
+    private readonly int _puzzleId;
     private readonly bool _hasNextPuzzle;
+    private int _mistakes;   // սխալ քայլերի քանակը. որոշում է գնահատականը (!! կամ !)
     private BoardSquareViewModel? _selectedSquare;
     private string _statusMessage;
 
@@ -41,6 +45,7 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
     {
         Title = PuzzleTexts.PuzzleTitle(puzzle);
         _session = new ChessPuzzleSession(puzzle);
+        _puzzleId = puzzle.Id;
         _hasNextPuzzle = hasNextPuzzle;
         _statusMessage = LocalizationService.Instance[
             puzzle.ActiveTurn == PieceColor.White ? "Puzzle_SelectWhite" : "Puzzle_SelectBlack"];
@@ -89,10 +94,20 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
 
         StatusMessage = PuzzleTexts.MoveStatus(result.Status);
 
+        if (result.Status == PuzzleMoveStatus.IncorrectMove)
+            _mistakes++;
+
         RefreshBoard();
 
         if (result.Status == PuzzleMoveStatus.Completed)
+        {
+            // Գրանցում ենք լուծումը. գլխավոր էջ վերադառնալիս զինվորը կքայլի։
+            // Օգնություն դեռ չկա, դրա համար գնահատականը կամ Brilliant է, կամ Good։
+            SolveGrade grade = _mistakes == 0 ? SolveGrade.Brilliant : SolveGrade.Good;
+            _ = ProgressService.Instance.RecordSolveAsync(_puzzleId, grade);
+
             OnPropertyChanged(nameof(IsNextButtonVisible));
+        }
     }
 
     private void RefreshBoard()

@@ -1,5 +1,6 @@
 using ChessUniverse.Library;
 using ChessUniverse.Mobile.Controls;
+using ChessUniverse.Mobile.Progress;
 
 namespace ChessUniverse.Mobile.Pages;
 
@@ -115,12 +116,12 @@ public partial class SplashPage : ContentPage
         Riders.StartIdle();
     }
 
-    // Այստեղ հետագայում կբեռնենք խաղացողի առաջընթացը (progress.json)։
-    // Հիմա միայն ստիպում ենք, որ խնդիրների կատալոգը ստեղծվի հենց հիմա, ոչ թե առաջին էջում։
-    private static Task LoadAppDataAsync()
+    // Բեռնում ենք խաղացողի առաջընթացը (progress.json) անիմացիայի հետ զուգահեռ.
+    // երբ «Սկսել»-ը սեղմվի, գլխավոր էջը արդեն կունենա պատրաստ տվյալներ։
+    private static async Task LoadAppDataAsync()
     {
         _ = PuzzleCatalog.Worlds;
-        return Task.CompletedTask;
+        await ProgressService.Instance.LoadAsync();
     }
 
     private void OnStartClicked(object? sender, EventArgs e)

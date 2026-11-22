@@ -13,6 +13,16 @@
 
   <data name="Splash_Start" xml:space="preserve"><value>Start</value></data>
 
+  <data name="Home_YourPosition" xml:space="preserve"><value>Your position</value></data>
+  <data name="Home_PositionFormat" xml:space="preserve"><value>World {0} · {1}</value></data>
+  <data name="Home_StepsToPromotion" xml:space="preserve"><value>{0} steps to promotion</value></data>
+  <data name="Home_OneStepToPromotion" xml:space="preserve"><value>1 step to promotion</value></data>
+  <data name="Home_PromotionReady" xml:space="preserve"><value>Ready to promote</value></data>
+  <data name="Home_Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Home_ChoosePromotion" xml:space="preserve"><value>Your pawn reached the 8th rank. Choose its promotion</value></data>
+  <data name="Home_NoNewPuzzles" xml:space="preserve"><value>You've solved every puzzle. New ones are on the way.</value></data>
+  <data name="Home_AllPuzzles" xml:space="preserve"><value>All puzzles</value></data>
+
   <data name="Home_Title" xml:space="preserve"><value>Chess puzzles</value></data>
   <data name="Home_Subtitle" xml:space="preserve"><value>Choose a puzzle type</value></data>
 

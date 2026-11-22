@@ -1,0 +1,68 @@
+using ChessUniverse.Library;
+using ChessUniverse.Library.Enums;
+using ChessUniverse.Library.Progress;
+
+namespace ChessUniverse.Mobile.Progress;
+
+// Առաջընթացի միակ «մուտքի դուռը» էջերի համար։
+//   - մեկ անգամ բեռնում է իրադարձությունները ֆայլից և դրանցից կառուցում PawnJourney-ն;
+//   - նոր իրադարձությունը նախ կիրառվում է Journey-ի վրա, հետո ավելացվում ցուցակին և պահվում;
+//   - Changed իրադարձությամբ հայտնում է էջերին, որ պետք է թարմանալ։
+public sealed class ProgressService
+{
+    public static ProgressService Instance { get; } = new(
+        new JsonProgressStore(Path.Combine(FileSystem.AppDataDirectory, "progress.json")));
+
+    private readonly JsonProgressStore _store;
+    private readonly List<ProgressEvent> _events = [];
+    private Task? _loading;
+
+    public PawnJourney Journey { get; private set; } = new();
+
+    public event EventHandler? Changed;
+
+    public ProgressService(JsonProgressStore store)
+    {
+        _store = store;
+    }
+
+    // Կարելի է կանչել մի քանի անգամ. ֆայլը կկարդացվի միայն առաջին անգամ։
+    public Task LoadAsync() => _loading ??= LoadCoreAsync();
+
+    private async Task LoadCoreAsync()
+    {
+        IReadOnlyList<ProgressEvent> events = await _store.LoadAsync();
+
+        _events.Clear();
+        _events.AddRange(events);
+        Journey = PawnJourney.Replay(_events);
+    }
+
+    public Task RecordSolveAsync(int puzzleId, SolveGrade grade) =>
+        AppendAsync(new PuzzleSolved(puzzleId, grade, DateTime.UtcNow));
+
+    public Task<bool> PromoteAsync(PieceType piece) =>
+        AppendAsync(new PawnPromoted(piece, DateTime.UtcNow));
+
+    // Հաջորդ չլուծված խնդիրը՝ կատալոգի հերթականությամբ։ null, եթե բոլորը լուծված են։
+    public ChessPuzzle? NextPuzzle() =>
+        PuzzleCatalog.Worlds
+            .SelectMany(world => world.Puzzles)
+            .FirstOrDefault(puzzle => !Journey.IsSolved(puzzle.Id));
+
+    private async Task<bool> AppendAsync(ProgressEvent progressEvent)
+    {
+        await LoadAsync();
+
+        // Պահում ենք միայն այն իրադարձությունները, որոնք իսկապես ինչ-որ բան փոխեցին
+        // (օր. նույն խնդրի կրկնակի լուծումը չի պահվում)։
+        if (!Journey.Apply(progressEvent))
+            return false;
+
+        _events.Add(progressEvent);
+        await _store.SaveAsync(_events);
+
+        Changed?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+}
