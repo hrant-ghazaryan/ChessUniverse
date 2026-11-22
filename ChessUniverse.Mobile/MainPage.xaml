@@ -4,7 +4,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:loc="clr-namespace:ChessUniverse.Mobile.Localization"
     x:Class="ChessUniverse.Mobile.MainPage"
-    Title="{loc:Translate Home_Title}">
+    Title="{loc:Translate Home_Title}"
+    BackgroundColor="{DynamicResource AppBackground}">
 
     <ContentPage.ToolbarItems>
         <ToolbarItem
@@ -20,12 +21,13 @@
             <Label
                 Text="{loc:Translate Home_Title}"
                 FontSize="32"
-                FontAttributes="Bold" />
+                FontAttributes="Bold"
+                TextColor="{DynamicResource AppText}" />
 
             <Label
                 Text="{loc:Translate Home_Subtitle}"
                 FontSize="16"
-                TextColor="Gray" />
+                TextColor="{DynamicResource AppTextMuted}" />
 
             <CollectionView
                 ItemsSource="{Binding Categories}"
@@ -47,12 +49,15 @@
                             HeightRequest="150"
                             Padding="18"
                             StrokeShape="RoundRectangle 14"
+                            StrokeThickness="0"
+                            BackgroundColor="{DynamicResource AppSurface}"
                             HorizontalOptions="Center">
 
                             <Label
                                 Text="{Binding Title}"
                                 FontSize="24"
                                 FontAttributes="Bold"
+                                TextColor="{DynamicResource AppText}"
                                 HorizontalTextAlignment="Center"
                                 VerticalTextAlignment="Center" />
                         </Border>

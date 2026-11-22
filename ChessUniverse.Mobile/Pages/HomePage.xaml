@@ -5,9 +5,10 @@
     xmlns:loc="clr-namespace:ChessUniverse.Mobile.Localization"
     xmlns:controls="clr-namespace:ChessUniverse.Mobile.Controls"
     x:Class="ChessUniverse.Mobile.Pages.HomePage"
-    BackgroundColor="#14122B"
+    BackgroundColor="{DynamicResource AppBackground}"
     Shell.NavBarIsVisible="False">
 
+    <!-- Գույները DynamicResource են (տես Settings/ThemeResources.cs). թեման փոխելիս փոխվում են անմիջապես։ -->
     <ScrollView>
         <VerticalStackLayout
             Padding="20,24,20,32"
@@ -17,16 +18,16 @@
             <!-- Վերևի գոտի. դիրքը և կարգավորումների կոճակը -->
             <Grid ColumnDefinitions="*,Auto">
                 <VerticalStackLayout Spacing="2">
-                    <Label Text="{loc:Translate Home_YourPosition}" FontSize="13" TextColor="#AFA9EC" />
-                    <Label x:Name="PositionLabel" FontSize="24" FontAttributes="Bold" TextColor="#EEEDFE" />
-                    <Label x:Name="StepsLabel" FontSize="13" TextColor="#AFA9EC" />
+                    <Label Text="{loc:Translate Home_YourPosition}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" />
+                    <Label x:Name="PositionLabel" FontSize="24" FontAttributes="Bold" TextColor="{DynamicResource AppText}" />
+                    <Label x:Name="StepsLabel" FontSize="13" TextColor="{DynamicResource AppTextMuted}" />
                 </VerticalStackLayout>
 
                 <Button
                     Grid.Column="1"
                     Text="⚙︎"
                     FontSize="24"
-                    TextColor="#AFA9EC"
+                    TextColor="{DynamicResource AppTextMuted}"
                     BackgroundColor="Transparent"
                     Padding="8,0"
                     VerticalOptions="Start"
@@ -48,7 +49,7 @@
                 MinimumWidthRequest="200"
                 Padding="24,0"
                 CornerRadius="14"
-                BackgroundColor="#7F77DD"
+                BackgroundColor="{DynamicResource AppAccent}"
                 TextColor="White"
                 HorizontalOptions="Center"
                 Clicked="OnContinueClicked" />
@@ -57,7 +58,7 @@
                 x:Name="NoPuzzlesLabel"
                 Text="{loc:Translate Home_NoNewPuzzles}"
                 FontSize="14"
-                TextColor="#AFA9EC"
+                TextColor="{DynamicResource AppTextMuted}"
                 HorizontalTextAlignment="Center"
                 IsVisible="False" />
 
@@ -66,7 +67,7 @@
                 <Label
                     Text="{loc:Translate Home_ChoosePromotion}"
                     FontSize="15"
-                    TextColor="#EEEDFE"
+                    TextColor="{DynamicResource AppText}"
                     HorizontalTextAlignment="Center" />
                 <HorizontalStackLayout x:Name="PromotionChoices" Spacing="10" HorizontalOptions="Center" />
             </VerticalStackLayout>
@@ -74,7 +75,7 @@
             <Button
                 Text="{loc:Translate Home_AllPuzzles}"
                 FontSize="14"
-                TextColor="#AFA9EC"
+                TextColor="{DynamicResource AppTextMuted}"
                 BackgroundColor="Transparent"
                 HorizontalOptions="Center"
                 Clicked="OnAllPuzzlesClicked" />

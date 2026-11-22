@@ -4,7 +4,8 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     xmlns:loc="clr-namespace:ChessUniverse.Mobile.Localization"
     x:Class="ChessUniverse.Mobile.Pages.PuzzleDifficultyPage"
-    Title="{Binding CategoryTitle}">
+    Title="{Binding CategoryTitle}"
+    BackgroundColor="{DynamicResource AppBackground}">
 
     <VerticalStackLayout
         Padding="24"
@@ -13,12 +14,13 @@
         <Label
             Text="{Binding CategoryTitle}"
             FontSize="32"
-            FontAttributes="Bold" />
+            FontAttributes="Bold"
+            TextColor="{DynamicResource AppText}" />
 
         <Label
             Text="{loc:Translate Difficulty_Choose}"
             FontSize="16"
-            TextColor="Gray" />
+            TextColor="{DynamicResource AppTextMuted}" />
 
         <CollectionView
             ItemsSource="{Binding Difficulties}"

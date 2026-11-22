@@ -53,7 +53,12 @@ public partial class HomePage : ContentPage
         ContinueButton.IsVisible = !awaitingPromotion && hasNextPuzzle;
         NoPuzzlesLabel.IsVisible = !awaitingPromotion && !hasNextPuzzle;
 
-        await Board.ShowAsync(journey, SettingsService.Instance.BoardTheme);
+        // Փոխակերպման կոճակները թեմայի բաց վանդակի գույնով են, որ սպիտակ խաղաքարը երևա։
+        BoardTheme theme = SettingsService.Instance.BoardTheme;
+        foreach (View choice in PromotionChoices.Children.OfType<View>())
+            choice.BackgroundColor = theme.Light;
+
+        await Board.ShowAsync(journey, theme);
     }
 
     private void BuildPromotionChoices()
@@ -64,7 +69,6 @@ public partial class HomePage : ContentPage
             {
                 WidthRequest = 60,
                 HeightRequest = 60,
-                BackgroundColor = Color.FromArgb("#CECBF6"),
                 StrokeThickness = 0,
                 StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
                 Content = PieceViews.Create(piece, PieceColor.White, 60),

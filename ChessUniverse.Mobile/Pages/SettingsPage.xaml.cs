@@ -8,13 +8,13 @@ namespace ChessUniverse.Mobile.Pages;
 //
 // Ամեն ընտրություն անմիջապես պահվում է SettingsService-ում (Preferences),
 // հետո RefreshSelection()-ը թարմացնում է, թե որ կոճակն է ընդգծված, և նախադիտումը։
+//
+// Էջի գույները գալիս են ընտրված թեմայից. XAML-ը օգտագործում է DynamicResource-ներ,
+// իսկ կոդում ստեղծված կոճակները գունավորվում են RefreshSelection-ում՝ theme.Palette-ից։
 public partial class SettingsPage : ContentPage
 {
-    private static readonly Color Accent = Color.FromArgb("#7F77DD");
-    private static readonly Color OptionText = Color.FromArgb("#CECBF6");
-    private static readonly Color Card = Color.FromArgb("#1E1B3A");
-
     private readonly SettingsService _settings = SettingsService.Instance;
+    private readonly List<Label> _themeNames = [];
 
     // Ամեն կոճակ պահում ենք իր արժեքի հետ, որ RefreshSelection-ը իմանա՝ որն ընդգծել։
     private readonly List<(string Code, Border View)> _languageButtons = [];
@@ -91,14 +91,13 @@ public partial class SettingsPage : ContentPage
             var name = new Label
             {
                 FontSize = 12,
-                TextColor = OptionText,
                 HorizontalTextAlignment = TextAlignment.Center,
             };
             Translate(name, theme.NameKey);
+            _themeNames.Add(name);
 
             var card = new Border
             {
-                BackgroundColor = Card,
                 StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
                 StrokeThickness = 2,
                 Padding = new Thickness(6, 10),
@@ -118,15 +117,23 @@ public partial class SettingsPage : ContentPage
 
     private void RefreshSelection()
     {
+        BoardTheme currentTheme = _settings.BoardTheme;
+        AppPalette palette = currentTheme.Palette;
+
         foreach (var (code, view) in _languageButtons)
-            SetSelected(view, code == _settings.LanguageCode);
+            SetSelected(view, code == _settings.LanguageCode, palette);
 
         foreach (var (side, view) in _sideButtons)
-            SetSelected(view, side == _settings.PlayerSide);
+            SetSelected(view, side == _settings.PlayerSide, palette);
 
-        BoardTheme currentTheme = _settings.BoardTheme;
         foreach (var (theme, view) in _themeCards)
-            view.Stroke = theme == currentTheme ? Accent : Colors.Transparent;
+        {
+            view.BackgroundColor = palette.Surface;
+            view.Stroke = theme == currentTheme ? palette.Accent : Colors.Transparent;
+        }
+
+        foreach (Label name in _themeNames)
+            name.TextColor = palette.Text;
 
         Translate(SideNote, _settings.PlayerSide switch
         {
@@ -140,12 +147,12 @@ public partial class SettingsPage : ContentPage
             _settings.PlayerSide == PlayerSidePreference.Black ? PieceColor.Black : PieceColor.White);
     }
 
-    private static void SetSelected(Border button, bool selected)
+    private static void SetSelected(Border button, bool selected, AppPalette palette)
     {
-        button.BackgroundColor = selected ? Accent : Colors.Transparent;
+        button.BackgroundColor = selected ? palette.Accent : Colors.Transparent;
 
         foreach (Label label in button.GetVisualTreeDescendants().OfType<Label>())
-            label.TextColor = selected ? Colors.White : OptionText;
+            label.TextColor = selected ? Colors.White : palette.Text;
     }
 
     private Border OptionButton(View content, Action onSelected)
@@ -176,7 +183,6 @@ public partial class SettingsPage : ContentPage
     private static Label OptionLabel() => new()
     {
         FontSize = 13,
-        TextColor = OptionText,
         HorizontalTextAlignment = TextAlignment.Center,
     };
 

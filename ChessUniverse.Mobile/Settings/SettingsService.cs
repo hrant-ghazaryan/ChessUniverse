@@ -46,6 +46,7 @@ public sealed class SettingsService
         set
         {
             _preferences.Set(BoardThemeKey, value.Id);
+            ThemeResources.Apply(value);   // ամբողջ ծրագրի գույները փոխվում են անմիջապես
             Changed?.Invoke(this, EventArgs.Empty);
         }
     }

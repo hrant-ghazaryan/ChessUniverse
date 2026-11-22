@@ -11,6 +11,9 @@ namespace ChessUniverse.Mobile
             // Լեզուն կիրառում ենք ամենասկզբում, մինչև առաջին էջի ստեղծումը,
             // որ բոլոր տեքստերը միանգամից լինեն ճիշտ լեզվով։
             SettingsService.Instance.ApplyLanguage();
+
+            // Նույն կերպ՝ ընտրված թեմայի գույները, մինչև էջերը կկարդան DynamicResource-ները։
+            ThemeResources.Apply(SettingsService.Instance.BoardTheme);
         }
 
         protected override Window CreateWindow(IActivationState? activationState)

@@ -3,7 +3,8 @@
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
     x:Class="ChessUniverse.Mobile.Pages.PuzzleBoardPage"
-    Title="{Binding Title}">
+    Title="{Binding Title}"
+    BackgroundColor="{DynamicResource AppBackground}">
 
     <VerticalStackLayout
         Padding="16"
@@ -12,12 +13,13 @@
         <Label
             Text="{Binding Title}"
             FontSize="28"
-            FontAttributes="Bold" />
+            FontAttributes="Bold"
+            TextColor="{DynamicResource AppText}" />
 
         <Label
             Text="{Binding StatusMessage}"
             FontSize="16"
-            TextColor="Gray" />
+            TextColor="{DynamicResource AppTextMuted}" />
 
         <Grid
     HorizontalOptions="Center"
@@ -46,7 +48,7 @@
             FontSize="26"
             FontAttributes="Bold"
             TextColor="White"
-            BackgroundColor="#2563EB"
+            BackgroundColor="{DynamicResource AppAccent}"
             CornerRadius="14"
             IsVisible="{Binding IsNextButtonVisible}"
             Clicked="OnNextClicked" />
