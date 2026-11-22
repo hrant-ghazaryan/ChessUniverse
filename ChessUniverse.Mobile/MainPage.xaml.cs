@@ -1,4 +1,4 @@
-using ChessUniverse.Mobile.Pages;
+﻿using ChessUniverse.Mobile.Pages;
 using ChessUniverse.Mobile.ViewModels;
 
 namespace ChessUniverse.Mobile;
@@ -16,6 +16,11 @@ public partial class MainPage : ContentPage
     {
         base.OnAppearing();
         BindingContext = new PuzzleCategoriesViewModel();
+    }
+
+    private async void OnSettingsClicked(object? sender, EventArgs e)
+    {
+        await Navigation.PushAsync(new SettingsPage());
     }
 
     private async void OnCategorySelectionChanged(

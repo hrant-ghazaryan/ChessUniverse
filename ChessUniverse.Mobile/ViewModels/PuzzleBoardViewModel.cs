@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using ChessUniverse.Library;
 using ChessUniverse.Library.Enums;
+using ChessUniverse.Mobile.Localization;
 
 namespace ChessUniverse.Mobile.ViewModels;
 
@@ -14,6 +15,9 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
     private string _statusMessage;
 
     public string Title { get; }
+
+    // Խաղացողի գույնը այս խնդրում (կարող է լինել սև, եթե կարգավորումներում այդպես է ընտրված)։
+    public PieceColor PlayerColor => _session.PlayerColor;
 
     public ObservableCollection<BoardSquareViewModel> Squares { get; }
 
@@ -30,14 +34,16 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
         }
     }
 
+    // puzzle-ը արդեն պատրաստված է խաղացողի կողմի համար (տես PuzzleTransform.ForSide)։
     public PuzzleBoardViewModel(
         ChessPuzzle puzzle,
         bool hasNextPuzzle)
     {
-        Title = puzzle.Title;
+        Title = PuzzleTexts.PuzzleTitle(puzzle);
         _session = new ChessPuzzleSession(puzzle);
         _hasNextPuzzle = hasNextPuzzle;
-        _statusMessage = "Ընտրիր սպիտակ խաղաքարը";
+        _statusMessage = LocalizationService.Instance[
+            puzzle.ActiveTurn == PieceColor.White ? "Puzzle_SelectWhite" : "Puzzle_SelectBlack"];
         Squares = [];
 
         for (int row = 0; row < 8; row++)
@@ -62,13 +68,13 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
 
             if (piece?.Color != _session.PlayerColor)
             {
-                StatusMessage = "Ընտրիր քո խաղաքարերից մեկը";
+                StatusMessage = LocalizationService.Instance["Puzzle_SelectOwnPiece"];
                 return;
             }
 
             _selectedSquare = square;
             square.IsSelected = true;
-            StatusMessage = "Ընտրիր այն վանդակը, ուր ուզում ես քայլել";
+            StatusMessage = LocalizationService.Instance["Puzzle_SelectTarget"];
             return;
         }
 
@@ -81,14 +87,7 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
 
         PuzzleMoveResult result = _session.TryMove(move);
 
-        StatusMessage = result.Status switch
-        {
-            PuzzleMoveStatus.CorrectMove => "Ճիշտ քայլ է։ Շարունակի՛ր",
-            PuzzleMoveStatus.Completed => "Շնորհավոր, puzzle-ը լուծված է։",
-            PuzzleMoveStatus.IncorrectMove => "Սա ճիշտ քայլը չէ։ Կրկին փորձիր։",
-            PuzzleMoveStatus.InvalidMove => "Այս քայլը հնարավոր չէ։",
-            _ => "Խնդիր առաջացավ։"
-        };
+        StatusMessage = PuzzleTexts.MoveStatus(result.Status);
 
         RefreshBoard();
 
@@ -113,31 +112,19 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
     }
 }
 
+// Մեկ վանդակի վիճակը։ Գույնը այստեղ չէ. այն կախված է թեմայից, և նկարում է էջը։
 public sealed class BoardSquareViewModel : INotifyPropertyChanged
 {
-    private string _pieceSymbol = string.Empty;
     private bool _isSelected;
 
     public int Row { get; }
 
     public int Col { get; }
 
-    public string BackgroundColor =>
-        _isSelected
-            ? "#E9D74C"
-            : (Row + Col) % 2 == 0
-                ? "#F0D9B5"
-                : "#B58863";
+    // Վանդակի խաղաքարը (null, եթե դատարկ է)։ Tuple-ը պահում է միայն այն, ինչ պետք է նկարելու համար։
+    public (PieceType Type, PieceColor Color)? Piece { get; private set; }
 
-    public string PieceSymbol
-    {
-        get => _pieceSymbol;
-        private set
-        {
-            _pieceSymbol = value;
-            OnPropertyChanged();
-        }
-    }
+    public bool IsLight => (Row + Col) % 2 == 0;
 
     public bool IsSelected
     {
@@ -146,7 +133,6 @@ public sealed class BoardSquareViewModel : INotifyPropertyChanged
         {
             _isSelected = value;
             OnPropertyChanged();
-            OnPropertyChanged(nameof(BackgroundColor));
         }
     }
 
@@ -158,30 +144,8 @@ public sealed class BoardSquareViewModel : INotifyPropertyChanged
 
     public void UpdatePiece(Piece? piece)
     {
-        PieceSymbol = GetPieceSymbol(piece);
-    }
-
-    private static string GetPieceSymbol(Piece? piece)
-    {
-        if (piece is null)
-            return string.Empty;
-
-        return (piece.Type, piece.Color) switch
-        {
-            (PieceType.King, PieceColor.White) => "♔",
-            (PieceType.Queen, PieceColor.White) => "♕",
-            (PieceType.Rook, PieceColor.White) => "♖",
-            (PieceType.Bishop, PieceColor.White) => "♗",
-            (PieceType.Knight, PieceColor.White) => "♘",
-            (PieceType.Pawn, PieceColor.White) => "♙",
-            (PieceType.King, PieceColor.Black) => "♚",
-            (PieceType.Queen, PieceColor.Black) => "♛",
-            (PieceType.Rook, PieceColor.Black) => "♜",
-            (PieceType.Bishop, PieceColor.Black) => "♝",
-            (PieceType.Knight, PieceColor.Black) => "♞",
-            (PieceType.Pawn, PieceColor.Black) => "♟",
-            _ => string.Empty
-        };
+        Piece = piece is null ? null : (piece.Type, piece.Color);
+        OnPropertyChanged(nameof(Piece));
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

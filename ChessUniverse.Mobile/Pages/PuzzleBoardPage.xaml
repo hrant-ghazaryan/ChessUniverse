@@ -29,6 +29,8 @@
             Grid.Column="0"
             WidthRequest="260"
             HeightRequest="260"
+            RowSpacing="0"
+            ColumnSpacing="0"
             RowDefinitions="*,*,*,*,*,*,*,*"
             ColumnDefinitions="*,*,*,*,*,*,*,*" />
 

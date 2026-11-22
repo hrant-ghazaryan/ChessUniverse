@@ -1,4 +1,4 @@
-using Microsoft.Extensions.DependencyInjection;
+﻿using ChessUniverse.Mobile.Settings;
 
 namespace ChessUniverse.Mobile
 {
@@ -7,6 +7,10 @@ namespace ChessUniverse.Mobile
         public App()
         {
             InitializeComponent();
+
+            // Լեզուն կիրառում ենք ամենասկզբում, մինչև առաջին էջի ստեղծումը,
+            // որ բոլոր տեքստերը միանգամից լինեն ճիշտ լեզվով։
+            SettingsService.Instance.ApplyLanguage();
         }
 
         protected override Window CreateWindow(IActivationState? activationState)

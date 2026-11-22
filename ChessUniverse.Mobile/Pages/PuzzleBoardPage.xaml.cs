@@ -1,25 +1,37 @@
 ﻿using ChessUniverse.Library;
+using ChessUniverse.Library.Enums;
+using ChessUniverse.Mobile.Controls;
+using ChessUniverse.Mobile.Settings;
 using ChessUniverse.Mobile.ViewModels;
 
 namespace ChessUniverse.Mobile.Pages;
 
 public partial class PuzzleBoardPage : ContentPage
 {
+    private const double BoardSize = 260;
+
     private readonly PuzzleBoardViewModel _viewModel;
     private readonly ChessPuzzle? _nextPuzzle;
+    private readonly BoardTheme _theme = SettingsService.Instance.BoardTheme;
     private readonly Dictionary<BoardSquareViewModel, Border> _squareControls = [];
 
     public PuzzleBoardPage(ChessPuzzle puzzle)
     {
         InitializeComponent();
 
+        // Հաջորդ խնդիրը փնտրում ենք բնօրինակով (կատեգորիա, բարդություն, համար)։
         _nextPuzzle = PuzzleCatalog
             .GetPuzzles(puzzle.Category, puzzle.Difficulty)
             .FirstOrDefault(next =>
                 next.LevelNumber > puzzle.LevelNumber);
 
+        // Կողմը որոշվում է մեկ անգամ՝ էջը բացելիս։ Եթե պետք է, խնդիրը փոխակերպվում է
+        // մյուս կողմի համար (գույները փոխվում են, շարքերը շրջվում)։
+        PieceColor playerColor = SettingsService.Instance.ResolvePlayerColor();
+        ChessPuzzle playable = PuzzleTransform.ForSide(puzzle, playerColor);
+
         _viewModel = new PuzzleBoardViewModel(
-            puzzle,
+            playable,
             _nextPuzzle is not null);
         BindingContext = _viewModel;
 
@@ -28,24 +40,15 @@ public partial class PuzzleBoardPage : ContentPage
 
     private void CreateBoard()
     {
+        // Խաղացողի կողմը միշտ ներքևում է. սևերի դեպքում տախտակը ցույց ենք տալիս շրջված։
+        bool flipped = _viewModel.PlayerColor == PieceColor.Black;
+
         foreach (BoardSquareViewModel square in _viewModel.Squares)
         {
-            Label pieceLabel = new()
-            {
-                FontSize = 30,
-                TextColor = Colors.Black,
-                InputTransparent = true,
-                HorizontalTextAlignment = TextAlignment.Center,
-                VerticalTextAlignment = TextAlignment.Center,
-                HorizontalOptions = LayoutOptions.Center,
-                VerticalOptions = LayoutOptions.Center
-            };
-
             Border squareControl = new()
             {
                 Padding = 0,
                 StrokeThickness = 0,
-                Content = pieceLabel,
                 BindingContext = square
             };
 
@@ -53,8 +56,8 @@ public partial class PuzzleBoardPage : ContentPage
             tap.Tapped += (_, _) => OnSquareSelected(square);
             squareControl.GestureRecognizers.Add(tap);
 
-            Grid.SetRow(squareControl, square.Row);
-            Grid.SetColumn(squareControl, square.Col);
+            Grid.SetRow(squareControl, flipped ? 7 - square.Row : square.Row);
+            Grid.SetColumn(squareControl, flipped ? 7 - square.Col : square.Col);
 
             BoardGrid.Children.Add(squareControl);
             _squareControls.Add(square, squareControl);
@@ -80,12 +83,17 @@ public partial class PuzzleBoardPage : ContentPage
 
     private void RefreshBoardButtons()
     {
+        double cell = BoardSize / 8;
+
         foreach ((BoardSquareViewModel square, Border control) in _squareControls)
         {
-            if (control.Content is Label pieceLabel)
-                pieceLabel.Text = square.PieceSymbol;
+            control.Content = square.Piece is { } piece
+                ? PieceViews.Create(piece.Type, piece.Color, cell)
+                : null;
 
-            control.BackgroundColor = Color.FromArgb(square.BackgroundColor);
+            control.BackgroundColor = square.IsSelected
+                ? _theme.Highlight
+                : square.IsLight ? _theme.Light : _theme.Dark;
         }
     }
 }

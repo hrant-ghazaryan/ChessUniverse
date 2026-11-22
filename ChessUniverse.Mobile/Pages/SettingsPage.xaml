@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:ChessUniverse.Mobile.Localization"
+    xmlns:controls="clr-namespace:ChessUniverse.Mobile.Controls"
+    x:Class="ChessUniverse.Mobile.Pages.SettingsPage"
+    Title="{loc:Translate Settings_Title}"
+    BackgroundColor="#14122B"
+    Shell.BackgroundColor="#14122B"
+    Shell.ForegroundColor="#EEEDFE"
+    Shell.TitleColor="#EEEDFE">
+
+    <ContentPage.Resources>
+        <Style x:Key="SectionTitle" TargetType="Label">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="TextColor" Value="#AFA9EC" />
+            <Setter Property="Margin" Value="0,18,0,0" />
+        </Style>
+        <Style x:Key="OptionGroup" TargetType="Border">
+            <Setter Property="BackgroundColor" Value="#1E1B3A" />
+            <Setter Property="StrokeThickness" Value="0" />
+            <Setter Property="StrokeShape" Value="RoundRectangle 12" />
+            <Setter Property="Padding" Value="4" />
+        </Style>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <!-- Ընտրության կոճակները ստեղծվում են կոդում (SettingsPage.xaml.cs), իսկ այստեղ միայն տեղերն են։ -->
+        <VerticalStackLayout
+            Padding="20,8,20,32"
+            Spacing="8"
+            MaximumWidthRequest="480">
+
+            <Label Text="{loc:Translate Settings_Language}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource OptionGroup}">
+                <Grid x:Name="LanguageOptions" ColumnSpacing="4" />
+            </Border>
+
+            <Label Text="{loc:Translate Settings_PlayerSide}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource OptionGroup}">
+                <Grid x:Name="SideOptions" ColumnSpacing="4" />
+            </Border>
+            <Label x:Name="SideNote" FontSize="13" TextColor="#AFA9EC" />
+
+            <Label Text="{loc:Translate Settings_BoardTheme}" Style="{StaticResource SectionTitle}" />
+            <Grid x:Name="ThemeOptions" ColumnSpacing="8" />
+
+            <Label Text="{loc:Translate Settings_Preview}" Style="{StaticResource SectionTitle}" />
+            <controls:BoardPreviewView
+                x:Name="Preview"
+                WidthRequest="240"
+                HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>
