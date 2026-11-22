@@ -1,4 +1,4 @@
-﻿using ChessUniverse.Mobile.Pages;
+using ChessUniverse.Mobile.Pages;
 using ChessUniverse.Mobile.ViewModels;
 
 namespace ChessUniverse.Mobile;
@@ -8,9 +8,16 @@ public partial class MainPage : ContentPage
     public MainPage()
     {
         InitializeComponent();
+    }
 
+    // Ամեն անգամ էջը երևալիս ստեղծում ենք նոր ViewModel. եթե խաղացողը կարգավորումներում
+    // փոխել է լեզուն, տեսակների անունները կերևան նոր լեզվով։
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
         BindingContext = new PuzzleCategoriesViewModel();
     }
+
     private async void OnCategorySelectionChanged(
     object? sender,
     SelectionChangedEventArgs e)

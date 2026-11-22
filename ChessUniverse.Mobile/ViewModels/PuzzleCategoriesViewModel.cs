@@ -1,18 +1,16 @@
 ﻿using ChessUniverse.Library.Enums;
+using ChessUniverse.Mobile.Localization;
 
 namespace ChessUniverse.Mobile.ViewModels;
 
 public sealed class PuzzleCategoriesViewModel
 {
+    // Վերնագրերը վերցվում են ստեղծման պահին ընթացիկ լեզվով։ Լեզուն փոխելուց հետո
+    // MainPage-ը ստեղծում է նոր ViewModel (տես MainPage.OnAppearing)։
     public IReadOnlyList<PuzzleCategoryCard> Categories { get; } =
     [
-        new(
-            PuzzleCategory.MateInOne,
-            "Mate in 1"),
-
-        new(
-            PuzzleCategory.MateInTwo,
-            "Mate in 2")
+        new(PuzzleCategory.MateInOne, PuzzleTexts.Category(PuzzleCategory.MateInOne)),
+        new(PuzzleCategory.MateInTwo, PuzzleTexts.Category(PuzzleCategory.MateInTwo)),
     ];
 }
 public sealed class PuzzleCategoryCard

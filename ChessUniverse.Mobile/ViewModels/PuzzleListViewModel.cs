@@ -1,5 +1,6 @@
 using ChessUniverse.Library;
 using ChessUniverse.Library.Enums;
+using ChessUniverse.Mobile.Localization;
 
 namespace ChessUniverse.Mobile.ViewModels;
 
@@ -13,7 +14,7 @@ public sealed class PuzzleListViewModel
         PuzzleCategory category,
         PuzzleDifficulty difficulty)
     {
-        CategoryTitle = $"{GetCategoryTitle(category)} · {difficulty}";
+        CategoryTitle = $"{PuzzleTexts.Category(category)} · {PuzzleTexts.Difficulty(difficulty)}";
 
         Puzzles = PuzzleCatalog
             .GetPuzzles(category, difficulty)
@@ -39,14 +40,6 @@ public sealed class PuzzleListViewModel
             PuzzleCategory.MateInOne => "mate_in_one.png",
             PuzzleCategory.MateInTwo => "mate_in_two.png",
             _ => throw new ArgumentOutOfRangeException(nameof(category))
-        };
-
-    private static string GetCategoryTitle(PuzzleCategory category)
-        => category switch
-        {
-            PuzzleCategory.MateInOne => "Mate in 1",
-            PuzzleCategory.MateInTwo => "Mate in 2",
-            _ => "Puzzles"
         };
 }
 

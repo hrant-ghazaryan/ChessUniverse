@@ -1,4 +1,5 @@
 using ChessUniverse.Library.Enums;
+using ChessUniverse.Mobile.Localization;
 
 namespace ChessUniverse.Mobile.ViewModels;
 
@@ -8,20 +9,18 @@ public sealed class PuzzleDifficultiesViewModel
 
     public IReadOnlyList<PuzzleDifficultyCard> Difficulties { get; } =
     [
-        new(PuzzleDifficulty.Easy, "Easy", "Սկսնակների համար", "#3D8B40"),
-        new(PuzzleDifficulty.Medium, "Medium", "Ավելի բարդ դիրքեր", "#D9822B"),
-        new(PuzzleDifficulty.Hard, "Hard", "Իրական մարտահրավեր", "#B93A3A")
+        Card(PuzzleDifficulty.Easy, "#3D8B40"),
+        Card(PuzzleDifficulty.Medium, "#D9822B"),
+        Card(PuzzleDifficulty.Hard, "#B93A3A"),
     ];
 
     public PuzzleDifficultiesViewModel(PuzzleCategory category)
     {
-        CategoryTitle = category switch
-        {
-            PuzzleCategory.MateInOne => "Mate in 1",
-            PuzzleCategory.MateInTwo => "Mate in 2",
-            _ => "Puzzles"
-        };
+        CategoryTitle = PuzzleTexts.Category(category);
     }
+
+    private static PuzzleDifficultyCard Card(PuzzleDifficulty difficulty, string color) =>
+        new(difficulty, PuzzleTexts.Difficulty(difficulty), PuzzleTexts.DifficultyNote(difficulty), color);
 }
 
 public sealed class PuzzleDifficultyCard

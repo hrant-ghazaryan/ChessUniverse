@@ -1,9 +1,10 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:ChessUniverse.Mobile.Localization"
     x:Class="ChessUniverse.Mobile.MainPage"
-    Title="Chess Puzzles">
+    Title="{loc:Translate Home_Title}">
 
     <ScrollView>
         <VerticalStackLayout
@@ -11,12 +12,12 @@
             Spacing="16">
 
             <Label
-                Text="Chess Puzzles"
+                Text="{loc:Translate Home_Title}"
                 FontSize="32"
                 FontAttributes="Bold" />
 
             <Label
-                Text="Ընտրիր puzzle-ի տեսակը"
+                Text="{loc:Translate Home_Subtitle}"
                 FontSize="16"
                 TextColor="Gray" />
 

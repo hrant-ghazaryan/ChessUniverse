@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Հայերեն թարգմանություն։ Բանալիները պետք է նույնը լինեն, ինչ AppResources.resx-ում։ -->
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+
+  <data name="Splash_Start" xml:space="preserve"><value>Սկսել</value></data>
+
+  <data name="Home_Title" xml:space="preserve"><value>Շախմատային խնդիրներ</value></data>
+  <data name="Home_Subtitle" xml:space="preserve"><value>Ընտրիր խնդրի տեսակը</value></data>
+
+  <data name="Category_MateInOne" xml:space="preserve"><value>Մատ 1 քայլում</value></data>
+  <data name="Category_MateInTwo" xml:space="preserve"><value>Մատ 2 քայլում</value></data>
+  <data name="Category_Puzzles" xml:space="preserve"><value>Խնդիրներ</value></data>
+
+  <data name="Difficulty_Choose" xml:space="preserve"><value>Ընտրիր բարդությունը</value></data>
+  <data name="Difficulty_Easy" xml:space="preserve"><value>Հեշտ</value></data>
+  <data name="Difficulty_Medium" xml:space="preserve"><value>Միջին</value></data>
+  <data name="Difficulty_Hard" xml:space="preserve"><value>Դժվար</value></data>
+  <data name="Difficulty_EasyNote" xml:space="preserve"><value>Սկսնակների համար</value></data>
+  <data name="Difficulty_MediumNote" xml:space="preserve"><value>Ավելի բարդ դիրքեր</value></data>
+  <data name="Difficulty_HardNote" xml:space="preserve"><value>Իրական մարտահրավեր</value></data>
+
+  <data name="PuzzleList_Choose" xml:space="preserve"><value>Ընտրիր մակարդակը</value></data>
+  <data name="PuzzleList_EmptyTitle" xml:space="preserve"><value>Շուտով</value></data>
+  <data name="PuzzleList_EmptyText" xml:space="preserve"><value>Այս բարդության խնդիրները դեռ ավելացվում են։</value></data>
+
+  <data name="Puzzle_TitleFormat" xml:space="preserve"><value>{0} · №{1}</value></data>
+  <data name="Puzzle_SelectWhite" xml:space="preserve"><value>Ընտրիր սպիտակ խաղաքար</value></data>
+  <data name="Puzzle_SelectBlack" xml:space="preserve"><value>Ընտրիր սև խաղաքար</value></data>
+  <data name="Puzzle_SelectOwnPiece" xml:space="preserve"><value>Ընտրիր քո խաղաքարերից մեկը</value></data>
+  <data name="Puzzle_SelectTarget" xml:space="preserve"><value>Ընտրիր այն վանդակը, ուր ուզում ես քայլել</value></data>
+  <data name="Puzzle_Correct" xml:space="preserve"><value>Ճիշտ քայլ է։ Շարունակիր</value></data>
+  <data name="Puzzle_Solved" xml:space="preserve"><value>Խնդիրը լուծված է</value></data>
+  <data name="Puzzle_Incorrect" xml:space="preserve"><value>Սա ճիշտ քայլը չէ։ Կրկին փորձիր։</value></data>
+  <data name="Puzzle_Invalid" xml:space="preserve"><value>Այս քայլը հնարավոր չէ։</value></data>
+  <data name="Puzzle_Error" xml:space="preserve"><value>Խնդիր առաջացավ։</value></data>
+
+  <data name="Settings_Title" xml:space="preserve"><value>Կարգավորումներ</value></data>
+  <data name="Settings_Language" xml:space="preserve"><value>Լեզու</value></data>
+  <data name="Settings_PlayerSide" xml:space="preserve"><value>Խաղալու կողմը</value></data>
+  <data name="Settings_BoardTheme" xml:space="preserve"><value>Տախտակի գույնը</value></data>
+  <data name="Settings_Preview" xml:space="preserve"><value>Նախադիտում</value></data>
+
+  <data name="Side_White" xml:space="preserve"><value>Սպիտակ</value></data>
+  <data name="Side_Black" xml:space="preserve"><value>Սև</value></data>
+  <data name="Side_Random" xml:space="preserve"><value>Պատահական</value></data>
+  <data name="Side_WhiteNote" xml:space="preserve"><value>Բոլոր խնդիրները կլուծես սպիտակներով</value></data>
+  <data name="Side_BlackNote" xml:space="preserve"><value>Բոլոր խնդիրները կլուծես սևերով. տախտակը կշրջվի</value></data>
+  <data name="Side_RandomNote" xml:space="preserve"><value>Ամեն խնդրի համար կողմը կընտրվի պատահական</value></data>
+
+  <data name="Theme_Universe" xml:space="preserve"><value>Տիեզերք</value></data>
+  <data name="Theme_Wood" xml:space="preserve"><value>Դասական փայտ</value></data>
+  <data name="Theme_Green" xml:space="preserve"><value>Մրցաշարային կանաչ</value></data>
+</root>
