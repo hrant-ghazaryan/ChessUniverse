@@ -20,6 +20,64 @@ public sealed class TimedRunTests
         new(TimedPuzzles.All, seed, time: time);
 
     [Fact]
+    public void ImmortalMode_MistakesNeverEndTheRun()
+    {
+        var run = new TimedRun(TimedPuzzles.All, 3, TimedModes.Blitz, new ManualTime());
+        run.Start();
+
+        for (int i = 0; i < 20; i++)
+            run.RecordMistake();
+
+        Assert.False(run.IsFinished);
+        Assert.Equal(20, run.Mistakes);
+    }
+
+    [Fact]
+    public void SuddenDeath_HasNoClock_AndEndsOnFirstMistake()
+    {
+        var time = new ManualTime();
+        var run = new TimedRun(TimedPuzzles.All, 3, TimedModes.SuddenDeath, time);
+        run.Start();
+
+        time.Advance(TimeSpan.FromHours(5));
+        Assert.False(run.CheckTime());
+        Assert.Equal(TimeSpan.MaxValue, run.Remaining);
+
+        run.RecordSolved();
+        run.RecordMistake();
+        Assert.Equal(TimedRunEnd.TooManyMistakes, run.End);
+        Assert.Equal(1, run.Score);
+    }
+
+    [Fact]
+    public void ModeWithoutAnyLimit_IsRejected()
+    {
+        var endless = new TimedMode("endless", null, null, false);
+
+        Assert.Throws<ArgumentException>(() => new TimedRun(TimedPuzzles.All, 1, endless));
+    }
+
+    [Fact]
+    public void EscalatingMode_ServesEasyPuzzlesFirst()
+    {
+        PuzzleDifficulty[] levels = [PuzzleDifficulty.Hard, PuzzleDifficulty.Easy, PuzzleDifficulty.Medium];
+        List<ChessPuzzle> puzzles = [.. TimedPuzzles.All.Take(9).Select((p, i) => new ChessPuzzle(
+            p.Id, 1, i + 1, p.Category, levels[i % 3], "T", p.InitialBoard, p.ActiveTurn, p.SolutionMoves))];
+
+        var run = new TimedRun(puzzles, 11, TimedModes.Ladder, new ManualTime());
+        run.Start();
+
+        var served = new List<PuzzleDifficulty>();
+        for (int i = 0; i < 9; i++)
+        {
+            served.Add(run.CurrentPuzzle.Difficulty);
+            run.RecordSolved();
+        }
+
+        Assert.Equal(served.OrderBy(d => d), served);
+    }
+
+    [Fact]
     public void NewRun_HasFullTimeAndNoScore()
     {
         var run = NewRun(new ManualTime());

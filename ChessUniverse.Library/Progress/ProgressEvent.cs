@@ -14,7 +14,13 @@ namespace ChessUniverse.Library.Progress;
 [JsonDerivedType(typeof(PuzzleSolved), "solved")]
 [JsonDerivedType(typeof(PuzzleSkipped), "skipped")]
 [JsonDerivedType(typeof(PawnPromoted), "promoted")]
+[JsonDerivedType(typeof(HintTaken), "hint")]
 public abstract record ProgressEvent(DateTime AtUtc);
+
+// Խաղացողը վերցրեց խաղաքար-օգնություն (ձի, փիղ կամ նավակ)։ Պահվում է հենց այդ պահին, ոչ թե
+// լուծելուց հետո. այդպես խնդրից դուրս գալն ու նորից մտնելը չի «վերականգնում» օգտագործված օգնականը։
+// Օգնությունների ՔԱՆԱԿԸ (փոխակերպման համար) դեռ հաշվվում է PuzzleSolved.HintsUsed-ից։
+public sealed record HintTaken(int PuzzleId, PieceType Piece, DateTime AtUtc) : ProgressEvent(AtUtc);
 
 // Խնդիրը լուծված է։ HintsUsed-ը՝ քանի անգամ է խաղացողը օգնություն վերցրել այս խնդրում։
 // Լռելյայն արժեքը (= 0) թույլ է տալիս կարդալ հին ֆայլերը, որտեղ այս դաշտը դեռ չկար։

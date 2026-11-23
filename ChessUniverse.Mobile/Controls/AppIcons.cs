@@ -41,6 +41,23 @@ public static class AppIcons
     // «Նորից». գրեթե լրիվ շրջան (աղեղ) և սլաքի գլուխ վերևի ծայրին
     private const string RestartData = "M19.5,9 A8,8 0 1 0 20,13 M20,4 L19.5,9 L14.5,8.5";
 
+    // «Ժամի դեմ» աշխարհների պատկերակները
+    private const string BoltData = "M13,2 L4,14 L11,14 L10,22 L20,9.5 L13,9.5 Z";
+    private const string StairsData = "M3,20 L8,20 L8,15 L13,15 L13,10 L18,10 L18,5 L21,5";
+    private const string StopwatchData =
+        "M20,13.5 A8,8 0 1 0 4,13.5 A8,8 0 1 0 20,13.5 Z M12,13.5 L12,9.5 M10,2.5 L14,2.5 M12,2.5 L12,5.5 M18.2,6 L19.6,7.4";
+    private const string HourglassData =
+        "M6,2.5 L18,2.5 M6,21.5 L18,21.5 M7.5,2.5 C7.5,8 12,9.5 12,12 C12,14.5 7.5,16 7.5,21.5 " +
+        "M16.5,2.5 C16.5,8 12,9.5 12,12 C12,14.5 16.5,16 16.5,21.5";
+    private const string SkullData =
+        "M12,3 C7.2,3 4,6.4 4,10.5 C4,13 5.2,14.8 7,16 L7,19 C7,20.2 7.8,21 9,21 L15,21 C16.2,21 17,20.2 17,19 " +
+        "L17,16 C18.8,14.8 20,13 20,10.5 C20,6.4 16.8,3 12,3 Z " +
+        "M10.5,11 A1.6,1.6 0 1 0 7.3,11 A1.6,1.6 0 1 0 10.5,11 Z " +
+        "M16.7,11 A1.6,1.6 0 1 0 13.5,11 A1.6,1.6 0 1 0 16.7,11 Z M10.5,21 L10.5,18.5 M13.5,21 L13.5,18.5";
+
+    // Փոքր «աստիճան» (խնդիրները բարդանում են)
+    private const string StepData = "M1,12 L5,12 L5,8.5 L9,8.5 L9,5 L13,5 L13,1.5 L15,1.5";
+
     private static readonly string GearData = BuildGear();
 
     public static Path Map(Color color, double size) => Outline(MapData, color, size);
@@ -52,6 +69,73 @@ public static class AppIcons
     public static Path Telescope(Color color, double size) => Outline(TelescopeData, color, size);
 
     public static Path Back(Color color, double size) => Outline(BackData, color, size);
+
+    public static Path Bolt(Color color, double size) => Outline(BoltData, color, size);
+
+    public static Path Stairs(Color color, double size) => Outline(StairsData, color, size);
+
+    public static Path Stopwatch(Color color, double size) => Outline(StopwatchData, color, size);
+
+    public static Path Hourglass(Color color, double size) => Outline(HourglassData, color, size);
+
+    public static Path Skull(Color color, double size) => Outline(SkullData, color, size);
+
+    public static Path Step(Color color, double size) => Outline(StepData, color, size);
+
+    // Մարդու սիրտ (կյանքեր)։ Մի քանի մաս՝ իրենց գույներով, նույն 24×24 համակարգում։
+    // GraphicsView-ով ենք նկարում, ոչ թե մի քանի Path-ով. Android-ում ամեն Path դասավորվում է
+    // ԻՐ եզրերով, և մասերը շեղվում էին իրարից։ Canvas-ի վրա բոլորը նկարվում են նույն կոորդինատներով։
+    public static View AnatomicalHeart(double size) => new GraphicsView
+    {
+        Drawable = HeartDrawable.Instance,
+        WidthRequest = size,
+        HeightRequest = size,
+        BackgroundColor = Colors.Transparent,
+        InputTransparent = true,
+    };
+
+    private sealed class HeartDrawable : IDrawable
+    {
+        public static HeartDrawable Instance { get; } = new();
+
+        private static readonly (PathF Path, Color? Fill, Color? Stroke, float Thickness)[] Parts =
+        [
+            (PathBuilder.Build("M10.5,6.2 L10.5,3.2 M14.6,7 L14.6,2.6 C14.6,2 15,1.6 15.6,1.6 L16.8,1.6 C17.4,1.6 17.8,2 17.8,2.6 L17.8,7.6"),
+                null, Color.FromArgb("#B8433F"), 1.8f),
+            (PathBuilder.Build("M7.6,7.4 L7.6,4.6"), null, Color.FromArgb("#9E3A36"), 1.8f),
+            (PathBuilder.Build("M8.6,7 C5.2,7 3,9.7 3,13.1 C3,17.7 7.3,21.3 11.4,22.3 C12.4,22.6 13.4,22.5 14.4,22.1 " +
+                "C18.3,20.3 21,16.8 21,12.7 C21,9.4 19,6.6 15.7,6.6 C14.1,6.6 12.9,7.2 12,8.2 C11.2,7.4 10,7 8.6,7 Z"),
+                Color.FromArgb("#D9534F"), null, 0),
+            (PathBuilder.Build("M12.6,10.8 C13.8,13.1 13.8,16.4 12,19.4 M9,11.5 C8.2,12.8 8,14.3 8.4,15.7"),
+                null, Color.FromArgb("#A8403C"), 1.1f),
+            (PathBuilder.Build("M5.6,10.4 C6,9.5 6.7,8.9 7.6,8.6"), null, Color.FromArgb("#F2A5A2"), 1f),
+        ];
+
+        public void Draw(ICanvas canvas, RectF dirtyRect)
+        {
+            canvas.SaveState();
+            canvas.Scale(dirtyRect.Width / 24f, dirtyRect.Height / 24f);
+            canvas.StrokeLineCap = LineCap.Round;
+
+            foreach (var (path, fill, stroke, thickness) in Parts)
+            {
+                if (fill is not null)
+                {
+                    canvas.FillColor = fill;
+                    canvas.FillPath(path);
+                }
+
+                if (stroke is not null)
+                {
+                    canvas.StrokeColor = stroke;
+                    canvas.StrokeSize = thickness;
+                    canvas.DrawPath(path);
+                }
+            }
+
+            canvas.RestoreState();
+        }
+    }
 
     public static Path Restart(Color color, double size) => Outline(RestartData, color, size);
 

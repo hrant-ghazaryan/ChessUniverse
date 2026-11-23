@@ -1,4 +1,4 @@
-namespace ChessUniverse.Library.Timed;
+﻿namespace ChessUniverse.Library.Timed;
 
 public enum TimedRunEnd
 {
@@ -39,28 +39,42 @@ public sealed class TimedRun
         TimeSpan? duration = null,
         int maxMistakes = DefaultMaxMistakes,
         TimeProvider? time = null)
+        : this(puzzles, seed, new TimedMode("custom", duration ?? DefaultDuration, maxMistakes, false), time)
+    {
+    }
+
+    // Ռեժիմով. ժամանակը և սխալների սահմանը կարող են չլինել (null), իսկ Escalating-ի դեպքում
+    // խնդիրները դասավորվում են հեշտից դեպի դժվար։
+    public TimedRun(IReadOnlyList<ChessPuzzle> puzzles, int seed, TimedMode mode, TimeProvider? time = null)
     {
         ArgumentNullException.ThrowIfNull(puzzles);
+        ArgumentNullException.ThrowIfNull(mode);
         if (puzzles.Count == 0)
             throw new ArgumentException("A timed run needs at least one puzzle.", nameof(puzzles));
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(maxMistakes);
+        if (mode.MaxMistakes is int max)
+            ArgumentOutOfRangeException.ThrowIfNegativeOrZero(max, nameof(mode));
+        if (!mode.IsTimed && !mode.HasMistakeLimit)
+            throw new ArgumentException("A run needs a time limit or a mistake limit, otherwise it never ends.", nameof(mode));
 
         _puzzles = puzzles;
         _random = new Random(seed);
         _time = time ?? TimeProvider.System;
 
         Seed = seed;
-        Duration = duration ?? DefaultDuration;
-        MaxMistakes = maxMistakes;
+        Mode = mode;
 
         Shuffle();
     }
 
     public int Seed { get; }
 
-    public TimeSpan Duration { get; }
+    public TimedMode Mode { get; }
 
-    public int MaxMistakes { get; }
+    // null = անժամ
+    public TimeSpan? Duration => Mode.Duration;
+
+    // null = «անմահ» (սխալները հաշվվում են, բայց փորձը չեն ավարտում)
+    public int? MaxMistakes => Mode.MaxMistakes;
 
     public int Score { get; private set; }
 
@@ -77,14 +91,18 @@ public sealed class TimedRun
     public ChessPuzzle CurrentPuzzle => _puzzles[_order[_position]];
 
     // Մնացած ժամանակը. մինչև Start-ը ամբողջն է, իսկ ավարտից հետո՝ 0-ից ոչ պակաս։
+    // Անժամ ռեժիմում՝ TimeSpan.MaxValue (ժամանակը երբեք չի սպառվում)։
     public TimeSpan Remaining
     {
         get
         {
-            if (_startedAt is not DateTimeOffset started)
-                return Duration;
+            if (Duration is not TimeSpan duration)
+                return TimeSpan.MaxValue;
 
-            TimeSpan left = Duration - (_time.GetUtcNow() - started);
+            if (_startedAt is not DateTimeOffset started)
+                return duration;
+
+            TimeSpan left = duration - (_time.GetUtcNow() - started);
             return left > TimeSpan.Zero ? left : TimeSpan.Zero;
         }
     }
@@ -102,7 +120,7 @@ public sealed class TimedRun
     // Վերադարձնում է true, եթե փորձը հիմա ավարտված է։
     public bool CheckTime()
     {
-        if (!IsFinished && IsStarted && Remaining == TimeSpan.Zero)
+        if (!IsFinished && IsStarted && Duration is not null && Remaining == TimeSpan.Zero)
             End = TimedRunEnd.TimeUp;
 
         return IsFinished;
@@ -128,10 +146,14 @@ public sealed class TimedRun
         {
             Score++;
         }
-        else if (++Mistakes >= MaxMistakes)
+        else
         {
-            End = TimedRunEnd.TooManyMistakes;
-            return;
+            Mistakes++;
+            if (MaxMistakes is int max && Mistakes >= max)
+            {
+                End = TimedRunEnd.TooManyMistakes;
+                return;
+            }
         }
 
         Advance(now);
@@ -159,6 +181,15 @@ public sealed class TimedRun
         {
             int j = _random.Next(i + 1);
             (_order[i], _order[j]) = (_order[j], _order[i]);
+        }
+
+        // «Աստիճան». դասավորում ենք ըստ բարդության։ OrderBy-ը կայուն է (stable), դրա համար
+        // նույն բարդության խնդիրների մեջ խառնված հերթականությունը պահպանվում է։
+        if (Mode.Escalating)
+        {
+            List<int> sorted = [.. _order.OrderBy(index => _puzzles[index].Difficulty)];
+            _order.Clear();
+            _order.AddRange(sorted);
         }
 
         _position = 0;

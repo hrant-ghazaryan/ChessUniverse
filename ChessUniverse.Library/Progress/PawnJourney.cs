@@ -14,6 +14,7 @@ namespace ChessUniverse.Library.Progress;
 //   - փոխակերպման ընտրությունը կախված է այս ֆայլում վերցված օգնություններից (AllowedPromotions);
 //   - փոխակերպումից հետո նոր զինվոր է սկսում հաջորդ ֆայլի 2-րդ շարքից՝ 0 օգնությամբ;
 //   - հաջորդ ֆայլում օգնության համար հասանելի է միայն փոխակերպված խաղաքարը (HintPieces);
+//   - ամեն օգնական խաղաքար մեկ ֆայլում օգտագործվում է մեկ անգամ (HintTaken, AvailableHintPieces);
 //   - h ֆայլից հետո բացվում է հաջորդ աշխարհը, և ամեն ինչ նորից սկսվում է A2-ից։
 public sealed class PawnJourney
 {
@@ -27,6 +28,7 @@ public sealed class PawnJourney
     private readonly HashSet<int> _solvedPuzzles = [];
     private readonly List<PieceType> _promotions = [];
     private readonly List<IReadOnlyList<PieceType>> _completedWorlds = [];
+    private readonly HashSet<PieceType> _usedHintPieces = [];
     private PieceType? _lastPromotion;
 
     public int World { get; private set; } = 1;
@@ -54,6 +56,12 @@ public sealed class PawnJourney
     // (օր. B8-ում ընտրված փիղը C ֆայլում «օգնական» է)։ Մինչև առաջին փոխակերպումը՝ բոլոր չորսը։
     // Վերջին փոխակերպումը հիշվում է նաև աշխարհների միջև (H8 → հաջորդ աշխարհի A ֆայլ)։
     public IReadOnlyList<PieceType> HintPieces => _lastPromotion is { } piece ? [piece] : AllPromotions;
+
+    // Ամեն օգնական մեկ ֆայլում օգտագործվում է մեկ անգամ։ Օգտագործվածները մաքրվում են փոխակերպման ժամանակ։
+    public IReadOnlyList<PieceType> AvailableHintPieces =>
+        HintPieces.Where(piece => !_usedHintPieces.Contains(piece)).ToArray();
+
+    public bool IsHintPieceUsed(PieceType piece) => _usedHintPieces.Contains(piece);
 
     public static IReadOnlyList<PieceType> PromotionsFor(int hints) => hints switch
     {
@@ -93,6 +101,7 @@ public sealed class PawnJourney
         PuzzleSolved solved => ApplySolved(solved),
         PuzzleSkipped skipped => ApplySkipped(skipped),
         PawnPromoted promoted => ApplyPromoted(promoted),
+        HintTaken hint => _usedHintPieces.Add(hint.Piece),   // false, եթե արդեն օգտագործված էր
         _ => throw new ArgumentOutOfRangeException(nameof(progressEvent), progressEvent, null),
     };
 
@@ -119,6 +128,7 @@ public sealed class PawnJourney
             return false;
 
         HintsOnFile += skipped.HintsUsed + 1;
+        _usedHintPieces.Add(PieceType.Queen);
         Advance(1);
         return true;
     }
@@ -140,6 +150,7 @@ public sealed class PawnJourney
         _lastPromotion = promoted.Piece;   // հաջորդ ֆայլի օգնականը
         Rank = StartRank;
         HintsOnFile = 0;   // նոր զինվորը սկսում է «մաքուր»
+        _usedHintPieces.Clear();
 
         if (File == FileCount - 1)
         {

@@ -137,6 +137,41 @@ public sealed class PawnJourneyTests
     }
 
     [Fact]
+    public void HintPiece_CanBeUsedOncePerFile()
+    {
+        var events = Enumerable.Range(1, 6).Select(id => (ProgressEvent)Solved(id))
+            .Append(new PawnPromoted(PieceType.Rook, T))
+            .Append(new HintTaken(101, PieceType.Rook, T));
+
+        PawnJourney journey = PawnJourney.Replay(events);
+
+        Assert.True(journey.IsHintPieceUsed(PieceType.Rook));
+        Assert.Empty(journey.AvailableHintPieces);
+        Assert.False(journey.Apply(new HintTaken(102, PieceType.Rook, T)));
+    }
+
+    [Fact]
+    public void UsedHintPieces_ResetOnPromotion()
+    {
+        var events = new List<ProgressEvent> { new HintTaken(1, PieceType.Knight, T) };
+        events.AddRange(Enumerable.Range(1, 6).Select(id => (ProgressEvent)Solved(id)));
+        events.Add(new PawnPromoted(PieceType.Knight, T));
+
+        PawnJourney journey = PawnJourney.Replay(events);
+
+        Assert.Equal([PieceType.Knight], journey.AvailableHintPieces);
+    }
+
+    [Fact]
+    public void QueenSkip_UsesTheQueen()
+    {
+        PawnJourney journey = PawnJourney.Replay([new PuzzleSkipped(1, HintsUsed: 0, T)]);
+
+        Assert.True(journey.IsHintPieceUsed(PieceType.Queen));
+        Assert.DoesNotContain(PieceType.Queen, journey.AvailableHintPieces);
+    }
+
+    [Fact]
     public void SolvingTheSamePuzzleAgain_DoesNotMovePawn()
     {
         PawnJourney journey = PawnJourney.Replay([Solved(1), Solved(1), Solved(1)]);
@@ -207,6 +242,7 @@ public sealed class PawnJourneyTests
             Solved(5, SolveGrade.Brilliant),
             new PuzzleSolved(6, SolveGrade.Assisted, T, HintsUsed: 2),
             new PuzzleSkipped(7, HintsUsed: 1, T),
+            new HintTaken(8, PieceType.Bishop, T),
             new PawnPromoted(PieceType.Rook, T),
         ];
 

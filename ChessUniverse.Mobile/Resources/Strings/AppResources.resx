@@ -35,6 +35,15 @@
   <data name="Timed_PuzzleRow" xml:space="preserve"><value>Puzzle {0}</value></data>
   <data name="Timed_NoneSolved" xml:space="preserve"><value>No puzzles solved</value></data>
   <data name="Timed_Again" xml:space="preserve"><value>Again</value></data>
+  <data name="Timed_WorldsCount" xml:space="preserve"><value>{0} worlds</value></data>
+  <data name="Timed_SecondsShort" xml:space="preserve"><value>{0} s</value></data>
+  <data name="Timed_MinutesShort" xml:space="preserve"><value>{0} min</value></data>
+  <data name="TimedMode_blitz" xml:space="preserve"><value>Blitz</value></data>
+  <data name="TimedMode_ladder" xml:space="preserve"><value>Ladder</value></data>
+  <data name="TimedMode_minute" xml:space="preserve"><value>Minute</value></data>
+  <data name="TimedMode_two-min" xml:space="preserve"><value>2 min</value></data>
+  <data name="TimedMode_three-min" xml:space="preserve"><value>3 min</value></data>
+  <data name="TimedMode_sudden-death" xml:space="preserve"><value>Sudden death</value></data>
 
   <data name="Tab_Worlds" xml:space="preserve"><value>Universe</value></data>
   <data name="Tab_Home" xml:space="preserve"><value>Home</value></data>
@@ -141,6 +150,7 @@
   <data name="Hint_PromotionChange" xml:space="preserve"><value>Promotion: {0}  →  {1}</value></data>
   <data name="Hint_OnlyPiece" xml:space="preserve"><value>Your helper on this file: {0} (from your last promotion)</value></data>
   <data name="Hint_Locked" xml:space="preserve"><value>Locked</value></data>
+  <data name="Hint_Used" xml:space="preserve"><value>Used</value></data>
 
   <data name="Piece_Knight" xml:space="preserve"><value>Knight</value></data>
   <data name="Piece_Bishop" xml:space="preserve"><value>Bishop</value></data>

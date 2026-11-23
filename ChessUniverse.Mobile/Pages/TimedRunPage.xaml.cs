@@ -29,8 +29,10 @@ public partial class TimedRunPage : ContentPage
     private static readonly Color WrongColor = Color.FromArgb("#E24B4A");
 
     private readonly BoardTheme _theme = SettingsService.Instance.BoardTheme;
+    private readonly TimedMode _mode;
     private readonly List<Border> _mistakeDots = [];
     private readonly List<(string Move, bool Solved)> _log = [];
+    private Label? _mistakeCount;   // «անմահ» ռեժիմում շրջանների փոխարեն՝ «✕ 3»
 
     private TimedRun _run = null!;                // ստեղծվում է StartRunAsync-ում
     private ChessPuzzleSession _session = null!;
@@ -42,10 +44,15 @@ public partial class TimedRunPage : ContentPage
     private bool _finished;
     private bool _started;
 
-    public TimedRunPage()
+    public TimedRunPage(TimedMode mode)
     {
         InitializeComponent();
 
+        _mode = mode;
+        Title = TimedModeStyle.Name(mode);
+
+        // Անժամ ռեժիմում ժամանակի գիծ չկա, իսկ վայրկյանների փոխարեն՝ «∞»։
+        TimeTrack.IsVisible = mode.IsTimed;
         TimeTrack.BackgroundColor = _theme.Palette.TextMuted.WithAlpha(0.25f);
         BuildMistakeDots();
 
@@ -79,7 +86,7 @@ public partial class TimedRunPage : ContentPage
 
     private async Task StartRunAsync()
     {
-        _run = new TimedRun(TimedPuzzles.All, seed: Random.Shared.Next());
+        _run = new TimedRun(TimedPuzzles.All, Random.Shared.Next(), _mode);
         _log.Clear();
         _finished = false;
         _busy = true;
@@ -87,6 +94,7 @@ public partial class TimedRunPage : ContentPage
         ScoreLabel.Text = "0";
         foreach (Border dot in _mistakeDots)
             SetDot(dot, filled: false);
+        UpdateMistakeCount();
 
         ResultPanel.IsVisible = false;
         RunPanel.IsVisible = true;
@@ -126,14 +134,14 @@ public partial class TimedRunPage : ContentPage
             _timer.Tick -= OnTimerTick;
 
         LocalizationService loc = LocalizationService.Instance;
-        bool newRecord = TimedRecordStore.TrySetBest(_run.Score);
+        bool newRecord = TimedRecordStore.TrySetBest(_mode, _run.Score) && _run.Score > 0;
 
         FinalScoreLabel.Text = _run.Score.ToString();
         ReasonLabel.Text = _run.End == TimedRunEnd.TooManyMistakes
-            ? loc.Format("Timed_TooManyMistakes", _run.MaxMistakes)
+            ? loc.Format("Timed_TooManyMistakes", _run.MaxMistakes ?? _run.Mistakes)
             : loc["Timed_TimeUp"];
         NewRecordBadge.IsVisible = newRecord;
-        BestLabel.Text = loc.Format("Timed_BestFormat", TimedRecordStore.Best);
+        BestLabel.Text = loc.Format("Timed_BestFormat", TimedRecordStore.Best(_mode) ?? 0);
         FillAttemptList();
 
         await RunPanel.FadeToAsync(0, 250);
@@ -282,6 +290,11 @@ public partial class TimedRunPage : ContentPage
             SetDot(_mistakeDots[index], filled: true);
             _ = PopAsync(_mistakeDots[index]);
         }
+        else if (_mistakeCount is not null)
+        {
+            UpdateMistakeCount();
+            _ = PopAsync(_mistakeCount);
+        }
 
         await ShakeAsync(Board);
         await Task.Delay(WrongHoldMs - 200);
@@ -293,8 +306,14 @@ public partial class TimedRunPage : ContentPage
 
     private void UpdateClock()
     {
+        if (_run.Duration is not TimeSpan duration)
+        {
+            SecondsLabel.Text = "∞";
+            return;
+        }
+
         TimeSpan left = _run.Remaining;
-        double fraction = left.TotalMilliseconds / _run.Duration.TotalMilliseconds;
+        double fraction = left.TotalMilliseconds / duration.TotalMilliseconds;
         bool low = left.TotalSeconds <= LowTimeSeconds;
 
         SecondsLabel.Text = ((int)Math.Ceiling(left.TotalSeconds)).ToString();
@@ -361,9 +380,23 @@ public partial class TimedRunPage : ContentPage
     // Սխալների շրջաններ և արդյունքների ցանկ
     // ---------------------------------------------------------------
 
+    // Սխալների սահմանով ռեժիմում՝ այդքան շրջան, իսկ «անմահ» ռեժիմում՝ «✕ 0» հաշվիչ։
     private void BuildMistakeDots()
     {
-        for (int i = 0; i < TimedRun.DefaultMaxMistakes; i++)
+        if (_mode.MaxMistakes is not int max)
+        {
+            _mistakeCount = new Label
+            {
+                FontSize = 15,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = _theme.Palette.TextMuted,
+                VerticalOptions = LayoutOptions.Center,
+            };
+            MistakeDots.Add(_mistakeCount);
+            return;
+        }
+
+        for (int i = 0; i < max; i++)
         {
             var dot = new Border
             {
@@ -383,6 +416,16 @@ public partial class TimedRunPage : ContentPage
             _mistakeDots.Add(dot);
             MistakeDots.Add(dot);
         }
+    }
+
+    private void UpdateMistakeCount()
+    {
+        if (_mistakeCount is null)
+            return;
+
+        int mistakes = _run?.Mistakes ?? 0;
+        _mistakeCount.Text = $"✕ {mistakes}";
+        _mistakeCount.TextColor = mistakes > 0 ? WrongColor : _theme.Palette.TextMuted;
     }
 
     private void SetDot(Border dot, bool filled)

@@ -77,10 +77,10 @@ public partial class HomeView : ContentView, ITabView
         SpinButton.IsVisible = awaitingPromotion && random;
         SpinButton.IsEnabled = true;
 
-        // «Ժամի դեմ» քարտը. կանոնները և ռեկորդը։
-        TimedRulesLabel.Text = loc.Format("Timed_Rules",
-            (int)TimedRun.DefaultDuration.TotalSeconds, TimedRun.DefaultMaxMistakes);
-        TimedBestLabel.Text = TimedRecordStore.Best.ToString();
+        // «Ժամի դեմ» քարտը. քանի աշխարհ կա։ Ռեկորդները ամեն աշխարհի համար առանձին են,
+        // դրանք երևում են աշխարհների էջում (TimedWorldsPage)։
+        TimedRulesLabel.Text = loc.Format("Timed_WorldsCount", TimedModes.All.Count);
+        TimedBestBox.IsVisible = false;
         TimedIcon.BackgroundColor = theme.Palette.Accent.WithAlpha(0.3f);
         TimedIcon.Content = AppIcons.Clock(theme.Palette.Text, 24);
 
@@ -88,7 +88,7 @@ public partial class HomeView : ContentView, ITabView
     }
 
     private async void OnTimedClicked(object? sender, EventArgs e) =>
-        await Shell.Current.Navigation.PushAsync(new TimedRunPage());
+        await Shell.Current.Navigation.PushAsync(new TimedWorldsPage());
 
     private void BuildPromotionChoices()
     {

@@ -132,7 +132,12 @@ public partial class PuzzleBoardPage : ContentPage
         BuildHintCards();
         UpdateGradeColor();
         UpdateTrack();
+        UpdateHintButton();
     }
+
+    // Եթե այս ֆայլում օգնական չի մնացել, աստղադիտակը թույլ է երևում (բայց սեղմվում է,
+    // որ քարտերի վրա երևա, թե ինչու)։
+    private void UpdateHintButton() => HintButton.Opacity = _viewModel.HasAnyHint ? 1 : 0.45;
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -384,8 +389,11 @@ public partial class PuzzleBoardPage : ContentPage
         {
             var (kind, piece, nameKey, textKey) = cards[i];
             bool available = _viewModel.IsHintAvailable(kind);
+            bool used = _viewModel.IsHintUsed(kind);
 
-            // Փակ քարտը. նկարագրության փոխարեն կողպեք և «Փակ է»։
+            // Անհասանելի քարտը. նկարագրության փոխարեն՝
+            //   «✓ Օգտագործված», եթե այս ֆայլում արդեն օգտագործել ես;
+            //   «🔒 Փակ է», եթե այս օգնականը չունես (նախորդ փոխակերպումը ուրիշ խաղաքար էր)։
             View description = available
                 ? new Label { Text = loc[textKey], FontSize = 11, TextColor = palette.TextMuted, HorizontalTextAlignment = TextAlignment.Center, HeightRequest = 30 }
                 : new HorizontalStackLayout
@@ -395,8 +403,12 @@ public partial class PuzzleBoardPage : ContentPage
                     HorizontalOptions = LayoutOptions.Center,
                     Children =
                     {
-                        new ContentView { Content = AppIcons.Lock(palette.TextMuted, 13), VerticalOptions = LayoutOptions.Center },
-                        new Label { Text = loc["Hint_Locked"], FontSize = 11, TextColor = palette.TextMuted, VerticalOptions = LayoutOptions.Center },
+                        new ContentView
+                        {
+                            Content = used ? AppIcons.Check(palette.TextMuted, 13) : AppIcons.Lock(palette.TextMuted, 13),
+                            VerticalOptions = LayoutOptions.Center,
+                        },
+                        new Label { Text = loc[used ? "Hint_Used" : "Hint_Locked"], FontSize = 11, TextColor = palette.TextMuted, VerticalOptions = LayoutOptions.Center },
                     },
                 };
 
@@ -463,6 +475,8 @@ public partial class PuzzleBoardPage : ContentPage
     // ձեռքի խաղաթղթերը. եզրայինները մի փոքր ցածր են և ավելի թեք, մեջտեղինները՝ ուղիղ։
     private async Task ShowHintMenuAsync()
     {
+        BuildHintCards();   // ամեն անգամ նորից. օգտագործված օգնականը պետք է երևա որպես «Օգտագործված»
+
         UpdateHintPromotionLabel();
 
         HintMenu.Opacity = 0;
@@ -556,8 +570,10 @@ public partial class PuzzleBoardPage : ContentPage
             return;
         }
 
-        if (!_viewModel.UseHint(kind))
+        if (!await _viewModel.UseHintAsync(kind))
             return;   // այս օգնությունն արդեն գործում է
+
+        UpdateHintButton();
 
         _busy = true;
         try

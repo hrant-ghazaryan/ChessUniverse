@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:ChessUniverse.Mobile.Localization"
+    x:Class="ChessUniverse.Mobile.Pages.TimedWorldsPage"
+    Title="{loc:Translate Timed_Title}"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{DynamicResource AppBackground}">
+
+    <!-- «Ժամի դեմ» աշխարհները. վերնագիրը մեջտեղում, հետ սլաքը ձախում, տակը՝ աշխարհների ցանկը։
+         Քարտերը ստեղծվում են կոդում (BuildWorlds), որ ռեկորդները թարմանան ամեն վերադառնալիս։ -->
+    <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="44,*,44" Padding="8,22,8,0">
+            <ContentView x:Name="BackButton" WidthRequest="40" HeightRequest="40" VerticalOptions="Center">
+                <ContentView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnBackTapped" />
+                </ContentView.GestureRecognizers>
+            </ContentView>
+            <Label
+                Grid.Column="1"
+                Text="{loc:Translate Timed_Title}"
+                FontSize="19"
+                FontAttributes="Bold"
+                TextColor="{DynamicResource AppText}"
+                HorizontalTextAlignment="Center"
+                VerticalOptions="Center" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout
+                x:Name="WorldList"
+                Padding="16,28,16,24"
+                Spacing="10"
+                MaximumWidthRequest="480" />
+        </ScrollView>
+    </Grid>
+</ContentPage>

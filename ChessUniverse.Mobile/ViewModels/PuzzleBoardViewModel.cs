@@ -119,8 +119,14 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
     // Արդեն լուծված խնդիրը «վարժություն» է. այնտեղ օգնությունը փոխակերպման վրա չի ազդում։
     public bool IsPractice => _progress.Journey.IsSolved(_puzzle.Id);
 
-    // Այս ֆայլում հասանելի օգնականը՝ նախորդ փոխակերպման խաղաքարը (մինչև առաջին փոխակերպումը՝ բոլորը)։
-    public bool IsHintAvailable(HintKind kind) => _progress.Journey.HintPieces.Contains(PieceOf(kind));
+    // Այս ֆայլում հասանելի օգնականը՝ նախորդ փոխակերպման խաղաքարը (մինչև առաջին փոխակերպումը՝ բոլորը),
+    // եթե այն այս ֆայլում դեռ չի օգտագործվել։
+    public bool IsHintAvailable(HintKind kind) => _progress.Journey.AvailableHintPieces.Contains(PieceOf(kind));
+
+    // Օգնականը ստացված է, բայց այս ֆայլում արդեն օգտագործված է (քարտի վրա՝ «Օգտագործված»)։
+    public bool IsHintUsed(HintKind kind) => _progress.Journey.IsHintPieceUsed(PieceOf(kind));
+
+    public bool HasAnyHint => _progress.Journey.AvailableHintPieces.Count > 0;
 
     // Փոխակերպված խաղաքարը, եթե օգնականը միայն մեկն է (քարտերի վերևի տեքստի համար)։
     public PieceType? OnlyHintPiece => _progress.Journey.HintPieces is [var only] ? only : null;
@@ -246,7 +252,19 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
 
     // Ձի, փիղ կամ նավակ։ Վերադարձնում է false, եթե օգնությունն արդեն գործում է
     // (նույն քայլի համար կրկին սեղմելը չի հաշվվում)։ Թագուհին առանձին է՝ SkipAsync։
-    public bool UseHint(HintKind kind)
+    public async Task<bool> UseHintAsync(HintKind kind)
+    {
+        if (!UseHint(kind))
+            return false;
+
+        // Վարժության մեջ (արդեն լուծված խնդիր) օգնականը չի «ծախսվում»։
+        if (!IsPractice)
+            await _progress.RecordHintAsync(_puzzle.Id, PieceOf(kind));
+
+        return true;
+    }
+
+    private bool UseHint(HintKind kind)
     {
         if (IsCompleted || !IsHintAvailable(kind))
             return false;

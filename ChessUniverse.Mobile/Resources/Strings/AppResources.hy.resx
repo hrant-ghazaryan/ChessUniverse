@@ -30,6 +30,15 @@
   <data name="Timed_PuzzleRow" xml:space="preserve"><value>Խնդիր {0}</value></data>
   <data name="Timed_NoneSolved" xml:space="preserve"><value>Ոչ մի խնդիր չլուծվեց</value></data>
   <data name="Timed_Again" xml:space="preserve"><value>Կրկին</value></data>
+  <data name="Timed_WorldsCount" xml:space="preserve"><value>{0} աշխարհ</value></data>
+  <data name="Timed_SecondsShort" xml:space="preserve"><value>{0} վ</value></data>
+  <data name="Timed_MinutesShort" xml:space="preserve"><value>{0} ր</value></data>
+  <data name="TimedMode_blitz" xml:space="preserve"><value>Բլից</value></data>
+  <data name="TimedMode_ladder" xml:space="preserve"><value>Սանդուղք</value></data>
+  <data name="TimedMode_minute" xml:space="preserve"><value>Րոպե</value></data>
+  <data name="TimedMode_two-min" xml:space="preserve"><value>2 ր</value></data>
+  <data name="TimedMode_three-min" xml:space="preserve"><value>3 ր</value></data>
+  <data name="TimedMode_sudden-death" xml:space="preserve"><value>Հանկարծակի մահ</value></data>
 
   <data name="Tab_Worlds" xml:space="preserve"><value>Տիեզերք</value></data>
   <data name="Tab_Home" xml:space="preserve"><value>Գլխավոր</value></data>
@@ -136,6 +145,7 @@
   <data name="Hint_PromotionChange" xml:space="preserve"><value>Փոխակերպում՝ {0}  →  {1}</value></data>
   <data name="Hint_OnlyPiece" xml:space="preserve"><value>Այս գծում քո օգնականը՝ {0} (նախորդ փոխակերպումից)</value></data>
   <data name="Hint_Locked" xml:space="preserve"><value>Փակ է</value></data>
+  <data name="Hint_Used" xml:space="preserve"><value>Օգտագործված</value></data>
 
   <data name="Piece_Knight" xml:space="preserve"><value>Ձի</value></data>
   <data name="Piece_Bishop" xml:space="preserve"><value>Փիղ</value></data>

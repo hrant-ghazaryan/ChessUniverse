@@ -45,6 +45,10 @@ public sealed class ProgressService
     public Task<bool> SkipAsync(int puzzleId, int hintsUsed) =>
         AppendAsync(new PuzzleSkipped(puzzleId, hintsUsed, DateTime.UtcNow));
 
+    // Ձի, փիղ կամ նավակ. պահվում է անմիջապես, որ օգնականը այս ֆայլում այլևս հասանելի չլինի։
+    public Task<bool> RecordHintAsync(int puzzleId, PieceType piece) =>
+        AppendAsync(new HintTaken(puzzleId, piece, DateTime.UtcNow));
+
     public Task<bool> PromoteAsync(PieceType piece) =>
         AppendAsync(new PawnPromoted(piece, DateTime.UtcNow));
 
