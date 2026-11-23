@@ -43,7 +43,10 @@ public partial class HomeView : ContentView, ITabView
         bool awaitingPromotion = journey.IsAwaitingPromotion;
         bool hasNextPuzzle = _progress.NextPuzzle() is not null;
 
-        PositionLabel.Text = loc.Format("Home_PositionFormat", journey.World, journey.SquareName);
+        // Դիրքը երկու վանդակով. աշխարհը Տիեզերքում · զինվորը աշխարհում (օր. A2 · B4)։
+        PositionLabel.Text = UniverseMap.IsWorld(journey.World)
+            ? $"{UniverseMap.SquareOf(journey.World)} · {journey.SquareName}"
+            : journey.SquareName;
         StepsLabel.Text = awaitingPromotion
             ? loc["Home_PromotionReady"]
             : journey.StepsToPromotion == 1

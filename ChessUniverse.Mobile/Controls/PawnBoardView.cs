@@ -12,6 +12,7 @@ namespace ChessUniverse.Mobile.Controls;
 public sealed class PawnBoardView : ContentView
 {
     private const uint StepMs = 420;
+    private const float TrailStrength = 0.35f;   // անցած վանդակների «լուսավորության» ուժը (0 — չկա, 1 — սպիտակ)
 
     private readonly Grid _grid = new() { RowSpacing = 0, ColumnSpacing = 0 };
 
@@ -87,12 +88,18 @@ public sealed class PawnBoardView : ContentView
             for (int col = 0; col < 8; col++)
             {
                 bool light = (row + col) % 2 == 0;
-                _grid.Add(new BoxView { Color = light ? _theme.Light : _theme.Dark }, col, row);
+                Color square = light ? _theme.Light : _theme.Dark;
 
                 // Անցած ճանապարհը. ընթացիկ ֆայլի վանդակները 2-րդ շարքից մինչև զինվորը։
+                // Վանդակը «լուսավորվում» է. նրա գույնը խառնում ենք սպիտակի հետ (Blend)։ Այդպես
+                // բաց/մուգ նախշը պահպանվում է, և բոլոր թեմաներում նույն ձևով է աշխատում։
+                // Թափանցիկ շերտ (Opacity) չենք դնում վանդակի վրա. Android-ում այն նկարվում էր
+                // էջի մուգ ֆոնի վրա, ոչ թե վանդակի, և ստացվում էր մոխրագույն։
                 int rank = 8 - row;
                 if (col == journey.File && rank >= PawnJourney.StartRank && rank < journey.Rank)
-                    _grid.Add(new BoxView { Color = _theme.Highlight, Opacity = 0.45 }, col, row);
+                    square = Blend(square, Colors.White, TrailStrength);
+
+                _grid.Add(new BoxView { Color = square }, col, row);
 
                 Color coordinateColor = light ? _theme.Dark : _theme.Light;
 
@@ -115,6 +122,13 @@ public sealed class PawnBoardView : ContentView
 
         _shown = (journey.World, journey.File, journey.Rank);
     }
+
+    // Երկու գույնի խառնուրդ. amount = 0 → from, amount = 1 → to։ Ամեն բաղադրիչը (R, G, B)
+    // հաշվվում է առանձին՝ գծային միջարկումով (linear interpolation)։
+    private static Color Blend(Color from, Color to, float amount) => new(
+        from.Red + (to.Red - from.Red) * amount,
+        from.Green + (to.Green - from.Green) * amount,
+        from.Blue + (to.Blue - from.Blue) * amount);
 
     private static Label Coordinate(string text, Color color, double cell,
         LayoutOptions horizontal, LayoutOptions vertical) => new()

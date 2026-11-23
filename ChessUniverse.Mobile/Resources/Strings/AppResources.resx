@@ -14,7 +14,6 @@
   <data name="Splash_Start" xml:space="preserve"><value>Start</value></data>
 
   <data name="Home_YourPosition" xml:space="preserve"><value>Your position</value></data>
-  <data name="Home_PositionFormat" xml:space="preserve"><value>World {0} · {1}</value></data>
   <data name="Home_StepsToPromotion" xml:space="preserve"><value>{0} steps to promotion</value></data>
   <data name="Home_OneStepToPromotion" xml:space="preserve"><value>1 step to promotion</value></data>
   <data name="Home_PromotionReady" xml:space="preserve"><value>Ready to promote</value></data>

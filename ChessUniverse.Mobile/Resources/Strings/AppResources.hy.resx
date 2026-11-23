@@ -9,7 +9,6 @@
   <data name="Splash_Start" xml:space="preserve"><value>Սկսել</value></data>
 
   <data name="Home_YourPosition" xml:space="preserve"><value>Քո դիրքը</value></data>
-  <data name="Home_PositionFormat" xml:space="preserve"><value>Աշխարհ {0} · {1}</value></data>
   <data name="Home_StepsToPromotion" xml:space="preserve"><value>Մինչև փոխակերպում՝ {0} քայլ</value></data>
   <data name="Home_OneStepToPromotion" xml:space="preserve"><value>Մինչև փոխակերպում՝ 1 քայլ</value></data>
   <data name="Home_PromotionReady" xml:space="preserve"><value>Պատրաստ է փոխակերպման</value></data>
