@@ -18,16 +18,55 @@
   <data name="Home_NoNewPuzzles" xml:space="preserve"><value>Բոլոր խնդիրները լուծված են։ Նորերը շուտով կավելանան։</value></data>
   <data name="Home_AllPuzzles" xml:space="preserve"><value>Բոլոր խնդիրները</value></data>
 
-  <data name="Tab_Worlds" xml:space="preserve"><value>Աշխարհներ</value></data>
+  <data name="Tab_Worlds" xml:space="preserve"><value>Տիեզերք</value></data>
   <data name="Tab_Home" xml:space="preserve"><value>Գլխավոր</value></data>
 
-  <data name="Worlds_Title" xml:space="preserve"><value>Աշխարհներ</value></data>
-  <data name="Worlds_Subtitle" xml:space="preserve"><value>Քո ճանապարհը աշխարհից աշխարհ</value></data>
-  <data name="World_Name" xml:space="preserve"><value>Աշխարհ {0}</value></data>
-  <data name="World_Completed" xml:space="preserve"><value>Ավարտված</value></data>
-  <data name="World_Current" xml:space="preserve"><value>Ընթացիկ · {0}</value></data>
-  <data name="World_CurrentBadge" xml:space="preserve"><value>Ընթացիկ</value></data>
-  <data name="World_LockedAfter" xml:space="preserve"><value>Կբացվի Աշխարհ {0}-ից հետո</value></data>
+  <data name="Universe_Title" xml:space="preserve"><value>Տիեզերք</value></data>
+  <data name="Universe_Subtitle" xml:space="preserve"><value>Հպիր վանդակին՝ աշխարհը տեսնելու համար</value></data>
+  <data name="Universe_WorldNumber" xml:space="preserve"><value>Աշխարհ {0} / {1}</value></data>
+  <data name="Universe_WhatPuzzles" xml:space="preserve"><value>Ինչ խնդիրներ կլինեն</value></data>
+  <data name="Universe_PuzzleCount" xml:space="preserve"><value>{0} խնդիր</value></data>
+  <data name="Universe_Rating" xml:space="preserve"><value>Վարկանիշ {0}–{1}</value></data>
+  <data name="Universe_Completed" xml:space="preserve"><value>Անցած է</value></data>
+  <data name="Universe_Current" xml:space="preserve"><value>Ընթացիկ · զինվորը {0}-ում · {1}/{2}</value></data>
+  <data name="Universe_Locked" xml:space="preserve"><value>Բացվում է նախորդ աշխարհից հետո</value></data>
+  <data name="Universe_Enter" xml:space="preserve"><value>Մտնել</value></data>
+
+  <data name="WorldTheme_MixedMates" xml:space="preserve"><value>Մատերի խառնուրդ</value></data>
+  <data name="WorldTheme_MixedMatesText" xml:space="preserve"><value>Պատահական մատեր՝ տարբեր երկարությամբ։</value></data>
+  <data name="WorldTheme_BestMove" xml:space="preserve"><value>Լավագույն քայլ</value></data>
+  <data name="WorldTheme_BestMoveText" xml:space="preserve"><value>Մատ չկա․ պետք է գտնել դիրքի ամենաուժեղ քայլը։</value></data>
+  <data name="WorldTheme_Italian" xml:space="preserve"><value>Իտալական խաղ</value></data>
+  <data name="WorldTheme_ItalianText" xml:space="preserve"><value>Իտալական խաղից ծնված թակարդներ և կոմբինացիաներ։</value></data>
+  <data name="WorldTheme_French" xml:space="preserve"><value>Ֆրանսիական պաշտպանություն</value></data>
+  <data name="WorldTheme_FrenchText" xml:space="preserve"><value>Ֆրանսիականի բնորոշ դիրքեր և հարվածներ։</value></data>
+  <data name="WorldTheme_Tactics" xml:space="preserve"><value>Տակտիկական հարվածներ</value></data>
+  <data name="WorldTheme_TacticsText" xml:space="preserve"><value>Կրկնակի հարձակումներ, կապեր և բացված շախեր։</value></data>
+  <data name="WorldTheme_BackRank" xml:space="preserve"><value>Վերջին շարքի մատ</value></data>
+  <data name="WorldTheme_BackRankText" xml:space="preserve"><value>Թագավորը փակված է իր զինվորների հետևում։</value></data>
+  <data name="WorldTheme_Sicilian" xml:space="preserve"><value>Սիցիլիական պաշտպանություն</value></data>
+  <data name="WorldTheme_SicilianText" xml:space="preserve"><value>Սուր դիրքեր և զոհաբերություններ Սիցիլիականից։</value></data>
+  <data name="WorldTheme_Endgame" xml:space="preserve"><value>Վերջնախաղ</value></data>
+  <data name="WorldTheme_EndgameText" xml:space="preserve"><value>Քիչ խաղաքարեր, ճշգրիտ հաշվարկ։</value></data>
+  <data name="WorldTheme_Smothered" xml:space="preserve"><value>Խեղդված մատ</value></data>
+  <data name="WorldTheme_SmotheredText" xml:space="preserve"><value>Ձին մատ է տալիս սեփական խաղաքարերով շրջապատված թագավորին։</value></data>
+
+  <data name="Kind_MateInOne" xml:space="preserve"><value>Մատ մեկ քայլից</value></data>
+  <data name="Kind_MateInTwo" xml:space="preserve"><value>Մատ երկու քայլից</value></data>
+  <data name="Kind_MateInThree" xml:space="preserve"><value>Մատ երեք քայլից</value></data>
+  <data name="Kind_BestMove" xml:space="preserve"><value>Նյութ շահող քայլ</value></data>
+  <data name="Kind_OnlyMove" xml:space="preserve"><value>Միակ փրկող քայլ</value></data>
+  <data name="Kind_Sacrifice" xml:space="preserve"><value>Զոհաբերություն</value></data>
+  <data name="Kind_F7Attack" xml:space="preserve"><value>Հարձակում f7-ի վրա</value></data>
+  <data name="Kind_Fork" xml:space="preserve"><value>Պատառաքաղ</value></data>
+  <data name="Kind_KingAttack" xml:space="preserve"><value>Հարձակում թագավորի վրա</value></data>
+  <data name="Kind_Pin" xml:space="preserve"><value>Կապ</value></data>
+  <data name="Kind_Discovered" xml:space="preserve"><value>Բացված շախ</value></data>
+  <data name="Kind_BackRank" xml:space="preserve"><value>Նավակով մատ վերջին շարքում</value></data>
+  <data name="Kind_Smothered" xml:space="preserve"><value>Խեղդված մատ</value></data>
+  <data name="Kind_Promotion" xml:space="preserve"><value>Զինվորի թագադրում</value></data>
+  <data name="Kind_Opposition" xml:space="preserve"><value>Ընդդիմություն</value></data>
+  <data name="Kind_RookEndgame" xml:space="preserve"><value>Նավակային վերջնախաղ</value></data>
 
   <data name="Home_Title" xml:space="preserve"><value>Շախմատային խնդիրներ</value></data>
   <data name="Home_Subtitle" xml:space="preserve"><value>Ընտրիր խնդրի տեսակը</value></data>

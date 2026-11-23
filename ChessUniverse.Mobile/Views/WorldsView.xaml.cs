@@ -4,19 +4,28 @@ using ChessUniverse.Mobile.Controls;
 using ChessUniverse.Mobile.Localization;
 using ChessUniverse.Mobile.Progress;
 using ChessUniverse.Mobile.Settings;
+using ChessUniverse.Mobile.Universe;
 using Microsoft.Maui.Controls.Shapes;
 
 namespace ChessUniverse.Mobile.Views;
 
-// Աշխարհների ներդիր. ամեն աշխարհ քարտ է, որի վրա երևում է այդ աշխարհի 8-րդ շարքը.
-//   ավարտված — բոլոր փոխակերպված խաղաքարերը և ✓;
-//   ընթացիկ  — արդեն փոխակերպվածները, թափանցիկ զինվոր իր ֆայլում և առաջընթացի գիծ;
-//   փակված   — թափանցիկ քարտ կողպեքով (ցույց ենք տալիս հաջորդ երկուսը)։
+// Տիեզերքի ներդիրը. մեծ տախտակ, որի ամեն վանդակ մի աշխարհ է։
+//
+// Վանդակի վրա հպելիս ներքևից դուրս է գալիս վահանակ աշխարհի նկարագրությամբ.
+//   անուն, նկարագրություն, ինչ խնդիրներ կլինեն, քանակը և վարկանիշը, իսկ վերջում վիճակը.
+//   անցած   — 8-րդ շարքի ժապավենը (որ խաղաքարերի է փոխակերպվել զինվորը);
+//   ընթացիկ — առաջընթացը և «Մտնել» կոճակը;
+//   փակված  — կողպեք։
 // Ամեն ինչ հաշվվում է PawnJourney-ից. այս էջը ոչինչ չի պահում։
 public partial class WorldsView : ContentView, ITabView
 {
-    private const int LockedWorldsShown = 2;
+    private const uint SheetMs = 260;
     private const double StripHeight = 30;
+
+    private int? _sheetWorld;
+
+    // «Մտնել»-ից հետո. MainTabsPage-ը բացում է գլխավոր ներդիրը, որտեղ ընթացիկ աշխարհի տախտակն է։
+    public event EventHandler? EnterWorldRequested;
 
     public WorldsView()
     {
@@ -26,96 +35,176 @@ public partial class WorldsView : ContentView, ITabView
     public async Task ShowAsync()
     {
         await ProgressService.Instance.LoadAsync();
-        Refresh();
+        PawnJourney journey = ProgressService.Instance.Journey;
+
+        Board.ResetZoom();
+        await HideSheetAsync();
+
+        PositionLabel.Text = UniverseMap.IsWorld(journey.World)
+            ? $"{UniverseMap.SquareOf(journey.World)} · {journey.SquareName}"
+            : journey.SquareName;
+
+        await Board.ShowAsync(journey.World, SettingsService.Instance.BoardTheme);
     }
 
-    private void Refresh()
+    private async void OnWorldTapped(object? sender, int world)
+    {
+        // Նույն վանդակին կրկին հպելը փակում է վահանակը։
+        if (_sheetWorld == world)
+        {
+            await HideSheetAsync();
+            return;
+        }
+
+        Board.Select(world);
+        await ShowSheetAsync(world);
+    }
+
+    private async Task ShowSheetAsync(int world)
+    {
+        bool alreadyOpen = _sheetWorld is not null;
+        _sheetWorld = world;
+        FillSheet(world);
+
+        if (alreadyOpen)
+            return;
+
+        // Վահանակը նախ դնում ենք էկրանից ներքև, հետո բարձրացնում։
+        Sheet.IsVisible = true;
+        Sheet.TranslationY = 600;
+        await Sheet.TranslateToAsync(0, 0, SheetMs, Easing.CubicOut);
+    }
+
+    private async Task HideSheetAsync()
+    {
+        _sheetWorld = null;
+        Board.Select(null);
+
+        if (!Sheet.IsVisible)
+            return;
+
+        await Sheet.TranslateToAsync(0, Sheet.Height + 40, SheetMs, Easing.CubicIn);
+        Sheet.IsVisible = false;
+    }
+
+    private async Task EnterAsync(int world)
+    {
+        await HideSheetAsync();
+        await Board.ZoomIntoAsync(world);
+        EnterWorldRequested?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void FillSheet(int world)
     {
         PawnJourney journey = ProgressService.Instance.Journey;
         BoardTheme theme = SettingsService.Instance.BoardTheme;
-        LocalizationService loc = LocalizationService.Instance;
-
-        WorldsList.Children.Clear();
-
-        for (int i = 0; i < journey.CompletedWorlds.Count; i++)
-        {
-            WorldsList.Add(WorldCard(
-                loc.Format("World_Name", i + 1),
-                loc["World_Completed"],
-                theme,
-                strip: Strip(theme, journey.CompletedWorlds[i], pawnFile: null),
-                badge: AppIcons.Check(Color.FromArgb("#FAC775"), 20)));
-        }
-
-        WorldsList.Add(WorldCard(
-            loc.Format("World_Name", journey.World),
-            loc.Format("World_Current", journey.SquareName),
-            theme,
-            strip: Strip(theme, journey.Promotions, pawnFile: journey.File),
-            badge: CurrentBadge(theme, loc["World_CurrentBadge"]),
-            progress: Progress(journey)));
-
-        for (int world = journey.World + 1; world <= journey.World + LockedWorldsShown; world++)
-        {
-            View card = WorldCard(
-                loc.Format("World_Name", world),
-                loc.Format("World_LockedAfter", world - 1),
-                theme,
-                badge: AppIcons.Lock(theme.Palette.TextMuted, 18));
-            card.Opacity = 0.55;
-            WorldsList.Add(card);
-        }
-    }
-
-    // Աշխարհի առաջընթացը 0-ից 1. ամեն ֆայլ 6 քայլ է (2-րդ շարքից 8-րդ), ընդհանուր 8 ֆայլ։
-    private static double Progress(PawnJourney journey)
-    {
-        const double stepsPerFile = PawnJourney.PromotionRank - PawnJourney.StartRank;
-        double done = journey.File * stepsPerFile + (journey.Rank - PawnJourney.StartRank);
-        return done / (stepsPerFile * PawnJourney.FileCount);
-    }
-
-    private static View WorldCard(string title, string subtitle, BoardTheme theme,
-        View? strip = null, View? badge = null, double? progress = null)
-    {
         AppPalette palette = theme.Palette;
+        LocalizationService loc = LocalizationService.Instance;
+        WorldTheme worldTheme = WorldThemes.ForWorld(world);
 
-        var header = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)] };
-        header.Add(new Label { Text = title, FontSize = 16, FontAttributes = FontAttributes.Bold, TextColor = palette.Text }, 0, 0);
-        if (badge is not null)
-        {
-            badge.VerticalOptions = LayoutOptions.Center;
-            header.Add(badge, 1, 0);
-        }
+        SheetContent.Children.Clear();
 
-        var content = new VerticalStackLayout
+        // Վերնագիր. «Աշխարհ 17 / 56», անունը, կոորդինատը և փակելու կոճակը։
+        var header = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto), new(GridLength.Auto)], ColumnSpacing = 10 };
+        header.Add(new VerticalStackLayout
         {
-            Spacing = 6,
             Children =
             {
-                header,
-                new Label { Text = subtitle, FontSize = 13, TextColor = palette.TextMuted },
+                new Label { Text = loc.Format("Universe_WorldNumber", world, UniverseMap.WorldCount), FontSize = 12, TextColor = palette.TextMuted },
+                new Label { Text = loc[worldTheme.NameKey], FontSize = 18, FontAttributes = FontAttributes.Bold, TextColor = palette.Text },
             },
-        };
+        }, 0, 0);
 
-        if (strip is not null)
-            content.Add(strip);
-
-        if (progress is double value)
-            content.Add(ProgressBar(value, palette));
-
-        return new Border
+        header.Add(new Border
         {
-            BackgroundColor = palette.Surface,
+            BackgroundColor = palette.Accent.WithAlpha(0.35f),
             StrokeThickness = 0,
-            StrokeShape = new RoundRectangle { CornerRadius = 14 },
-            Padding = 12,
-            Content = content,
-        };
+            StrokeShape = new RoundRectangle { CornerRadius = 8 },
+            Padding = new Thickness(10, 4),
+            VerticalOptions = LayoutOptions.Center,
+            Content = new Label { Text = UniverseMap.SquareOf(world).ToString(), FontSize = 15, FontAttributes = FontAttributes.Bold, TextColor = palette.Text },
+        }, 1, 0);
+
+        View close = AppIcons.Close(palette.TextMuted, 20);
+        var closeButton = new ContentView { Content = close, Padding = 6, VerticalOptions = LayoutOptions.Center, InputTransparent = false };
+        var closeTap = new TapGestureRecognizer();
+        closeTap.Tapped += async (_, _) => await HideSheetAsync();
+        closeButton.GestureRecognizers.Add(closeTap);
+        header.Add(closeButton, 2, 0);
+
+        SheetContent.Add(header);
+        SheetContent.Add(new Label { Text = loc[worldTheme.DescriptionKey], FontSize = 13, TextColor = palette.TextMuted });
+
+        // Ինչ խնդիրներ կլինեն։
+        SheetContent.Add(new Label { Text = loc["Universe_WhatPuzzles"], FontSize = 12, TextColor = palette.TextMuted, Margin = new Thickness(0, 4, 0, 0) });
+        var kinds = new VerticalStackLayout { Spacing = 0 };
+        foreach (PuzzleKind kind in worldTheme.Kinds)
+            kinds.Add(KindRow(kind, palette, theme.Highlight));
+        SheetContent.Add(kinds);
+
+        var (from, to) = WorldThemes.RatingRange(world);
+        var facts = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)] };
+        facts.Add(new Label { Text = loc.Format("Universe_PuzzleCount", UniverseMap.PuzzlesPerWorld), FontSize = 13, TextColor = palette.Text }, 0, 0);
+        facts.Add(new Label { Text = loc.Format("Universe_Rating", from, to), FontSize = 13, TextColor = palette.Text }, 1, 0);
+        SheetContent.Add(facts);
+
+        // Վիճակը. անցած, ընթացիկ կամ փակված։
+        if (world < journey.World)
+        {
+            SheetContent.Add(StatusLabel(loc["Universe_Completed"], theme.Highlight));
+            if (world - 1 < journey.CompletedWorlds.Count)
+                SheetContent.Add(Strip(theme, journey.CompletedWorlds[world - 1]));
+        }
+        else if (world == journey.World)
+        {
+            int done = UniverseMap.PuzzlesDone(journey);
+            SheetContent.Add(StatusLabel(
+                loc.Format("Universe_Current", journey.SquareName, done, UniverseMap.PuzzlesPerWorld), palette.TextMuted));
+            SheetContent.Add(ProgressBar((double)done / UniverseMap.PuzzlesPerWorld, palette));
+
+            var enter = new Button
+            {
+                Text = loc["Universe_Enter"],
+                BackgroundColor = palette.Accent,
+                TextColor = Colors.White,
+                CornerRadius = 10,
+                FontAttributes = FontAttributes.Bold,
+                Margin = new Thickness(0, 6, 0, 0),
+            };
+            enter.Clicked += async (_, _) => await EnterAsync(world);
+            SheetContent.Add(enter);
+        }
+        else
+        {
+            var locked = new HorizontalStackLayout { Spacing = 6, Margin = new Thickness(0, 4, 0, 0) };
+            locked.Add(AppIcons.Lock(palette.TextMuted, 16));
+            locked.Add(new Label { Text = loc["Universe_Locked"], FontSize = 13, TextColor = palette.TextMuted, VerticalOptions = LayoutOptions.Center });
+            SheetContent.Add(locked);
+        }
     }
 
-    // Աշխարհի 8-րդ շարքը. փոխակերպված խաղաքարերը իրենց ֆայլերում, իսկ ընթացիկ ֆայլում՝ թափանցիկ զինվոր։
-    private static View Strip(BoardTheme theme, IReadOnlyList<PieceType> promotions, int? pawnFile)
+    private static View KindRow(PuzzleKind kind, AppPalette palette, Color symbolColor)
+    {
+        var row = new Grid
+        {
+            ColumnDefinitions = [new(new GridLength(34)), new(GridLength.Star)],
+            Padding = new Thickness(0, 5),
+        };
+        row.Add(new Label { Text = kind.Symbol, FontSize = 14, FontAttributes = FontAttributes.Bold, TextColor = symbolColor, HorizontalTextAlignment = TextAlignment.Center }, 0, 0);
+        row.Add(new Label { Text = LocalizationService.Instance[kind.Key], FontSize = 13, TextColor = palette.Text, VerticalOptions = LayoutOptions.Center }, 1, 0);
+        return row;
+    }
+
+    private static Label StatusLabel(string text, Color color) => new()
+    {
+        Text = text,
+        FontSize = 13,
+        TextColor = color,
+        Margin = new Thickness(0, 4, 0, 0),
+    };
+
+    // Անցած աշխարհի 8-րդ շարքը. փոխակերպված խաղաքարերը իրենց ֆայլերում։
+    private static View Strip(BoardTheme theme, IReadOnlyList<PieceType> promotions)
     {
         var grid = new Grid { HeightRequest = StripHeight, ColumnSpacing = 0 };
 
@@ -125,15 +214,7 @@ public partial class WorldsView : ContentView, ITabView
             grid.Add(new BoxView { Color = file % 2 == 0 ? theme.Light : theme.Dark }, file, 0);
 
             if (file < promotions.Count)
-            {
                 grid.Add(PieceViews.Create(promotions[file], PieceColor.White, StripHeight), file, 0);
-            }
-            else if (file == pawnFile)
-            {
-                View pawn = PieceViews.Create(PieceType.Pawn, PieceColor.White, StripHeight);
-                pawn.Opacity = 0.5;
-                grid.Add(pawn, file, 0);
-            }
         }
 
         return new Border
@@ -169,13 +250,4 @@ public partial class WorldsView : ContentView, ITabView
             Content = bar,
         };
     }
-
-    private static View CurrentBadge(BoardTheme theme, string text) => new Border
-    {
-        BackgroundColor = theme.Palette.Accent,
-        StrokeThickness = 0,
-        StrokeShape = new RoundRectangle { CornerRadius = 8 },
-        Padding = new Thickness(8, 2),
-        Content = new Label { Text = text, FontSize = 11, TextColor = Colors.White },
-    };
 }

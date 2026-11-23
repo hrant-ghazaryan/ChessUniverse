@@ -30,6 +30,13 @@ public partial class MainTabsPage : ContentPage
 
     private async void OnTabSelected(object? sender, int tab) => await ShowTabAsync(tab);
 
+    // Տիեզերքի քարտեզում «Մտնել» → գլխավոր ներդիր, որտեղ ընթացիկ աշխարհի տախտակն է։
+    private async void OnEnterWorld(object? sender, EventArgs e)
+    {
+        TabBar.Select(BottomTabBar.HomeTab);
+        await ShowTabAsync(BottomTabBar.HomeTab);
+    }
+
     private async Task ShowTabAsync(int tab)
     {
         for (int i = 0; i < _tabs.Length; i++)

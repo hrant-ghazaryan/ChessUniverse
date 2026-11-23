@@ -21,9 +21,14 @@ public static class AppIcons
     // Նշան ✓
     private const string CheckData = "M5,12.5 L10,17.5 L19,7";
 
+    // Խաչ ✕ (փակել)
+    private const string CloseData = "M6,6 L18,18 M18,6 L6,18";
+
     private static readonly string GearData = BuildGear();
 
     public static Path Map(Color color, double size) => Outline(MapData, color, size);
+
+    public static Path Close(Color color, double size) => Outline(CloseData, color, size);
 
     public static Path Lock(Color color, double size) => Outline(LockData, color, size);
 

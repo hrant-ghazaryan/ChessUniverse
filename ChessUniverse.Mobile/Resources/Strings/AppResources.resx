@@ -23,16 +23,55 @@
   <data name="Home_NoNewPuzzles" xml:space="preserve"><value>You've solved every puzzle. New ones are on the way.</value></data>
   <data name="Home_AllPuzzles" xml:space="preserve"><value>All puzzles</value></data>
 
-  <data name="Tab_Worlds" xml:space="preserve"><value>Worlds</value></data>
+  <data name="Tab_Worlds" xml:space="preserve"><value>Universe</value></data>
   <data name="Tab_Home" xml:space="preserve"><value>Home</value></data>
 
-  <data name="Worlds_Title" xml:space="preserve"><value>Worlds</value></data>
-  <data name="Worlds_Subtitle" xml:space="preserve"><value>Your path from world to world</value></data>
-  <data name="World_Name" xml:space="preserve"><value>World {0}</value></data>
-  <data name="World_Completed" xml:space="preserve"><value>Completed</value></data>
-  <data name="World_Current" xml:space="preserve"><value>Current · {0}</value></data>
-  <data name="World_CurrentBadge" xml:space="preserve"><value>Current</value></data>
-  <data name="World_LockedAfter" xml:space="preserve"><value>Opens after World {0}</value></data>
+  <data name="Universe_Title" xml:space="preserve"><value>Universe</value></data>
+  <data name="Universe_Subtitle" xml:space="preserve"><value>Tap a square to see its world</value></data>
+  <data name="Universe_WorldNumber" xml:space="preserve"><value>World {0} / {1}</value></data>
+  <data name="Universe_WhatPuzzles" xml:space="preserve"><value>Puzzles in this world</value></data>
+  <data name="Universe_PuzzleCount" xml:space="preserve"><value>{0} puzzles</value></data>
+  <data name="Universe_Rating" xml:space="preserve"><value>Rating {0}–{1}</value></data>
+  <data name="Universe_Completed" xml:space="preserve"><value>Completed</value></data>
+  <data name="Universe_Current" xml:space="preserve"><value>Current · pawn on {0} · {1}/{2}</value></data>
+  <data name="Universe_Locked" xml:space="preserve"><value>Opens after the previous world</value></data>
+  <data name="Universe_Enter" xml:space="preserve"><value>Enter</value></data>
+
+  <data name="WorldTheme_MixedMates" xml:space="preserve"><value>Mixed mates</value></data>
+  <data name="WorldTheme_MixedMatesText" xml:space="preserve"><value>Random checkmates of different lengths.</value></data>
+  <data name="WorldTheme_BestMove" xml:space="preserve"><value>Best move</value></data>
+  <data name="WorldTheme_BestMoveText" xml:space="preserve"><value>No mate here. Find the strongest move in the position.</value></data>
+  <data name="WorldTheme_Italian" xml:space="preserve"><value>Italian Game</value></data>
+  <data name="WorldTheme_ItalianText" xml:space="preserve"><value>Traps and combinations from the Italian Game.</value></data>
+  <data name="WorldTheme_French" xml:space="preserve"><value>French Defense</value></data>
+  <data name="WorldTheme_FrenchText" xml:space="preserve"><value>Typical French Defense positions and blows.</value></data>
+  <data name="WorldTheme_Tactics" xml:space="preserve"><value>Tactical blows</value></data>
+  <data name="WorldTheme_TacticsText" xml:space="preserve"><value>Double attacks, pins and discovered checks.</value></data>
+  <data name="WorldTheme_BackRank" xml:space="preserve"><value>Back rank mate</value></data>
+  <data name="WorldTheme_BackRankText" xml:space="preserve"><value>The king is trapped behind its own pawns.</value></data>
+  <data name="WorldTheme_Sicilian" xml:space="preserve"><value>Sicilian Defense</value></data>
+  <data name="WorldTheme_SicilianText" xml:space="preserve"><value>Sharp positions and sacrifices from the Sicilian.</value></data>
+  <data name="WorldTheme_Endgame" xml:space="preserve"><value>Endgame</value></data>
+  <data name="WorldTheme_EndgameText" xml:space="preserve"><value>Few pieces, precise calculation.</value></data>
+  <data name="WorldTheme_Smothered" xml:space="preserve"><value>Smothered mate</value></data>
+  <data name="WorldTheme_SmotheredText" xml:space="preserve"><value>A knight mates a king boxed in by its own pieces.</value></data>
+
+  <data name="Kind_MateInOne" xml:space="preserve"><value>Mate in one</value></data>
+  <data name="Kind_MateInTwo" xml:space="preserve"><value>Mate in two</value></data>
+  <data name="Kind_MateInThree" xml:space="preserve"><value>Mate in three</value></data>
+  <data name="Kind_BestMove" xml:space="preserve"><value>Win material</value></data>
+  <data name="Kind_OnlyMove" xml:space="preserve"><value>The only saving move</value></data>
+  <data name="Kind_Sacrifice" xml:space="preserve"><value>Sacrifice</value></data>
+  <data name="Kind_F7Attack" xml:space="preserve"><value>Attack on f7</value></data>
+  <data name="Kind_Fork" xml:space="preserve"><value>Fork</value></data>
+  <data name="Kind_KingAttack" xml:space="preserve"><value>Attack on the king</value></data>
+  <data name="Kind_Pin" xml:space="preserve"><value>Pin</value></data>
+  <data name="Kind_Discovered" xml:space="preserve"><value>Discovered check</value></data>
+  <data name="Kind_BackRank" xml:space="preserve"><value>Rook mate on the back rank</value></data>
+  <data name="Kind_Smothered" xml:space="preserve"><value>Smothered mate</value></data>
+  <data name="Kind_Promotion" xml:space="preserve"><value>Pawn promotion</value></data>
+  <data name="Kind_Opposition" xml:space="preserve"><value>Opposition</value></data>
+  <data name="Kind_RookEndgame" xml:space="preserve"><value>Rook endgame</value></data>
 
   <data name="Home_Title" xml:space="preserve"><value>Chess puzzles</value></data>
   <data name="Home_Subtitle" xml:space="preserve"><value>Choose a puzzle type</value></data>
