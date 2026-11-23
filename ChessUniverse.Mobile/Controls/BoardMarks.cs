@@ -19,10 +19,13 @@ public sealed record BoardMarks
     // Ընտրված խաղաքարի հնարավոր քայլերը (կետեր, վերցնելու դեպքում՝ օղակ)։
     public IReadOnlyList<PiecePosition> Targets { get; init; } = [];
 
-    // Օգնության առաջին մակարդակ. որ խաղաքարով քայլել։
+    // Ձի. 3×3 գոտին, որտեղ կատարվում է քայլը (մնացած տախտակը մթնում է)։
+    public IReadOnlyList<PiecePosition> Zone { get; init; } = [];
+
+    // Փիղ. որ խաղաքարով քայլել։
     public PiecePosition? HintPiece { get; init; }
 
-    // Օգնության երկրորդ մակարդակ. ամբողջ քայլը սլաքով։
+    // Նավակ. ամբողջ քայլը սլաքով։
     public (PiecePosition From, PiecePosition To)? HintArrow { get; init; }
 
     public PiecePosition? Wrong { get; init; }

@@ -38,18 +38,22 @@ public sealed class ProgressService
         Journey = PawnJourney.Replay(_events);
     }
 
-    public Task RecordSolveAsync(int puzzleId, SolveGrade grade) =>
-        AppendAsync(new PuzzleSolved(puzzleId, grade, DateTime.UtcNow));
+    public Task RecordSolveAsync(int puzzleId, SolveGrade grade, int hintsUsed = 0) =>
+        AppendAsync(new PuzzleSolved(puzzleId, grade, DateTime.UtcNow, hintsUsed));
+
+    // Թագուհու օգնություն. խնդիրը բաց է թողնվում, զինվորը քայլում է։
+    public Task<bool> SkipAsync(int puzzleId, int hintsUsed) =>
+        AppendAsync(new PuzzleSkipped(puzzleId, hintsUsed, DateTime.UtcNow));
 
     public Task<bool> PromoteAsync(PieceType piece) =>
         AppendAsync(new PawnPromoted(piece, DateTime.UtcNow));
 
     // «Ի՞նչ կլինի, եթե լուծեմ». վերադարձնում է զինվորի ապագա վիճակը՝ առանց իրականում
     // ոչինչ պահելու։ Իրադարձությունների պատճենի վրա կիրառում ենք ևս մեկը (event sourcing-ի առավելությունը)։
-    public PawnJourney PreviewSolve(int puzzleId, SolveGrade grade)
+    public PawnJourney PreviewSolve(int puzzleId, SolveGrade grade, int hintsUsed = 0)
     {
         PawnJourney preview = PawnJourney.Replay(_events);
-        preview.Apply(new PuzzleSolved(puzzleId, grade, DateTime.UtcNow));
+        preview.Apply(new PuzzleSolved(puzzleId, grade, DateTime.UtcNow, hintsUsed));
         return preview;
     }
 

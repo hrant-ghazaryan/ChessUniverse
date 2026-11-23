@@ -16,6 +16,8 @@
   <data name="Home_ChoosePromotion" xml:space="preserve"><value>Զինվորը հասավ 8-րդ շարք։ Ընտրիր, թե ինչի փոխակերպվի</value></data>
   <data name="Home_NoNewPuzzles" xml:space="preserve"><value>Բոլոր խնդիրները լուծված են։ Նորերը շուտով կավելանան։</value></data>
   <data name="Home_AllPuzzles" xml:space="preserve"><value>Բոլոր խնդիրները</value></data>
+  <data name="Home_RandomPromotion" xml:space="preserve"><value>Այս ֆայլում մեկից ավելի օգնություն ես վերցրել։ Փիղը կամ ձին կընտրի բախտը։</value></data>
+  <data name="Home_Spin" xml:space="preserve"><value>Պտտել</value></data>
 
   <data name="Timed_Title" xml:space="preserve"><value>Ժամի դեմ</value></data>
   <data name="Timed_Rules" xml:space="preserve"><value>{0} վայրկյան · {1} սխալ</value></data>
@@ -111,6 +113,8 @@
   <data name="Puzzle_WhiteToMove" xml:space="preserve"><value>Սպիտակները քայլում են</value></data>
   <data name="Puzzle_BlackToMove" xml:space="preserve"><value>Սևերը քայլում են</value></data>
   <data name="Puzzle_GoalMateIn" xml:space="preserve"><value>Մատ տուր {0} քայլում</value></data>
+  <data name="Puzzle_GoalMateLabel" xml:space="preserve"><value>Մատ</value></data>
+  <data name="Puzzle_GoalMateSuffix" xml:space="preserve"><value>քայլում</value></data>
   <data name="Puzzle_SelectPiece" xml:space="preserve"><value>Ընտրիր խաղաքար՝ հպելով կամ քաշելով</value></data>
   <data name="Puzzle_Opponent" xml:space="preserve"><value>Ճիշտ է։ Հակառակորդը պատասխանում է…</value></data>
   <data name="Puzzle_KeepGoing" xml:space="preserve"><value>Շարունակիր</value></data>
@@ -118,9 +122,27 @@
   <data name="Puzzle_Hint" xml:space="preserve"><value>Օգնություն</value></data>
   <data name="Puzzle_Restart" xml:space="preserve"><value>Նորից</value></data>
   <data name="Puzzle_HintPiece" xml:space="preserve"><value>Այս խաղաքարով է պետք քայլել</value></data>
-  <data name="Puzzle_HintMove" xml:space="preserve"><value>Ահա ամբողջ քայլը</value></data>
+  <data name="Puzzle_HintMove" xml:space="preserve"><value>Ահա լուծումը</value></data>
+  <data name="Puzzle_HintZone" xml:space="preserve"><value>Քայլը կատարվում է լուսավորված գոտում</value></data>
+  <data name="Puzzle_Skipped" xml:space="preserve"><value>Խնդիրը բաց թողնվեց</value></data>
+
+  <data name="Hint_Choose" xml:space="preserve"><value>Ընտրիր օգնությունը</value></data>
+  <data name="Hint_KnightText" xml:space="preserve"><value>Լուսավորում է գոտին</value></data>
+  <data name="Hint_BishopText" xml:space="preserve"><value>Ցույց է տալիս խաղաքարը</value></data>
+  <data name="Hint_RookText" xml:space="preserve"><value>Ցույց է տալիս լուծումը</value></data>
+  <data name="Hint_QueenText" xml:space="preserve"><value>Բաց է թողնում խնդիրը</value></data>
+  <data name="Hint_Practice" xml:space="preserve"><value>Վարժություն. օգնությունը փոխակերպման վրա չի ազդում</value></data>
+  <data name="Hint_PromotionSame" xml:space="preserve"><value>Փոխակերպում՝ {0}</value></data>
+  <data name="Hint_PromotionChange" xml:space="preserve"><value>Փոխակերպում՝ {0}  →  {1}</value></data>
+  <data name="Hint_OnlyPiece" xml:space="preserve"><value>Այս գծում քո օգնականը՝ {0} (նախորդ փոխակերպումից)</value></data>
+  <data name="Hint_Locked" xml:space="preserve"><value>Փակ է</value></data>
+
+  <data name="Piece_Knight" xml:space="preserve"><value>Ձի</value></data>
+  <data name="Piece_Bishop" xml:space="preserve"><value>Փիղ</value></data>
+  <data name="Piece_Rook" xml:space="preserve"><value>Նավակ</value></data>
+  <data name="Piece_Queen" xml:space="preserve"><value>Թագուհի</value></data>
   <data name="Puzzle_PawnWillMove" xml:space="preserve"><value>Լուծումը կտանի զինվորիդ {0} → {1}</value></data>
-  <data name="Puzzle_PawnStays" xml:space="preserve"><value>Օգնությամբ լուծելիս զինվորը մնում է {0}-ում</value></data>
+  <data name="Puzzle_PawnStays" xml:space="preserve"><value>Զինվորը սպասում է {0}-ում</value></data>
   <data name="Puzzle_Practice" xml:space="preserve"><value>Արդեն լուծված է։ Սա մարզում է։</value></data>
   <data name="Puzzle_PawnMoved" xml:space="preserve"><value>Զինվորը քայլեց {0} → {1}</value></data>
   <data name="Puzzle_PawnStayed" xml:space="preserve"><value>Զինվորը մնաց {0}-ում</value></data>

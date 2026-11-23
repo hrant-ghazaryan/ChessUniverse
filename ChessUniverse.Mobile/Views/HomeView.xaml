@@ -56,6 +56,27 @@
                     TextColor="{DynamicResource AppText}"
                     HorizontalTextAlignment="Center" />
                 <HorizontalStackLayout x:Name="PromotionChoices" Spacing="10" HorizontalOptions="Center" />
+
+                <!-- 2 և ավելի օգնության դեպքում. փղի և ձիու միջև «ռուլետկա» -->
+                <Label
+                    x:Name="RandomPromotionLabel"
+                    Text="{loc:Translate Home_RandomPromotion}"
+                    FontSize="13"
+                    TextColor="{DynamicResource AppTextMuted}"
+                    HorizontalTextAlignment="Center"
+                    IsVisible="False" />
+                <Button
+                    x:Name="SpinButton"
+                    Text="{loc:Translate Home_Spin}"
+                    HeightRequest="46"
+                    MinimumWidthRequest="180"
+                    CornerRadius="12"
+                    FontAttributes="Bold"
+                    BackgroundColor="{DynamicResource AppAccent}"
+                    TextColor="White"
+                    HorizontalOptions="Center"
+                    IsVisible="False"
+                    Clicked="OnSpinClicked" />
             </VerticalStackLayout>
 
             <!-- «Ժամի դեմ» ռեժիմի քարտը -->

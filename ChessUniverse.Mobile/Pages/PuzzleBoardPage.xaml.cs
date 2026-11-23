@@ -1,7 +1,9 @@
 ﻿using System.ComponentModel;
 using ChessUniverse.Library;
 using ChessUniverse.Library.Enums;
+using ChessUniverse.Library.Progress;
 using ChessUniverse.Mobile.Controls;
+using ChessUniverse.Mobile.Localization;
 using ChessUniverse.Mobile.Progress;
 using ChessUniverse.Mobile.Settings;
 using ChessUniverse.Mobile.ViewModels;
@@ -19,11 +21,16 @@ public partial class PuzzleBoardPage : ContentPage
     private const int ReplyDelayMs = 450;
     private const int DonePanelDelayMs = 500;
 
+    private const double LockedCardOpacity = 0.4;
+
     private static readonly Color GradeGold = Color.FromArgb("#FAC775");
+    private static readonly Color GradeGoldInk = Color.FromArgb("#633806");
 
-    private readonly PuzzleBoardViewModel _viewModel;
     private readonly BoardTheme _theme = SettingsService.Instance.BoardTheme;
+    private readonly Dictionary<View, double> _cardOpacity = [];   // քարտը → վերջնական թափանցիկությունը (փակը՝ թույլ)
 
+    // readonly չէ. թագուհուց հետո նույն էջում բեռնվում է հաջորդ խնդիրը (LoadPuzzle)։
+    private PuzzleBoardViewModel _viewModel = null!;
     private PiecePosition? _selected;
     private (PiecePosition From, PiecePosition To)? _lastMove;
     private TaskCompletionSource<PieceType?>? _promotionChoice;
@@ -33,43 +40,130 @@ public partial class PuzzleBoardPage : ContentPage
     {
         InitializeComponent();
 
-        // Կողմը որոշվում է մեկ անգամ՝ էջը բացելիս։ Եթե պետք է, խնդիրը փոխակերպվում է
-        // մյուս կողմի համար (գույները փոխվում են, շարքերը շրջվում)։
-        PieceColor playerColor = SettingsService.Instance.ResolvePlayerColor();
-        _viewModel = new PuzzleBoardViewModel(PuzzleTransform.ForSide(puzzle, playerColor));
-        BindingContext = _viewModel;
-
-        TurnDot.Fill = playerColor == PieceColor.White ? Colors.White : PieceViews.Ink;
-
-        // Խաղացողի կողմը միշտ ներքևում է. սևերի դեպքում տախտակը շրջված է։
-        Board.Configure(_theme, flipped: playerColor == PieceColor.Black);
-        Board.SetPieces(_viewModel.Board);
         Board.SquareTapped += OnSquareTapped;
         Board.DragStarted += OnDragStarted;
         Board.PieceDropped += OnPieceDropped;
         Board.CanDrag = square => !_busy && !_viewModel.IsCompleted && _viewModel.IsOwnPiece(square);
+        HintIcon.Content = AppIcons.Telescope(_theme.Palette.Text, 26);
+        RestartIcon.Content = AppIcons.Restart(_theme.Palette.Text, 24);
+        BackButton.Content = AppIcons.Back(_theme.Palette.Text, 24);
+
+        LoadPuzzle(puzzle);
+    }
+
+    private async void OnBackTapped(object? sender, TappedEventArgs e) => await Navigation.PopAsync();
+
+    // Վերնագրի ուղին. ընթացիկ ֆայլի 2…8 շարքերը.
+    //   անցած շարքերը — մուգ, թույլ թվով;
+    //   զինվորի շարքը — բաց վանդակ՝ զինվորի նկարով;
+    //   ուր կհասնի լուծելու դեպքում — տախտակի մուգ գույնով (կրկնակի քայլի դեպքում՝ երկու վանդակ);
+    //   առջևում մնացածը — մակերեսի գույնով, թույլ թվով։
+    private void UpdateTrack()
+    {
+        const double size = 26;
+        AppPalette palette = _theme.Palette;
+        int pawnRank = _viewModel.PawnRank, nextRank = _viewModel.NextRank;
+
+        Track.Children.Clear();
+
+        for (int rank = PawnJourney.StartRank; rank <= PawnJourney.PromotionRank; rank++)
+        {
+            var square = new Border
+            {
+                WidthRequest = size,
+                HeightRequest = size,
+                StrokeThickness = 0,
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 6 },
+            };
+
+            if (rank == pawnRank)
+            {
+                square.BackgroundColor = _theme.Light;
+                square.Content = PieceViews.Create(PieceType.Pawn, PieceColor.White, size);
+            }
+            else
+            {
+                bool passed = rank < pawnRank;
+                bool next = rank > pawnRank && rank <= nextRank;
+
+                square.BackgroundColor = passed ? _theme.Dark.WithAlpha(0.45f) : next ? _theme.Dark : palette.Surface;
+                square.Content = new Label
+                {
+                    Text = rank.ToString(),
+                    FontSize = 11,
+                    FontAttributes = next ? FontAttributes.Bold : FontAttributes.None,
+                    TextColor = next ? Colors.White : palette.TextMuted,
+                    HorizontalOptions = LayoutOptions.Center,
+                    VerticalOptions = LayoutOptions.Center,
+                };
+            }
+
+            Track.Add(square);
+        }
+    }
+
+    // Ամեն ինչ, ինչը կախված է կոնկրետ խնդրից. ViewModel, տախտակ, քարտեր։
+    // Կանչվում է կոնստրուկտորից և թագուհուց հետո (նոր էջ չենք բացում, որ Android-ում էջերի
+    // փոխարինման պահին սպիտակ «թարթում» չլինի)։
+    private void LoadPuzzle(ChessPuzzle puzzle)
+    {
+        if (_viewModel is not null)
+            _viewModel.PropertyChanged -= OnViewModelChanged;
+
+        // Կողմը որոշվում է ամեն խնդրի համար։ Եթե պետք է, խնդիրը փոխակերպվում է
+        // մյուս կողմի համար (գույները փոխվում են, շարքերը շրջվում)։
+        PieceColor playerColor = SettingsService.Instance.ResolvePlayerColor();
+        _viewModel = new PuzzleBoardViewModel(PuzzleTransform.ForSide(puzzle, playerColor));
+        _viewModel.PropertyChanged += OnViewModelChanged;
+        BindingContext = _viewModel;
+
+        _selected = null;
+        _lastMove = null;
+        // Ցուցատախտակի ձախ մասը. քայլող կողմի զինվորը բաց ֆոնի վրա (սև զինվորը լավ երևա)։
+        TurnCell.BackgroundColor = _theme.Light;
+        TurnCell.Content = PieceViews.Create(PieceType.Pawn, playerColor, 44);
+
+        // Խաղացողի կողմը միշտ ներքևում է. սևերի դեպքում տախտակը շրջված է։
+        Board.Configure(_theme, flipped: playerColor == PieceColor.Black);
+        Board.SetPieces(_viewModel.Board);
+        Board.SetMarks(BoardMarks.None);
 
         BuildPromotionChoices();
+        BuildHintCards();
         UpdateGradeColor();
-        _viewModel.PropertyChanged += OnViewModelChanged;
+        UpdateTrack();
     }
 
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(PuzzleBoardViewModel.GradeText))
             UpdateGradeColor();
+        else if (e.PropertyName is nameof(PuzzleBoardViewModel.PawnRank) or nameof(PuzzleBoardViewModel.NextRank))
+            UpdateTrack();
     }
 
-    // Ոսկեգույնը լավ է երևում մուգ ֆոնի վրա, իսկ բաց թեմայում (փայտ) օգտագործում ենք accent-ը։
-    // «✓»-ը (օգնությամբ) միշտ զուսպ գույնով է։
+    // Ցուցատախտակի աջ մասը. «!!»՝ մուգ ոսկեգույն տառ ոսկե ֆոնի վրա, «!»՝ ավելի բաց ֆոնի վրա,
+    // «✓» (օգնությամբ)՝ զուսպ, առանց ոսկու։
     private void UpdateGradeColor()
+    {
+        (Color background, Color text) = _viewModel.Grade switch
+        {
+            SolveGrade.Brilliant => (GradeGold, GradeGoldInk),
+            SolveGrade.Good => (GradeGold.WithAlpha(0.55f), GradeGoldInk),
+            _ => (_theme.Palette.Surface, _theme.Palette.TextMuted),
+        };
+
+        GradeCell.BackgroundColor = background;
+        GradeLabel.TextColor = text;
+    }
+
+    // Լուծման վահանակի գնահատականը մուգ ֆոնի վրա է, դրա համար այնտեղ ոսկին տառի գույն է։
+    private Color GradeAccent()
     {
         AppPalette palette = _theme.Palette;
         bool lightTheme = palette.Background.GetLuminosity() > 0.5f;
 
-        GradeLabel.TextColor = _viewModel.IsAssisted
-            ? palette.TextMuted
-            : lightTheme ? palette.Accent : GradeGold;
+        return _viewModel.IsAssisted ? palette.TextMuted : lightTheme ? palette.Accent : GradeGold;
     }
 
     // ---------------------------------------------------------------
@@ -125,14 +219,13 @@ public partial class PuzzleBoardPage : ContentPage
         Board.SetMarks(BaseMarks());
     }
 
-    // Նշումներ, որոնք միշտ պետք է երևան. վերջին քայլը և օգնությունը (եթե օգտվել է)։
+    // Նշումներ, որոնք միշտ պետք է երևան. վերջին քայլը և գործող օգնությունները։
     private BoardMarks BaseMarks() => new()
     {
         LastMove = _lastMove,
-        HintPiece = _viewModel.HintLevel >= 1 ? _viewModel.HintMove?.Start : null,
-        HintArrow = _viewModel.HintLevel >= 2 && _viewModel.HintMove is { Start: { } start, Target: { } target }
-            ? (start, target)
-            : null,
+        Zone = _viewModel.HintZone,
+        HintPiece = _viewModel.HintPiece,
+        HintArrow = _viewModel.HintArrow,
     };
 
     // ---------------------------------------------------------------
@@ -237,10 +330,13 @@ public partial class PuzzleBoardPage : ContentPage
         string pawnText = await _viewModel.RecordSolveAsync();
 
         DoneGradeLabel.Text = _viewModel.GradeText;
-        DoneGradeLabel.TextColor = GradeLabel.TextColor;
+        DoneGradeLabel.TextColor = GradeAccent();
         DonePawnLabel.Text = pawnText;
         NextButton.IsVisible = ProgressService.Instance.NextPuzzle() is not null;
-        ActionRow.IsVisible = false;
+        // IsVisible = false չենք անում. տողը կհաներ իր տեղը, և դասավորությունը կփոխվեր։
+        // Թափանցիկ ու «անզգա» տողը պահում է տեղը, դրա համար տախտակը մնում է նույն դիրքում։
+        ActionRow.Opacity = 0;
+        ActionRow.InputTransparent = true;
 
         await Task.Delay(DonePanelDelayMs);
         DonePanel.IsVisible = true;
@@ -251,17 +347,363 @@ public partial class PuzzleBoardPage : ContentPage
     // Կոճակներ
     // ---------------------------------------------------------------
 
-    private void OnHintClicked(object? sender, EventArgs e)
+    // ---------------------------------------------------------------
+    // Օգնություն. աստղադիտակ → 4 խաղաքար-քարտ → ընտրածի անիմացիան տախտակի վրա
+    // ---------------------------------------------------------------
+
+    private async void OnHintClicked(object? sender, TappedEventArgs e)
     {
         if (_busy || _viewModel.IsCompleted)
             return;
 
-        _viewModel.UseHint();
-        _selected = null;
-        Board.SetMarks(BaseMarks());
+        await ShowHintMenuAsync();
     }
 
-    private void OnRestartClicked(object? sender, EventArgs e)
+    private async void OnHintMenuBackgroundTapped(object? sender, TappedEventArgs e) => await HideHintMenuAsync();
+
+    private void BuildHintCards()
+    {
+        (HintKind Kind, PieceType Piece, string NameKey, string TextKey)[] cards =
+        [
+            (HintKind.Knight, PieceType.Knight, "Piece_Knight", "Hint_KnightText"),
+            (HintKind.Bishop, PieceType.Bishop, "Piece_Bishop", "Hint_BishopText"),
+            (HintKind.Rook, PieceType.Rook, "Piece_Rook", "Hint_RookText"),
+            (HintKind.Queen, PieceType.Queen, "Piece_Queen", "Hint_QueenText"),
+        ];
+
+        LocalizationService loc = LocalizationService.Instance;
+        AppPalette palette = _theme.Palette;
+
+        // Նոր խնդրի համար քարտերը կառուցվում են նորից (հասանելիությունը կարող է փոխվել)։
+        HintCards.Children.Clear();
+        HintCards.ColumnDefinitions.Clear();
+        _cardOpacity.Clear();
+        HintHelperLabel.IsVisible = false;
+
+        for (int i = 0; i < cards.Length; i++)
+        {
+            var (kind, piece, nameKey, textKey) = cards[i];
+            bool available = _viewModel.IsHintAvailable(kind);
+
+            // Փակ քարտը. նկարագրության փոխարեն կողպեք և «Փակ է»։
+            View description = available
+                ? new Label { Text = loc[textKey], FontSize = 11, TextColor = palette.TextMuted, HorizontalTextAlignment = TextAlignment.Center, HeightRequest = 30 }
+                : new HorizontalStackLayout
+                {
+                    Spacing = 4,
+                    HeightRequest = 30,
+                    HorizontalOptions = LayoutOptions.Center,
+                    Children =
+                    {
+                        new ContentView { Content = AppIcons.Lock(palette.TextMuted, 13), VerticalOptions = LayoutOptions.Center },
+                        new Label { Text = loc["Hint_Locked"], FontSize = 11, TextColor = palette.TextMuted, VerticalOptions = LayoutOptions.Center },
+                    },
+                };
+
+            var card = new Border
+            {
+                BackgroundColor = palette.Surface,
+                Stroke = available ? _theme.Highlight : palette.TextMuted,
+                StrokeThickness = 1.5,
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 14 },
+                Padding = new Thickness(4, 10),
+                Content = new VerticalStackLayout
+                {
+                    Spacing = 4,
+                    Children =
+                    {
+                        new Border
+                        {
+                            WidthRequest = 52,
+                            HeightRequest = 52,
+                            BackgroundColor = _theme.Light,
+                            StrokeThickness = 0,
+                            StrokeShape = new Microsoft.Maui.Controls.Shapes.Ellipse(),
+                            HorizontalOptions = LayoutOptions.Center,
+                            Content = PieceViews.Create(piece, PieceColor.White, 52),
+                        },
+                        new Label { Text = loc[nameKey], FontSize = 14, FontAttributes = FontAttributes.Bold, TextColor = palette.Text, HorizontalTextAlignment = TextAlignment.Center },
+                        description,
+                    },
+                },
+            };
+
+            // Փակ քարտին հպելը միայն «ցնցում» է այն՝ ցույց տալով, որ այս օգնականը չունես։
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += async (_, _) =>
+            {
+                if (available)
+                    await ChooseHintAsync(kind);
+                else
+                    await ShakeAsync(card);
+            };
+            card.GestureRecognizers.Add(tap);
+            _cardOpacity[card] = available ? 1 : LockedCardOpacity;
+
+            HintCards.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+            HintCards.Add(card, i, 0);
+        }
+
+        // Եթե օգնականը մեկն է, քարտերի վերևում գրում ենք, թե որն է և որտեղից։
+        if (_viewModel.OnlyHintPiece is { } only)
+        {
+            HintHelperLabel.Text = loc.Format("Hint_OnlyPiece", loc[$"Piece_{only}"]);
+            HintHelperLabel.IsVisible = true;
+        }
+    }
+
+    // Ձախ-աջ արագ տատանում (ինչպես «ոչ» գլխով)։
+    private static async Task ShakeAsync(View view)
+    {
+        foreach (double x in new[] { -8.0, 8, -6, 6, -3, 0 })
+            await view.TranslateToAsync(x, view.TranslationY, 40);
+    }
+
+    // Հովհար. քարտերը դուրս են թռչում ներքևից՝ մեկը մյուսի հետևից (stagger), թեքված ինչպես
+    // ձեռքի խաղաթղթերը. եզրայինները մի փոքր ցածր են և ավելի թեք, մեջտեղինները՝ ուղիղ։
+    private async Task ShowHintMenuAsync()
+    {
+        UpdateHintPromotionLabel();
+
+        HintMenu.Opacity = 0;
+        HintMenu.IsVisible = true;
+
+        var cards = HintCards.Children.OfType<View>().ToList();
+        double middle = (cards.Count - 1) / 2.0;
+
+        foreach (View card in cards)
+        {
+            card.TranslationY = 160;
+            card.Scale = 0.4;
+            card.Opacity = 0;
+        }
+
+        _ = HintMenu.FadeToAsync(1, 150);
+
+        var animations = new List<Task>();
+        for (int i = 0; i < cards.Count; i++)
+        {
+            View card = cards[i];
+            double offset = i - middle;        // -1.5, -0.5, 0.5, 1.5
+            card.Rotation = offset * 18;
+
+            animations.Add(FanOutAsync(card, delayMs: i * 60,
+                rotation: offset * 4, lift: Math.Abs(offset) * 8, opacity: _cardOpacity[card]));
+        }
+
+        await Task.WhenAll(animations);
+    }
+
+    private static async Task FanOutAsync(View card, int delayMs, double rotation, double lift, double opacity)
+    {
+        await Task.Delay(delayMs);
+        await Task.WhenAll(
+            card.TranslateToAsync(0, lift, 340, Easing.SpringOut),
+            card.ScaleToAsync(1, 300, Easing.CubicOut),
+            card.RotateToAsync(rotation, 340, Easing.CubicOut),
+            card.FadeToAsync(opacity, 160));
+    }
+
+    private async Task HideHintMenuAsync()
+    {
+        if (!HintMenu.IsVisible)
+            return;
+
+        var cards = HintCards.Children.OfType<View>().ToList();
+        await Task.WhenAll(cards.Select(card => card.TranslateToAsync(0, 160, 180, Easing.CubicIn))
+            .Append(HintMenu.FadeToAsync(0, 180)));
+
+        HintMenu.IsVisible = false;
+    }
+
+    // Քարտերի վերևում. ինչ փոխակերպումներ կան հիմա և ինչ կմնա այս օգնությունից հետո։
+    private void UpdateHintPromotionLabel()
+    {
+        LocalizationService loc = LocalizationService.Instance;
+
+        if (_viewModel.IsPractice)
+        {
+            HintPromotionLabel.Text = loc["Hint_Practice"];
+            return;
+        }
+
+        string now = Glyphs(_viewModel.PromotionsWith(0));
+        string after = Glyphs(_viewModel.PromotionsWith(1));
+        HintPromotionLabel.Text = now == after
+            ? loc.Format("Hint_PromotionSame", now)
+            : loc.Format("Hint_PromotionChange", now, after);
+    }
+
+    private static string Glyphs(IEnumerable<PieceType> pieces) =>
+        string.Join(" ", pieces.Select(piece => piece switch
+        {
+            PieceType.Queen => "♕",
+            PieceType.Rook => "♖",
+            PieceType.Bishop => "♗",
+            _ => "♘",
+        } + "︎"));
+
+    private async Task ChooseHintAsync(HintKind kind)
+    {
+        if (_busy || !_viewModel.IsHintAvailable(kind))
+            return;
+
+        await HideHintMenuAsync();
+
+        if (kind == HintKind.Queen)
+        {
+            await SkipWithQueenAsync();
+            return;
+        }
+
+        if (!_viewModel.UseHint(kind))
+            return;   // այս օգնությունն արդեն գործում է
+
+        _busy = true;
+        try
+        {
+            _selected = null;
+            // Անիմացիայի ընթացքում նոր օգնության նշումը դեռ չի երևում. այն հայտնվում է խաղաքարի «թռիչքից» հետո։
+            Board.SetMarks(new BoardMarks { LastMove = _lastMove });
+            await PlayHintAnimationAsync(kind);
+            Board.SetMarks(BaseMarks());
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    // Ամեն խաղաքար տախտակի վրա շարժվում է իր ձևով.
+    //   ձի    — ցատկում է ձիու քայլերով անկյունից մինչև գոտու կենտրոն;
+    //   փիղ   — սահում է անկյունագծով տախտակի եզրից մինչև այն խաղաքարը, որով պետք է քայլել;
+    //   նավակ — սահում է ուղիղ գծով մինչև այդ խաղաքարը, հետո երևում է լուծման սլաքը։
+    private Task PlayHintAnimationAsync(HintKind kind)
+    {
+        PieceColor color = _viewModel.PlayerColor;
+
+        switch (kind)
+        {
+            case HintKind.Knight when _viewModel.HintZone is { Count: > 0 } zone:
+                PiecePosition center = zone[zone.Count / 2];
+                return Board.FlyAsync(PieceType.Knight, color, KnightPath(FarthestCorner(center), center), 260, hop: true);
+
+            case HintKind.Bishop when _viewModel.ExpectedMove?.Start is { } piece:
+                return Board.FlyAsync(PieceType.Bishop, color, [EdgeAlong(piece, diagonal: true), piece], 520, hop: false);
+
+            case HintKind.Rook when _viewModel.ExpectedMove?.Start is { } from:
+                return Board.FlyAsync(PieceType.Rook, color, [EdgeAlong(from, diagonal: false), from], 520, hop: false);
+
+            default:
+                return Task.CompletedTask;
+        }
+    }
+
+    // Թագուհի. թագուհին իջնում է տախտակի կենտրոն, և դիրքը «ցնդում» է ալիքով (DissolveAsync),
+    // իսկ զինվորը քայլում է։ Հետո նույն տախտակի վրա բեռնվում է հաջորդ խնդիրը, որի խաղաքարերը
+    // «ծնվում» են կենտրոնից (RevealAsync)։
+    private async Task SkipWithQueenAsync()
+    {
+        _busy = true;
+        try
+        {
+            _selected = null;
+            await Task.WhenAll(
+                Board.DissolveAsync(PieceType.Queen, _viewModel.PlayerColor),
+                _viewModel.SkipAsync());   // ներքևի տողում երևում է, թե ուր քայլեց զինվորը
+
+            await Task.Delay(450);   // մի պահ դատարկ տախտակ և «զինվորը քայլեց …» տեքստը
+
+            if (ProgressService.Instance.NextPuzzle() is ChessPuzzle next)
+            {
+                Board.PiecesHidden = true;
+                LoadPuzzle(next);
+                await Board.RevealAsync();
+            }
+            else
+            {
+                await Navigation.PopToRootAsync();
+            }
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    // Տախտակի այն անկյունը, որը ամենահեռու է տրված վանդակից (ձիու ցատկերը ավելի երկար են ու տեսանելի)։
+    private static PiecePosition FarthestCorner(PiecePosition square)
+    {
+        PiecePosition[] corners = [new(0, 0), new(0, 7), new(7, 0), new(7, 7)];
+        return corners.MaxBy(corner => Math.Abs(corner.Row - square.Row) + Math.Abs(corner.Col - square.Col))!;
+    }
+
+    // Ձիու ամենակարճ ճանապարհը from-ից to (BFS. լայնությամբ որոնում)։
+    // Ամեն վանդակից փորձում ենք ձիու 8 քայլը, իսկ «previous» բառարանը հիշում է, թե որտեղից ենք եկել,
+    // որ վերջում ճանապարհը վերականգնենք հետ գնալով։
+    private static List<PiecePosition> KnightPath(PiecePosition from, PiecePosition to)
+    {
+        (int, int)[] jumps = [(1, 2), (2, 1), (-1, 2), (-2, 1), (1, -2), (2, -1), (-1, -2), (-2, -1)];
+        var previous = new Dictionary<(int, int), (int, int)?> { [(from.Row, from.Col)] = null };
+        var queue = new Queue<(int Row, int Col)>([(from.Row, from.Col)]);
+
+        while (queue.Count > 0)
+        {
+            var current = queue.Dequeue();
+            if (current == (to.Row, to.Col))
+                break;
+
+            foreach (var (dr, dc) in jumps)
+            {
+                var next = (current.Row + dr, current.Col + dc);
+                if (next.Item1 is < 0 or > 7 || next.Item2 is < 0 or > 7 || previous.ContainsKey(next))
+                    continue;
+
+                previous[next] = current;
+                queue.Enqueue(next);
+            }
+        }
+
+        var path = new List<PiecePosition>();
+        for ((int, int)? step = (to.Row, to.Col); step is { } s; step = previous.GetValueOrDefault(s))
+            path.Add(new PiecePosition(s.Item1, s.Item2));
+
+        path.Reverse();
+        return path;
+    }
+
+    // Տախտակի եզրի վանդակը, որից խաղաքարը «գալիս է» դեպի square. ընտրում ենք ամենաերկար
+    // ուղղությունը (անկյունագծային փղի համար, ուղիղ նավակի համար), որ սահքը տեսանելի լինի։
+    private static PiecePosition EdgeAlong(PiecePosition square, bool diagonal)
+    {
+        (int, int)[] directions = diagonal
+            ? [(1, 1), (1, -1), (-1, 1), (-1, -1)]
+            : [(1, 0), (-1, 0), (0, 1), (0, -1)];
+
+        PiecePosition best = square;
+        int bestLength = 0;
+
+        foreach (var (dr, dc) in directions)
+        {
+            int row = square.Row, col = square.Col, length = 0;
+            while (row + dr is >= 0 and <= 7 && col + dc is >= 0 and <= 7)
+            {
+                row += dr;
+                col += dc;
+                length++;
+            }
+
+            if (length > bestLength)
+            {
+                bestLength = length;
+                best = new PiecePosition(row, col);
+            }
+        }
+
+        return best;
+    }
+
+    private void OnRestartClicked(object? sender, TappedEventArgs e)
     {
         if (_busy || _viewModel.IsCompleted)
             return;
@@ -314,6 +756,7 @@ public partial class PuzzleBoardPage : ContentPage
     private void BuildPromotionChoices()
     {
         PieceColor color = _viewModel.PlayerColor;
+        PromotionChoices.Clear();
 
         foreach (PieceType piece in new[] { PieceType.Queen, PieceType.Rook, PieceType.Bishop, PieceType.Knight })
         {

@@ -1,4 +1,5 @@
 using ChessUniverse.Library;
+using ChessUniverse.Library.Enums;
 using ChessUniverse.Mobile.Settings;
 using Microsoft.Maui.Controls.Shapes;
 
@@ -201,6 +202,9 @@ public sealed class PuzzleBoardView : ContentView
         if (marks.Correct is { } correct)
             AddAt(_marks, Tint(CorrectColor, 0.8), correct);
 
+        if (marks.Zone.Count > 0)
+            AddZone(marks.Zone);
+
         if (marks.HintPiece is { } hintPiece)
         {
             AddAt(_marks, new Border
@@ -237,6 +241,12 @@ public sealed class PuzzleBoardView : ContentView
 
                 var position = new PiecePosition(row, col);
                 View view = CreateInteractivePiece(piece, position);
+                if (PiecesHidden)
+                {
+                    view.Opacity = 0;
+                    view.Scale = 0;
+                }
+
                 AddAt(_pieces, view, position);
                 _pieceViews[(row, col)] = view;
             }
@@ -341,6 +351,230 @@ public sealed class PuzzleBoardView : ContentView
         PieceDropped?.Invoke(this, (from, target));
     }
 
+    // Ձիու գոտի. գոտուց դուրս վանդակները մթնում են, իսկ գոտին ստանում է ոսկեգույն շրջանակ։
+    // Մթնեցումը թափանցիկ գույնով է (WithAlpha), ոչ թե View-ի Opacity-ով. Android-ում Opacity-ով
+    // շերտը նկարվում էր էջի ֆոնի վրա, ոչ թե վանդակի։
+    private void AddZone(IReadOnlyList<PiecePosition> zone)
+    {
+        var inside = new HashSet<(int, int)>(zone.Select(square => ToDisplay(square)));
+
+        for (int row = 0; row < 8; row++)
+            for (int col = 0; col < 8; col++)
+                if (!inside.Contains((row, col)))
+                    _marks.Add(Tint(Colors.Black, 0.5), col, row);
+
+        int top = inside.Min(square => square.Item1);
+        int left = inside.Min(square => square.Item2);
+        int size = inside.Max(square => square.Item1) - top + 1;
+
+        var frame = new Border
+        {
+            Stroke = HintColor,
+            StrokeThickness = 3,
+            StrokeShape = new RoundRectangle { CornerRadius = 6 },
+            BackgroundColor = Colors.Transparent,
+        };
+        Grid.SetRow(frame, top);
+        Grid.SetColumn(frame, left);
+        Grid.SetRowSpan(frame, size);
+        Grid.SetColumnSpan(frame, size);
+        _marks.Add(frame);
+    }
+
+    // Օգնության անիմացիա. խաղաքարի նկարը «թռչում» է տախտակի վրայով տրված վանդակներով։
+    //   hop = true  → ամեն քայլին ցատկում է (մեծանում-փոքրանում), ինչպես ձին;
+    //   hop = false → սահում է ուղիղ (փիղ, նավակ)։
+    // Վերջում անհետանում է, իսկ օգնության նշումը (SetMarks) էջն է ցույց տալիս։
+    public async Task FlyAsync(PieceType type, PieceColor color, IReadOnlyList<PiecePosition> path,
+        uint stepMs, bool hop)
+    {
+        if (path.Count == 0 || Width <= 0)
+            return;
+
+        var flyer = new ContentView
+        {
+            Content = PieceViews.Create(type, color, Cell),
+            InputTransparent = true,
+            Scale = 0.2,
+            Opacity = 0,
+        };
+        AddAt(_drag, flyer, path[0]);
+
+        var (startRow, startCol) = ToDisplay(path[0]);
+
+        await Task.WhenAll(flyer.ScaleToAsync(1.15, 220, Easing.CubicOut), flyer.FadeToAsync(1, 180));
+
+        for (int i = 1; i < path.Count; i++)
+        {
+            var (row, col) = ToDisplay(path[i]);
+            double x = (col - startCol) * Cell;
+            double y = (row - startRow) * Cell;
+
+            if (hop)
+            {
+                // Ցատկ. ճանապարհի կեսին մեծանում է, վերջում փոքրանում։
+                await Task.WhenAll(
+                    flyer.TranslateToAsync(x, y, stepMs, Easing.CubicInOut),
+                    HopAsync(flyer, stepMs));
+            }
+            else
+            {
+                await flyer.TranslateToAsync(x, y, stepMs, Easing.CubicInOut);
+            }
+        }
+
+        await Task.WhenAll(flyer.ScaleToAsync(1.4, 200), flyer.FadeToAsync(0, 200));
+        _drag.Remove(flyer);
+    }
+
+    private static async Task HopAsync(VisualElement view, uint stepMs)
+    {
+        await view.ScaleToAsync(1.45, stepMs / 2, Easing.CubicOut);
+        await view.ScaleToAsync(1.15, stepMs / 2, Easing.CubicIn);
+    }
+
+    // ---------------------------------------------------------------
+    // Թագուհու «չեզոքացում» և նոր դիրքի «ծնունդը»
+    // ---------------------------------------------------------------
+
+    // true → խաղաքարերը ստեղծվում են անտեսանելի և սպասում են RevealAsync-ին
+    // (նոր խնդրի էջը բացվում է դատարկ տախտակով, հետո խաղաքարերը «ծնվում» են)։
+    public bool PiecesHidden { get; set; }
+
+    // Թագուհին իջնում է տախտակի կենտրոն, նրանից ոսկե ալիք է տարածվում, և ալիքի հասնելուն պես
+    // ամեն խաղաքար նախ «մարում» է (կիսաթափանցիկ), հետո պտտվելով փոքրանում ու ցնդում է։
+    // Ուշացումը կախված է կենտրոնից հեռավորությունից, դրա համար ալիքը և խաղաքարերը համընկնում են։
+    public async Task DissolveAsync(PieceType type, PieceColor color)
+    {
+        if (Width <= 0)
+            return;
+
+        SetMarks(BoardMarks.None);
+        double cell = Cell;
+
+        View queen = Centered(new ContentView { Content = PieceViews.Create(type, color, cell) }, cell);
+        queen.TranslationY = -Width / 2;
+        queen.Opacity = 0;
+        queen.Scale = 0.6;
+        _drag.Add(queen);
+
+        await Task.WhenAll(
+            queen.TranslateToAsync(0, 0, 420, Easing.CubicOut),
+            queen.FadeToAsync(1, 200),
+            queen.ScaleToAsync(1.3, 420, Easing.CubicOut));
+
+        // «Զարկ». թագուհին մի պահ մեծանում է, և հենց այդ պահին սկսվում է ալիքը։
+        await queen.ScaleToAsync(1.55, 120, Easing.CubicOut);
+        _ = queen.ScaleToAsync(1.25, 200, Easing.CubicIn);
+
+        var animations = new List<Task> { RingAsync(Width, 750) };
+
+        foreach (var ((row, col), view) in _pieceViews)
+        {
+            var (displayRow, displayCol) = ToDisplay(new PiecePosition(row, col));
+            int delay = (int)(DistanceFromCenter(displayRow, displayCol) * 95);
+            double spin = (displayRow + displayCol) % 2 == 0 ? 30 : -30;
+            animations.Add(DissolvePieceAsync(view, displayRow, displayCol, delay, spin));
+        }
+
+        await Task.WhenAll(animations);
+
+        await Task.WhenAll(queen.ScaleToAsync(1.9, 260, Easing.CubicIn), queen.FadeToAsync(0, 260));
+        _drag.Remove(queen);
+    }
+
+    private async Task DissolvePieceAsync(View view, int displayRow, int displayCol, int delayMs, double spin)
+    {
+        await Task.Delay(delayMs);
+        _ = SparkAsync(displayRow, displayCol);
+
+        view.ZIndex = 5;
+        await Task.WhenAll(view.FadeToAsync(0.45, 120), view.ScaleToAsync(1.18, 120, Easing.CubicOut));
+        await Task.WhenAll(
+            view.ScaleToAsync(0, 320, Easing.CubicIn),
+            view.RotateToAsync(spin, 320, Easing.CubicIn),
+            view.TranslateToAsync(0, -Cell * 0.45, 320, Easing.CubicIn),
+            view.FadeToAsync(0, 320));
+    }
+
+    // Նոր դիրքը. խաղաքարերը «ծնվում» են կենտրոնից դեպի եզրերը՝ զսպանակով (մի փոքր մեծանում են ու տեղավորվում)։
+    public async Task RevealAsync()
+    {
+        // Էջը նոր է բացվել. սպասում ենք, մինչև տախտակը ստանա իր չափը և նկարի խաղաքարերը։
+        for (int i = 0; i < 120 && (Width <= 0 || _pieceViews.Count == 0); i++)
+            await Task.Delay(16);
+
+        var animations = new List<Task> { RingAsync(Width * 0.9, 600) };
+
+        foreach (var ((row, col), view) in _pieceViews)
+        {
+            var (displayRow, displayCol) = ToDisplay(new PiecePosition(row, col));
+            int delay = 80 + (int)(DistanceFromCenter(displayRow, displayCol) * 75);
+            animations.Add(RevealPieceAsync(view, displayRow, displayCol, delay));
+        }
+
+        await Task.WhenAll(animations);
+        PiecesHidden = false;
+    }
+
+    private async Task RevealPieceAsync(View view, int displayRow, int displayCol, int delayMs)
+    {
+        await Task.Delay(delayMs);
+        _ = SparkAsync(displayRow, displayCol);
+
+        await Task.WhenAll(view.FadeToAsync(1, 200), view.ScaleToAsync(1.18, 220, Easing.CubicOut));
+        await view.ScaleToAsync(1, 160, Easing.CubicInOut);
+    }
+
+    // Ոսկե օղակ, որը տարածվում է տախտակի կենտրոնից և մարում։
+    private async Task RingAsync(double size, uint durationMs)
+    {
+        var ring = Centered(new Ellipse { Stroke = HintColor, StrokeThickness = 3 }, size);
+        ring.Scale = 0.05;
+        ring.Opacity = 0.9;
+        _drag.Add(ring);
+
+        await Task.WhenAll(
+            ring.ScaleToAsync(1.6, durationMs, Easing.CubicOut),
+            ring.FadeToAsync(0, durationMs, Easing.CubicIn));
+        _drag.Remove(ring);
+    }
+
+    // Փոքր ոսկե «կայծ» վանդակում. օղակ, որը արագ մեծանում ու մարում է։
+    private async Task SparkAsync(int displayRow, int displayCol)
+    {
+        var spark = new Ellipse
+        {
+            Stroke = HintColor,
+            StrokeThickness = 2,
+            WidthRequest = Cell * 0.9,
+            HeightRequest = Cell * 0.9,
+            Scale = 0.3,
+            Opacity = 0.9,
+            InputTransparent = true,
+        };
+        _drag.Add(spark, displayCol, displayRow);
+
+        await Task.WhenAll(spark.ScaleToAsync(1.3, 380, Easing.CubicOut), spark.FadeToAsync(0, 380));
+        _drag.Remove(spark);
+    }
+
+    // View տախտակի ճիշտ կենտրոնում (կենտրոնը երկու վանդակի միջև է, դրա համար զբաղեցնում ենք ամբողջ 8×8-ը)։
+    private static View Centered(View view, double size)
+    {
+        view.WidthRequest = size;
+        view.HeightRequest = size;
+        view.HorizontalOptions = LayoutOptions.Center;
+        view.VerticalOptions = LayoutOptions.Center;
+        view.InputTransparent = true;
+        Grid.SetRowSpan(view, 8);
+        Grid.SetColumnSpan(view, 8);
+        return view;
+    }
+
+    private static double DistanceFromCenter(int row, int col) =>
+        Math.Sqrt((row - 3.5) * (row - 3.5) + (col - 3.5) * (col - 3.5));
+
     private void AddArrow(PiecePosition from, PiecePosition to)
     {
         var (fromRow, fromCol) = ToDisplay(from);
@@ -387,7 +621,15 @@ public sealed class PuzzleBoardView : ContentView
         }
     }
 
-    private static BoxView Tint(Color color, double opacity) => new() { Color = color, Opacity = opacity };
+    // Կիսաթափանցիկ գունավոր շերտ վանդակի վրա։ BoxView չենք օգտագործում. Android-ում կիսաթափանցիկ
+    // BoxView-ը չի խառնվում տակի վանդակի հետ (վանդակը «անհետանում» է, և երևում է էջի ֆոնը)։
+    // Border-ի կիսաթափանցիկ ֆոնը ճիշտ է խառնվում բոլոր հարթակներում։
+    private static Border Tint(Color color, double opacity) => new()
+    {
+        BackgroundColor = color.WithAlpha((float)opacity),
+        StrokeThickness = 0,
+        InputTransparent = true,
+    };
 
     // Դատարկ վանդակ, ուր կարելի է գնալ. փոքր կլոր կետ մեջտեղում։
     // Ellipse ձևն ենք օգտագործում, ոչ թե BoxView CornerRadius-ով. BoxView-ի կլորացումը

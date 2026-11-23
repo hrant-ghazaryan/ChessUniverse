@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8" ?>
+﻿<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
@@ -6,78 +6,117 @@
     xmlns:controls="clr-namespace:ChessUniverse.Mobile.Controls"
     x:Class="ChessUniverse.Mobile.Pages.PuzzleBoardPage"
     Title="{Binding Title}"
+    Shell.NavBarIsVisible="False"
     BackgroundColor="{DynamicResource AppBackground}">
 
-    <!-- ScrollView չենք օգտագործում. այն «կխլեր» խաղաքարը քաշելու ժեստը Android-ում։ -->
-    <Grid>
+    <!-- ScrollView չենք օգտագործում. այն «կխլեր» խաղաքարը քաշելու ժեստը Android-ում։
+         Վերևի գոտին (NavBar) թաքցված է. վերնագիրը մերն է՝ «A2 · C» և ֆայլի ուղին 2…8։ -->
+    <Grid RowDefinitions="Auto,*">
+
+        <!-- Վերնագիր. «A2 · C» վերևում, տակը՝ հետ սլաքը և ուղին նույն գծի վրա։ -->
+        <Grid
+            ColumnDefinitions="44,*,44"
+            RowDefinitions="Auto,Auto"
+            RowSpacing="6"
+            Padding="8,22,8,0">
+            <Label
+                Grid.Column="1"
+                Text="{Binding HeaderTitle}"
+                FontSize="14"
+                FontAttributes="Bold"
+                TextColor="{DynamicResource AppTextMuted}"
+                HorizontalTextAlignment="Center" />
+            <ContentView
+                x:Name="BackButton"
+                Grid.Row="1"
+                WidthRequest="40"
+                HeightRequest="40"
+                VerticalOptions="Center">
+                <ContentView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnBackTapped" />
+                </ContentView.GestureRecognizers>
+            </ContentView>
+            <HorizontalStackLayout
+                x:Name="Track"
+                Grid.Row="1"
+                Grid.Column="1"
+                Spacing="5"
+                HorizontalOptions="Center"
+                VerticalOptions="Center" />
+        </Grid>
+
+        <!-- Տախտակի բլոկը ուղու տակ. ցուցատախտակ, տախտակ, կոճակներ։
+             Կպած է վերևին (Start), ոչ թե մեջտեղին. այդպես լուծելուց հետո տախտակը չի շարժվում։ -->
         <VerticalStackLayout
-            Padding="16,12,16,24"
-            Spacing="12"
+            Grid.Row="1"
+            Padding="16,44,16,24"
+            Spacing="14"
+            VerticalOptions="Start"
             MaximumWidthRequest="480">
 
-            <!-- Ով է քայլում, նպատակը և հնարավոր գնահատականը -->
-            <Grid ColumnDefinitions="*,Auto">
-                <VerticalStackLayout Spacing="2">
-                    <HorizontalStackLayout Spacing="8">
-                        <Ellipse
-                            x:Name="TurnDot"
-                            WidthRequest="12"
-                            HeightRequest="12"
-                            StrokeThickness="1"
-                            Stroke="{DynamicResource AppTextMuted}"
-                            VerticalOptions="Center" />
-                        <Label Text="{Binding TurnText}" FontSize="15" TextColor="{DynamicResource AppText}" />
+            <!-- Ցուցատախտակ. [քայլող կողմի զինվոր] [Մատ 1] [!!] -->
+            <Border
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 12"
+                HeightRequest="44"
+                HorizontalOptions="Center">
+                <Grid ColumnDefinitions="44,Auto,44">
+                    <ContentView x:Name="TurnCell" />
+                    <HorizontalStackLayout
+                        Grid.Column="1"
+                        Padding="14,0"
+                        Spacing="6"
+                        BackgroundColor="{DynamicResource AppSurface}">
+                        <Label Text="{Binding GoalLabel}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" VerticalOptions="Center" />
+                        <Label Text="{Binding GoalNumber}" FontSize="24" FontAttributes="Bold" TextColor="{DynamicResource AppText}" VerticalOptions="Center" />
+                        <Label Text="{Binding GoalSuffix}" IsVisible="{Binding HasGoalSuffix}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" VerticalOptions="Center" />
                     </HorizontalStackLayout>
-                    <Label Text="{Binding GoalText}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" />
-                </VerticalStackLayout>
-
-                <Border
-                    Grid.Column="1"
-                    BackgroundColor="{DynamicResource AppSurface}"
-                    StrokeThickness="0"
-                    StrokeShape="RoundRectangle 8"
-                    Padding="12,4"
-                    VerticalOptions="Center">
-                    <Label x:Name="GradeLabel" Text="{Binding GradeText}" FontSize="17" FontAttributes="Bold" />
-                </Border>
-            </Grid>
+                    <ContentView x:Name="GradeCell" Grid.Column="2">
+                        <Label
+                            x:Name="GradeLabel"
+                            Text="{Binding GradeText}"
+                            FontSize="18"
+                            FontAttributes="Bold"
+                            HorizontalOptions="Center"
+                            VerticalOptions="Center" />
+                    </ContentView>
+                </Grid>
+            </Border>
 
             <controls:PuzzleBoardView x:Name="Board" />
 
-            <Label
-                Text="{Binding StatusMessage}"
-                FontSize="14"
-                TextColor="{DynamicResource AppTextMuted}"
-                HorizontalTextAlignment="Center" />
-
             <Grid x:Name="ActionRow" ColumnDefinitions="*,*" ColumnSpacing="10">
-                <Button
-                    Text="{loc:Translate Puzzle_Hint}"
-                    HeightRequest="46"
-                    CornerRadius="12"
-                    BackgroundColor="{DynamicResource AppSurface}"
-                    TextColor="{DynamicResource AppText}"
-                    Clicked="OnHintClicked" />
-                <Button
+                <!-- Օգնություն (աստղադիտակ). սեղմելիս բացվում է 4 խաղաքարի «հովհարը»։ -->
+                <Border
+                    x:Name="HintButton"
+                    HeightRequest="48"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 12"
+                    BackgroundColor="{DynamicResource AppSurface}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnHintClicked" />
+                    </Border.GestureRecognizers>
+                    <ContentView x:Name="HintIcon" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <!-- Նորից -->
+                <Border
                     Grid.Column="1"
-                    Text="{loc:Translate Puzzle_Restart}"
-                    HeightRequest="46"
-                    CornerRadius="12"
-                    BackgroundColor="{DynamicResource AppSurface}"
-                    TextColor="{DynamicResource AppText}"
-                    Clicked="OnRestartClicked" />
+                    HeightRequest="48"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 12"
+                    BackgroundColor="{DynamicResource AppSurface}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnRestartClicked" />
+                    </Border.GestureRecognizers>
+                    <ContentView x:Name="RestartIcon" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
             </Grid>
-
-            <Label
-                Text="{Binding PawnText}"
-                FontSize="13"
-                TextColor="{DynamicResource AppTextMuted}"
-                HorizontalTextAlignment="Center" />
         </VerticalStackLayout>
 
         <!-- Լուծելուց հետո ներքևից բարձրացող վահանակ -->
         <Border
             x:Name="DonePanel"
+            Grid.RowSpan="2"
             VerticalOptions="End"
             BackgroundColor="{DynamicResource AppSurface}"
             StrokeThickness="0"
@@ -130,8 +169,26 @@
             </VerticalStackLayout>
         </Border>
 
+        <!-- Օգնության «հովհար». 4 խաղաքար-քարտ, որոնք դուրս են թռչում աստղադիտակի կոճակից։
+             Քարտերը ստեղծվում են կոդում (BuildHintCards)։ Ֆոնին հպելը փակում է հովհարը։ -->
+        <Grid x:Name="HintMenu" Grid.RowSpan="2" BackgroundColor="#99000000" IsVisible="False">
+            <Grid.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnHintMenuBackgroundTapped" />
+            </Grid.GestureRecognizers>
+            <VerticalStackLayout
+                VerticalOptions="End"
+                Spacing="10"
+                Padding="24,0,24,96"
+                MaximumWidthRequest="480">
+                <Label Text="{loc:Translate Hint_Choose}" FontSize="16" FontAttributes="Bold" TextColor="White" HorizontalTextAlignment="Center" />
+                <Label x:Name="HintPromotionLabel" FontSize="13" TextColor="#DDDDDD" HorizontalTextAlignment="Center" />
+                <Label x:Name="HintHelperLabel" FontSize="13" TextColor="#FAC775" HorizontalTextAlignment="Center" IsVisible="False" />
+                <Grid x:Name="HintCards" ColumnSpacing="8" Margin="0,8,0,0" />
+            </VerticalStackLayout>
+        </Grid>
+
         <!-- Փոխակերպման ընտրություն, եթե լուծումը պահանջում է զինվորի փոխակերպում -->
-        <Grid x:Name="PromotionOverlay" BackgroundColor="#B3000000" IsVisible="False">
+        <Grid x:Name="PromotionOverlay" Grid.RowSpan="2" BackgroundColor="#B3000000" IsVisible="False">
             <Grid.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnPromotionCancelled" />
             </Grid.GestureRecognizers>

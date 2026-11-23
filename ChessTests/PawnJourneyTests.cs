@@ -45,12 +45,95 @@ public sealed class PawnJourneyTests
     }
 
     [Fact]
-    public void AssistedSolve_KeepsPawnInPlace()
+    public void AssistedSolve_MovesPawnAndCountsHints()
     {
-        PawnJourney journey = PawnJourney.Replay([Solved(1), Solved(2, SolveGrade.Assisted)]);
+        PawnJourney journey = PawnJourney.Replay([Solved(1), new PuzzleSolved(2, SolveGrade.Assisted, T, HintsUsed: 2)]);
+
+        Assert.Equal("A4", journey.SquareName);
+        Assert.True(journey.IsSolved(2));
+        Assert.Equal(2, journey.HintsOnFile);
+    }
+
+    [Fact]
+    public void AssistedSolveFromStart_IsNeverADoubleStep()
+    {
+        PawnJourney journey = PawnJourney.Replay([new PuzzleSolved(1, SolveGrade.Assisted, T, HintsUsed: 1)]);
 
         Assert.Equal("A3", journey.SquareName);
-        Assert.True(journey.IsSolved(2));
+    }
+
+    [Fact]
+    public void OldAssistedEvent_WithoutHintCount_CountsAsOneHint()
+    {
+        PawnJourney journey = PawnJourney.Replay([Solved(1, SolveGrade.Assisted)]);
+
+        Assert.Equal(1, journey.HintsOnFile);
+    }
+
+    [Fact]
+    public void SkippedPuzzle_MovesPawnAndCountsQueenAsHint()
+    {
+        PawnJourney journey = PawnJourney.Replay([new PuzzleSkipped(1, HintsUsed: 1, T)]);
+
+        Assert.Equal("A3", journey.SquareName);
+        Assert.True(journey.IsSolved(1));
+        Assert.Equal(2, journey.HintsOnFile);
+    }
+
+    [Theory]
+    [InlineData(0, new[] { PieceType.Queen, PieceType.Rook, PieceType.Bishop, PieceType.Knight })]
+    [InlineData(1, new[] { PieceType.Rook, PieceType.Bishop, PieceType.Knight })]
+    [InlineData(2, new[] { PieceType.Bishop, PieceType.Knight })]
+    [InlineData(5, new[] { PieceType.Bishop, PieceType.Knight })]
+    public void AllowedPromotions_DependOnHints(int hints, PieceType[] expected)
+    {
+        Assert.Equal(expected, PawnJourney.PromotionsFor(hints));
+    }
+
+    [Fact]
+    public void ForbiddenPromotion_IsRejected()
+    {
+        var events = new List<ProgressEvent> { new PuzzleSolved(1, SolveGrade.Assisted, T, HintsUsed: 1) };
+        events.AddRange(Enumerable.Range(2, 5).Select(id => (ProgressEvent)Solved(id)));
+
+        PawnJourney journey = PawnJourney.Replay(events);
+        Assert.True(journey.IsAwaitingPromotion);
+
+        Assert.False(journey.Apply(new PawnPromoted(PieceType.Queen, T)));
+        Assert.True(journey.Apply(new PawnPromoted(PieceType.Rook, T)));
+    }
+
+    [Fact]
+    public void Promotion_ResetsHintsForTheNextFile()
+    {
+        var events = new List<ProgressEvent> { new PuzzleSkipped(1, HintsUsed: 3, T) };
+        events.AddRange(Enumerable.Range(2, 5).Select(id => (ProgressEvent)Solved(id)));
+        events.Add(new PawnPromoted(PieceType.Knight, T));
+
+        PawnJourney journey = PawnJourney.Replay(events);
+
+        Assert.Equal("B2", journey.SquareName);
+        Assert.Equal(0, journey.HintsOnFile);
+        Assert.Equal(4, journey.AllowedPromotions.Count);
+    }
+
+    [Fact]
+    public void HintPieces_BeforeFirstPromotion_AreAllFour()
+    {
+        PawnJourney journey = PawnJourney.Replay([Solved(1)]);
+
+        Assert.Equal(4, journey.HintPieces.Count);
+    }
+
+    [Fact]
+    public void HintPieces_OnNextFile_AreOnlyThePromotedPiece()
+    {
+        var events = Enumerable.Range(1, 6).Select(id => (ProgressEvent)Solved(id))
+            .Append(new PawnPromoted(PieceType.Bishop, T));
+
+        PawnJourney journey = PawnJourney.Replay(events);
+
+        Assert.Equal([PieceType.Bishop], journey.HintPieces);
     }
 
     [Fact]
@@ -119,7 +202,13 @@ public sealed class PawnJourneyTests
     [Fact]
     public void Events_SurviveJsonRoundTrip()
     {
-        List<ProgressEvent> events = [Solved(5, SolveGrade.Brilliant), new PawnPromoted(PieceType.Rook, T)];
+        List<ProgressEvent> events =
+        [
+            Solved(5, SolveGrade.Brilliant),
+            new PuzzleSolved(6, SolveGrade.Assisted, T, HintsUsed: 2),
+            new PuzzleSkipped(7, HintsUsed: 1, T),
+            new PawnPromoted(PieceType.Rook, T),
+        ];
 
         string json = JsonSerializer.Serialize(events);
         List<ProgressEvent> restored = JsonSerializer.Deserialize<List<ProgressEvent>>(json)!;

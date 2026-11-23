@@ -8,13 +8,21 @@ namespace ChessUniverse.Library.Progress;
 // այս ցուցակից PawnJourney.Replay-ով։ Այդպես վիճակը երբեք չի կարող «շեղվել»։
 //
 // [JsonPolymorphic]-ը թույլ է տալիս JSON-ում պահել տարբեր տիպեր նույն ցուցակում.
-// ամեն գրառում ստանում է "type" դաշտ ("solved" կամ "promoted"), որով կարդալիս
+// ամեն գրառում ստանում է "type" դաշտ ("solved", "skipped" կամ "promoted"), որով կարդալիս
 // System.Text.Json-ը գիտի, թե որ դասը ստեղծել։
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(PuzzleSolved), "solved")]
+[JsonDerivedType(typeof(PuzzleSkipped), "skipped")]
 [JsonDerivedType(typeof(PawnPromoted), "promoted")]
 public abstract record ProgressEvent(DateTime AtUtc);
 
-public sealed record PuzzleSolved(int PuzzleId, SolveGrade Grade, DateTime AtUtc) : ProgressEvent(AtUtc);
+// Խնդիրը լուծված է։ HintsUsed-ը՝ քանի անգամ է խաղացողը օգնություն վերցրել այս խնդրում։
+// Լռելյայն արժեքը (= 0) թույլ է տալիս կարդալ հին ֆայլերը, որտեղ այս դաշտը դեռ չկար։
+public sealed record PuzzleSolved(int PuzzleId, SolveGrade Grade, DateTime AtUtc, int HintsUsed = 0)
+    : ProgressEvent(AtUtc);
+
+// Խնդիրը բաց է թողնված թագուհու օգնությամբ։ HintsUsed-ը՝ թագուհուց առաջ այս խնդրում
+// վերցված մյուս օգնությունները (թագուհին ինքը հաշվվում է առանձին)։
+public sealed record PuzzleSkipped(int PuzzleId, int HintsUsed, DateTime AtUtc) : ProgressEvent(AtUtc);
 
 public sealed record PawnPromoted(PieceType Piece, DateTime AtUtc) : ProgressEvent(AtUtc);

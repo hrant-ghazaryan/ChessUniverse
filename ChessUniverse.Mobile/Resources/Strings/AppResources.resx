@@ -21,6 +21,8 @@
   <data name="Home_ChoosePromotion" xml:space="preserve"><value>Your pawn reached the 8th rank. Choose its promotion</value></data>
   <data name="Home_NoNewPuzzles" xml:space="preserve"><value>You've solved every puzzle. New ones are on the way.</value></data>
   <data name="Home_AllPuzzles" xml:space="preserve"><value>All puzzles</value></data>
+  <data name="Home_RandomPromotion" xml:space="preserve"><value>You used more than one hint on this file. Fate picks a bishop or a knight.</value></data>
+  <data name="Home_Spin" xml:space="preserve"><value>Spin</value></data>
 
   <data name="Timed_Title" xml:space="preserve"><value>Against the clock</value></data>
   <data name="Timed_Rules" xml:space="preserve"><value>{0} seconds · {1} mistakes</value></data>
@@ -116,6 +118,8 @@
   <data name="Puzzle_WhiteToMove" xml:space="preserve"><value>White to move</value></data>
   <data name="Puzzle_BlackToMove" xml:space="preserve"><value>Black to move</value></data>
   <data name="Puzzle_GoalMateIn" xml:space="preserve"><value>Checkmate in {0}</value></data>
+  <data name="Puzzle_GoalMateLabel" xml:space="preserve"><value>Mate in</value></data>
+  <data name="Puzzle_GoalMateSuffix" xml:space="preserve"><value></value></data>
   <data name="Puzzle_SelectPiece" xml:space="preserve"><value>Tap or drag a piece</value></data>
   <data name="Puzzle_Opponent" xml:space="preserve"><value>Correct. Your opponent replies…</value></data>
   <data name="Puzzle_KeepGoing" xml:space="preserve"><value>Keep going</value></data>
@@ -123,9 +127,27 @@
   <data name="Puzzle_Hint" xml:space="preserve"><value>Hint</value></data>
   <data name="Puzzle_Restart" xml:space="preserve"><value>Restart</value></data>
   <data name="Puzzle_HintPiece" xml:space="preserve"><value>Move this piece</value></data>
-  <data name="Puzzle_HintMove" xml:space="preserve"><value>Here's the whole move</value></data>
+  <data name="Puzzle_HintMove" xml:space="preserve"><value>Here's the solution</value></data>
+  <data name="Puzzle_HintZone" xml:space="preserve"><value>The move happens in the lit area</value></data>
+  <data name="Puzzle_Skipped" xml:space="preserve"><value>Puzzle skipped</value></data>
+
+  <data name="Hint_Choose" xml:space="preserve"><value>Choose your help</value></data>
+  <data name="Hint_KnightText" xml:space="preserve"><value>Lights up the area</value></data>
+  <data name="Hint_BishopText" xml:space="preserve"><value>Shows the piece</value></data>
+  <data name="Hint_RookText" xml:space="preserve"><value>Shows the solution</value></data>
+  <data name="Hint_QueenText" xml:space="preserve"><value>Skips the puzzle</value></data>
+  <data name="Hint_Practice" xml:space="preserve"><value>Practice puzzle: help doesn't affect your promotion</value></data>
+  <data name="Hint_PromotionSame" xml:space="preserve"><value>Promotion: {0}</value></data>
+  <data name="Hint_PromotionChange" xml:space="preserve"><value>Promotion: {0}  →  {1}</value></data>
+  <data name="Hint_OnlyPiece" xml:space="preserve"><value>Your helper on this file: {0} (from your last promotion)</value></data>
+  <data name="Hint_Locked" xml:space="preserve"><value>Locked</value></data>
+
+  <data name="Piece_Knight" xml:space="preserve"><value>Knight</value></data>
+  <data name="Piece_Bishop" xml:space="preserve"><value>Bishop</value></data>
+  <data name="Piece_Rook" xml:space="preserve"><value>Rook</value></data>
+  <data name="Piece_Queen" xml:space="preserve"><value>Queen</value></data>
   <data name="Puzzle_PawnWillMove" xml:space="preserve"><value>Solving moves your pawn {0} → {1}</value></data>
-  <data name="Puzzle_PawnStays" xml:space="preserve"><value>With a hint your pawn stays on {0}</value></data>
+  <data name="Puzzle_PawnStays" xml:space="preserve"><value>Your pawn waits on {0}</value></data>
   <data name="Puzzle_Practice" xml:space="preserve"><value>Already solved. This one is practice.</value></data>
   <data name="Puzzle_PawnMoved" xml:space="preserve"><value>Your pawn moved {0} → {1}</value></data>
   <data name="Puzzle_PawnStayed" xml:space="preserve"><value>Your pawn stayed on {0}</value></data>

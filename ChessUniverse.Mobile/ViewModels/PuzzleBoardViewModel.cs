@@ -18,21 +18,37 @@ public sealed record MoveAttempt(
     IReadOnlyList<(MoveInfo Move, ChessBoard Board)>? Replies = null,
     bool Restarted = false);
 
+// Օգնության տեսակները. ամեն մեկը մի խաղաքար է (ըստ ուժի աճման կարգի)։
+public enum HintKind
+{
+    Knight,   // լուսավորում է 3×3 գոտին, որտեղ կատարվում է քայլը
+    Bishop,   // ցույց է տալիս, թե որ խաղաքարով է քայլը
+    Rook,     // ցույց է տալիս լուծումը (ամբողջ քայլը սլաքով, մինչև խնդրի վերջ)
+    Queen,    // բաց է թողնում խնդիրը
+}
+
 // Մեկ խնդրի վիճակը. սեսիան (կանոնները), սխալները, օգնությունը և էկրանի տեքստերը։
 // Անիմացիաները և տախտակի նկարելը էջինն են. ViewModel-ը չգիտի, թե ինչպես է այն ցույց տրվում։
 public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
 {
+    private const int NotUsed = -1;
+    private const int ZoneSize = 3;
+
     private readonly ChessPuzzle _puzzle;
     private readonly ChessPuzzleSession _session;
     private readonly ProgressService _progress = ProgressService.Instance;
     private readonly LocalizationService _loc = LocalizationService.Instance;
 
     private int _mistakes;
-    private bool _assisted;
-    private int _hintLevel;
-    private MoveInfo? _hintMove;
+    private int _hintsUsed;
+    private int _knightStep = NotUsed;   // լուծման որ քայլի համար է վերցվել ձին (կամ NotUsed)
+    private int _bishopStep = NotUsed;
+    private bool _solutionShown;         // նավակ. լուծումը երևում է մինչև խնդրի վերջ
     private string _statusMessage;
     private string _pawnText = string.Empty;
+    private string _headerWorld = string.Empty;
+    private int _pawnRank;
+    private int _nextRank;
 
     // puzzle-ը արդեն պատրաստված է խաղացողի կողմի համար (տես PuzzleTransform.ForSide)։
     public PuzzleBoardViewModel(ChessPuzzle puzzle)
@@ -45,6 +61,17 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
         TurnText = _loc[puzzle.ActiveTurn == PieceColor.White ? "Puzzle_WhiteToMove" : "Puzzle_BlackToMove"];
         GoalText = PuzzleTexts.Goal(puzzle.Category);
 
+        // Ցուցատախտակի մեջտեղը. «Մատ» փոքր, «1» մեծ, «քայլում» փոքր (հայերենում թիվը մեջտեղում է)։
+        int? mateIn = puzzle.Category switch
+        {
+            PuzzleCategory.MateInOne => 1,
+            PuzzleCategory.MateInTwo => 2,
+            _ => null,
+        };
+        GoalLabel = mateIn is null ? GoalText : _loc["Puzzle_GoalMateLabel"];
+        GoalNumber = mateIn?.ToString() ?? string.Empty;
+        GoalSuffix = mateIn is null ? string.Empty : _loc["Puzzle_GoalMateSuffix"];
+
         UpdatePawnText();
     }
 
@@ -54,6 +81,14 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
 
     public string GoalText { get; }
 
+    public string GoalLabel { get; }
+
+    public string GoalNumber { get; }
+
+    public string GoalSuffix { get; }
+
+    public bool HasGoalSuffix => GoalSuffix.Length > 0;
+
     public int PuzzleId => _puzzle.Id;
 
     public PieceColor PlayerColor => _session.PlayerColor;
@@ -62,14 +97,48 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
 
     public bool IsCompleted => _session.IsCompleted;
 
-    public bool IsAssisted => _assisted;
+    public bool IsAssisted => _hintsUsed > 0;
 
-    public int HintLevel => _hintLevel;
+    public int HintsUsed => _hintsUsed;
 
-    public MoveInfo? HintMove => _hintMove;
+    // Լուծման ընթացիկ (սպասվող) քայլը, կամ null, եթե խնդիրը ավարտված է։
+    public MoveInfo? ExpectedMove => _session.GetHint();
+
+    // Ձի. 3×3 գոտին ընթացիկ քայլի համար։
+    public IReadOnlyList<PiecePosition> HintZone =>
+        _knightStep == _session.CurrentStep && ExpectedMove?.Target is { } target ? Zone(target) : [];
+
+    // Փիղ (կամ նավակ). որ խաղաքարով է քայլը։
+    public PiecePosition? HintPiece =>
+        (_bishopStep == _session.CurrentStep || _solutionShown) ? ExpectedMove?.Start : null;
+
+    // Նավակ. ամբողջ քայլը։
+    public (PiecePosition From, PiecePosition To)? HintArrow =>
+        _solutionShown && ExpectedMove is { Start: { } from, Target: { } to } ? (from, to) : null;
+
+    // Արդեն լուծված խնդիրը «վարժություն» է. այնտեղ օգնությունը փոխակերպման վրա չի ազդում։
+    public bool IsPractice => _progress.Journey.IsSolved(_puzzle.Id);
+
+    // Այս ֆայլում հասանելի օգնականը՝ նախորդ փոխակերպման խաղաքարը (մինչև առաջին փոխակերպումը՝ բոլորը)։
+    public bool IsHintAvailable(HintKind kind) => _progress.Journey.HintPieces.Contains(PieceOf(kind));
+
+    // Փոխակերպված խաղաքարը, եթե օգնականը միայն մեկն է (քարտերի վերևի տեքստի համար)։
+    public PieceType? OnlyHintPiece => _progress.Journey.HintPieces is [var only] ? only : null;
+
+    public static PieceType PieceOf(HintKind kind) => kind switch
+    {
+        HintKind.Knight => PieceType.Knight,
+        HintKind.Bishop => PieceType.Bishop,
+        HintKind.Rook => PieceType.Rook,
+        _ => PieceType.Queen,
+    };
+
+    // Ինչ փոխակերպումներ կմնան ֆայլի վերջում, եթե վերցնես ևս extraHints օգնություն։
+    public IReadOnlyList<PieceType> PromotionsWith(int extraHints) =>
+        PawnJourney.PromotionsFor(_progress.Journey.HintsOnFile + _hintsUsed + (IsPractice ? 0 : extraHints));
 
     public SolveGrade Grade =>
-        _assisted ? SolveGrade.Assisted : _mistakes == 0 ? SolveGrade.Brilliant : SolveGrade.Good;
+        IsAssisted ? SolveGrade.Assisted : _mistakes == 0 ? SolveGrade.Brilliant : SolveGrade.Good;
 
     // «!!» առանց սխալի, «!» սխալներով, «✓» օգնությամբ։
     public string GradeText => Grade switch
@@ -89,6 +158,31 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
     {
         get => _pawnText;
         private set => SetField(ref _pawnText, value);
+    }
+
+    // Էջի վերնագիրը. «A2 · C» և ֆայլի ուղին (2…8)՝ զինվորի շարքով և այն շարքով, ուր կհասնի
+    // լուծելու դեպքում։ NextRank == PawnRank, եթե զինվորը չի շարժվի (վարժություն կամ 8-րդ շարք)։
+    // Թարմացվում է գնահատականի հետ միասին (օր. օգնությունից հետո C2 → C4-ը դառնում է C2 → C3)։
+    public string HeaderWorld
+    {
+        get => _headerWorld;
+        private set => SetField(ref _headerWorld, value);
+    }
+
+    public string HeaderTitle => $"{_headerWorld} · {FileLetter}";
+
+    public string FileLetter => ((char)('A' + _progress.Journey.File)).ToString();
+
+    public int PawnRank
+    {
+        get => _pawnRank;
+        private set => SetField(ref _pawnRank, value);
+    }
+
+    public int NextRank
+    {
+        get => _nextRank;
+        private set => SetField(ref _nextRank, value);
     }
 
     public bool IsOwnPiece(PiecePosition position) =>
@@ -129,10 +223,7 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
                 return new MoveAttempt(PuzzleMoveStatus.IncorrectMove, Restarted: restarted);
 
             case PuzzleMoveStatus.CorrectMove or PuzzleMoveStatus.Completed:
-                _hintLevel = 0;
-                _hintMove = null;
-                OnPropertyChanged(nameof(HintLevel));
-
+                // Ձին և փիղը վերաբերում էին միայն այս քայլին, նավակը մնում է մինչև խնդրի վերջ։
                 // Հակառակորդի պատասխանները. քայլերը լուծումից են, տախտակները՝ սեսիայից։
                 var replies = result.AutomaticMoveResults
                     .Select((reply, i) => (_puzzle.SolutionMoves[step + 1 + i], reply.Board))
@@ -153,29 +244,82 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
     // Հակառակորդի պատասխանից հետո։
     public void ShowKeepGoing() => StatusMessage = _loc["Puzzle_KeepGoing"];
 
-    // Առաջին սեղմում՝ ցույց տալ խաղաքարը, երկրորդ՝ ամբողջ քայլը։
-    public void UseHint()
+    // Ձի, փիղ կամ նավակ։ Վերադարձնում է false, եթե օգնությունն արդեն գործում է
+    // (նույն քայլի համար կրկին սեղմելը չի հաշվվում)։ Թագուհին առանձին է՝ SkipAsync։
+    public bool UseHint(HintKind kind)
     {
-        if (IsCompleted)
-            return;
+        if (IsCompleted || !IsHintAvailable(kind))
+            return false;
 
-        _hintMove ??= _session.GetHint();
-        _hintLevel = Math.Min(_hintLevel + 1, 2);
-        _assisted = true;
+        int step = _session.CurrentStep;
 
-        StatusMessage = _loc[_hintLevel == 1 ? "Puzzle_HintPiece" : "Puzzle_HintMove"];
-        OnPropertyChanged(nameof(HintLevel));
+        switch (kind)
+        {
+            case HintKind.Knight when _knightStep != step && !_solutionShown:
+                _knightStep = step;
+                StatusMessage = _loc["Puzzle_HintZone"];
+                break;
+
+            case HintKind.Bishop when _bishopStep != step && !_solutionShown:
+                _bishopStep = step;
+                StatusMessage = _loc["Puzzle_HintPiece"];
+                break;
+
+            case HintKind.Rook when !_solutionShown:
+                _solutionShown = true;
+                StatusMessage = _loc["Puzzle_HintMove"];
+                break;
+
+            default:
+                return false;
+        }
+
+        _hintsUsed++;
         OnGradeChanged();
+        return true;
     }
 
-    // «Նորից». դիրքը սկզբնական է, բայց սխալներն ու օգնությունը մնում են (գնահատականը չի վերականգնվում)։
+    // Գոտին ընտրում ենք այնպես, որ թիրախը միշտ մեջտեղում չլինի (այլապես գոտին կտար պատասխանը)։
+    // Random-ը սկսվում է խնդրի և քայլի համարից (seed), դրա համար նույն քայլի գոտին միշտ նույնն է։
+    private IReadOnlyList<PiecePosition> Zone(PiecePosition target)
+    {
+        var random = new Random(_puzzle.Id * 97 + _session.CurrentStep);
+        int top = Math.Clamp(target.Row - random.Next(ZoneSize), 0, 8 - ZoneSize);
+        int left = Math.Clamp(target.Col - random.Next(ZoneSize), 0, 8 - ZoneSize);
+
+        var squares = new List<PiecePosition>(ZoneSize * ZoneSize);
+        for (int row = top; row < top + ZoneSize; row++)
+            for (int col = left; col < left + ZoneSize; col++)
+                squares.Add(new PiecePosition(row, col));
+
+        return squares;
+    }
+
+    // Թագուհի. խնդիրը բաց է թողնվում, զինվորը քայլում է։ Վերադարձնում է արդյունքի տեքստը։
+    public async Task<string> SkipAsync()
+    {
+        if (!IsHintAvailable(HintKind.Queen))
+            return StatusMessage;
+
+        if (IsPractice)
+            return StatusMessage = _loc["Puzzle_Skipped"];
+
+        string before = _progress.Journey.SquareName;
+        await _progress.SkipAsync(_puzzle.Id, _hintsUsed);
+        string after = _progress.Journey.SquareName;
+
+        PawnText = before == after
+            ? _loc.Format("Puzzle_PawnStayed", before)
+            : _loc.Format("Puzzle_PawnMoved", before, after);
+        StatusMessage = _loc["Puzzle_Skipped"];
+        return PawnText;
+    }
+
+    // «Նորից». դիրքը սկզբնական է, բայց սխալներն ու օգնությունները մնում են (գնահատականը չի վերականգնվում)։
     public void Restart()
     {
         _session.Restart();
-        _hintLevel = 0;
-        _hintMove = null;
         StatusMessage = _loc["Puzzle_SelectPiece"];
-        OnPropertyChanged(nameof(HintLevel));
     }
 
     // Գրանցում է լուծումը և վերադարձնում արդյունքի տեքստը (օր. «Զինվորը քայլեց A4 → A5»)։
@@ -184,7 +328,7 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
         string before = _progress.Journey.SquareName;
         bool alreadySolved = _progress.Journey.IsSolved(_puzzle.Id);
 
-        await _progress.RecordSolveAsync(_puzzle.Id, Grade);
+        await _progress.RecordSolveAsync(_puzzle.Id, Grade, _hintsUsed);
         string after = _progress.Journey.SquareName;
 
         if (alreadySolved)
@@ -208,14 +352,20 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
     {
         PawnJourney journey = _progress.Journey;
 
+        string current = journey.SquareName;
+        HeaderWorld = UniverseMap.SquareOf(journey.World).ToString();
+        PawnRank = journey.Rank;
+
         if (journey.IsSolved(_puzzle.Id))
         {
+            NextRank = journey.Rank;
             PawnText = _loc["Puzzle_Practice"];
             return;
         }
 
-        string current = journey.SquareName;
-        string next = _progress.PreviewSolve(_puzzle.Id, Grade).SquareName;
+        PawnJourney preview = _progress.PreviewSolve(_puzzle.Id, Grade, _hintsUsed);
+        string next = preview.SquareName;
+        NextRank = preview.File == journey.File ? preview.Rank : journey.Rank;
 
         PawnText = current == next
             ? _loc.Format("Puzzle_PawnStays", current)

@@ -24,8 +24,22 @@ public static class AppIcons
     // Ժամացույց. շրջան (երկու կիսաշրջան) և երկու սլաք
     private const string ClockData = "M21,12 A9,9 0 1 0 3,12 A9,9 0 1 0 21,12 Z M12,7 L12,12 L15.5,14";
 
+    // Աստղադիտակ (օգնություն). թեք խողովակ, առջևի ոսպնյակ, ակնադիտակ, եռոտանի և փոքր աստղ։
+    private const string TelescopeData =
+        "M4.5,14.5 L15.5,8 L17.5,11.5 L6.5,18 Z " +
+        "M15.5,8 L18.5,6.2 L21,10.5 L17.5,11.5 " +
+        "M2.5,15.7 L4.5,14.5 L6.5,18 L4.5,19.2 Z " +
+        "M11,14.5 L8,21.5 M11,14.5 L14,21.5 " +
+        "M8,3 L8,7 M6,5 L10,5";
+
     // Խաչ ✕ (փակել)
     private const string CloseData = "M6,6 L18,18 M18,6 L6,18";
+
+    // Հետ սլաք ←
+    private const string BackData = "M19,12 L5,12 M11,6 L5,12 L11,18";
+
+    // «Նորից». գրեթե լրիվ շրջան (աղեղ) և սլաքի գլուխ վերևի ծայրին
+    private const string RestartData = "M19.5,9 A8,8 0 1 0 20,13 M20,4 L19.5,9 L14.5,8.5";
 
     private static readonly string GearData = BuildGear();
 
@@ -34,6 +48,12 @@ public static class AppIcons
     public static Path Close(Color color, double size) => Outline(CloseData, color, size);
 
     public static Path Clock(Color color, double size) => Outline(ClockData, color, size);
+
+    public static Path Telescope(Color color, double size) => Outline(TelescopeData, color, size);
+
+    public static Path Back(Color color, double size) => Outline(BackData, color, size);
+
+    public static Path Restart(Color color, double size) => Outline(RestartData, color, size);
 
     public static Path Lock(Color color, double size) => Outline(LockData, color, size);
 
