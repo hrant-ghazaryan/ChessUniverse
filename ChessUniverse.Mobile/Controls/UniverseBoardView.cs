@@ -55,7 +55,8 @@ public sealed class UniverseBoardView : ContentView
         }
 
         // Երեք շերտ իրար վրա. վանդակներ, ընտրության շրջանակ, զինվոր։
-        _board = new Grid { Children = { _squares, _selection, _pawn } };
+        // Anchor = 0. մեծացման կետը վերևի ձախ անկյունն է (տես ZoomIntoAsync)։
+        _board = new Grid { Children = { _squares, _selection, _pawn }, AnchorX = 0, AnchorY = 0 };
 
         Content = new Border
         {
@@ -107,22 +108,79 @@ public sealed class UniverseBoardView : ContentView
         UpdateSelection();
     }
 
-    // «Մտնել». տախտակը մեծանում է ընտրված վանդակից և անհետանում, կարծես մտնում ենք աշխարհի ներսը։
-    // AnchorX/AnchorY-ը մեծացման կենտրոնն է (0..1 տախտակի չափի համեմատ)։
-    public async Task ZoomIntoAsync(int world)
+    // «Մտնել». «տեսախցիկը» թռչում է դեպի ընտրված վանդակը, մինչև այն լցնում է ամբողջ տախտակը,
+    // հետո տախտակը անհետանում է, կարծես մտնում ենք աշխարհի ներսը։
+    //
+    // Մտածում ենք «տեսախցիկի» մասին. այն նայում է տախտակի մի քառակուսի մասի (center, size).
+    // սկզբում ամբողջ տախտակին (կենտրոն W/2, չափ W), վերջում միայն վանդակին (նրա կենտրոն, չափ cell)։
+    //   - կենտրոնը շարժվում է արագ (1 − (1 − v)³). վանդակը շուտ է գալիս տախտակի մեջտեղ։
+    //     Եթե կենտրոնը և չափը փոխվեին նույն արագությամբ, անկյունային վանդակը (օր. A2) ամբողջ
+    //     ընթացքում «կպած» կմնար եզրին և մեջտեղ կգար միայն ամենավերջում;
+    //   - չափը փոքրանում է «լոգարիթմական» (W · (cell / W)^v). ամեն պահի մեծացումը նույն
+    //     համամասնությամբ է աճում, և աչքին հավասարաչափ է թվում։
+    // Տեսախցիկի մասը էկրանի տախտակին բերելու համար.
+    //   Scale = W / size,   Translation = −Scale · (մասի վերևի ձախ անկյուն)
+    // Ստուգում. v = 1 → size = cell, Scale = 8, իսկ վանդակի անկյունը հայտնվում է (0, 0)-ում։
+    //
+    // Բանաձևը ենթադրում է, որ մեծացման կետը (pivot) տախտակի վերևի ձախ անկյունն է։ MAUI-ում դա
+    // Anchor = 0 է (տես կոնստրուկտորը), իսկ Android-ում pivot-ը դնում ենք ուղղակիորեն native
+    // View-ի վրա ամեն կադրում (SetNativePivotToCorner), որովհետև MAUI-ն այնտեղ այն հաշվում է ինքը։
+    public Task ZoomIntoAsync(int world)
     {
-        PiecePosition square = UniverseMap.SquareOf(world);
-        _board.AnchorX = (square.Col + 0.5) / 8;
-        _board.AnchorY = (square.Row + 0.5) / 8;
+        const uint durationMs = 650;
+        const double fadeStart = 0.85;   // անհետանում է միայն վերջին 15%-ում
 
-        await Task.WhenAll(
-            _board.ScaleToAsync(8, 450, Easing.CubicIn),
-            _board.FadeToAsync(0, 450, Easing.CubicIn));
+        PiecePosition square = UniverseMap.SquareOf(world);
+        double boardSize = _board.Width;
+        double cell = boardSize / 8;
+        double startCenter = boardSize / 2;
+        double targetX = (square.Col + 0.5) * cell;   // վանդակի կենտրոնը
+        double targetY = (square.Row + 0.5) * cell;
+
+        var done = new TaskCompletionSource();
+        var zoom = new Animation(v =>
+        {
+            double move = 1 - Math.Pow(1 - v, 3);
+            double centerX = startCenter + move * (targetX - startCenter);
+            double centerY = startCenter + move * (targetY - startCenter);
+
+            double size = boardSize * Math.Pow(cell / boardSize, v);
+            double scale = boardSize / size;
+
+            _board.Scale = scale;
+            _board.TranslationX = -scale * (centerX - size / 2);
+            _board.TranslationY = -scale * (centerY - size / 2);
+            SetNativePivotToCorner();
+
+            _board.Opacity = v < fadeStart ? 1 : 1 - (v - fadeStart) / (1 - fadeStart);
+        });
+
+        zoom.Commit(this, "ZoomIntoWorld", length: durationMs, easing: Easing.SinInOut,
+            finished: (_, _) => done.TrySetResult());
+
+        return done.Task;
+    }
+
+    // #if ANDROID. այս կոդը կոմպիլյացվում է միայն Android-ի համար։ Handler.PlatformView-ը
+    // MAUI View-ի «իսկական» Android View-ն է. նրա PivotX/PivotY-ը մեծացման կետն է պիքսելներով։
+    // Այլ հարթակներում մեթոդը դատարկ է, և աշխատում է Anchor = 0-ն։
+    private void SetNativePivotToCorner()
+    {
+#if ANDROID
+        if (_board.Handler?.PlatformView is Android.Views.View native)
+        {
+            native.PivotX = 0;
+            native.PivotY = 0;
+        }
+#endif
     }
 
     public void ResetZoom()
     {
+        this.AbortAnimation("ZoomIntoWorld");
         _board.Scale = 1;
+        _board.TranslationX = 0;
+        _board.TranslationY = 0;
         _board.Opacity = 1;
     }
 
