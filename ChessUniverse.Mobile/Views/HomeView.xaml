@@ -58,6 +58,41 @@
                 <HorizontalStackLayout x:Name="PromotionChoices" Spacing="10" HorizontalOptions="Center" />
             </VerticalStackLayout>
 
+            <!-- «Ժամի դեմ» ռեժիմի քարտը -->
+            <Border
+                BackgroundColor="{DynamicResource AppSurface}"
+                StrokeThickness="0"
+                StrokeShape="RoundRectangle 14"
+                Padding="16"
+                Margin="0,8,0,0">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                        <Border
+                            x:Name="TimedIcon"
+                            WidthRequest="46"
+                            HeightRequest="46"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 12" />
+                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                            <Label Text="{loc:Translate Timed_Title}" FontSize="16" FontAttributes="Bold" TextColor="{DynamicResource AppText}" />
+                            <Label x:Name="TimedRulesLabel" FontSize="12" TextColor="{DynamicResource AppTextMuted}" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" VerticalOptions="Center">
+                            <Label Text="{loc:Translate Timed_Best}" FontSize="11" TextColor="{DynamicResource AppTextMuted}" HorizontalTextAlignment="End" />
+                            <Label x:Name="TimedBestLabel" FontSize="20" FontAttributes="Bold" TextColor="{DynamicResource AppAccent}" HorizontalTextAlignment="End" />
+                        </VerticalStackLayout>
+                    </Grid>
+                    <Button
+                        Text="{loc:Translate Timed_Start}"
+                        HeightRequest="46"
+                        CornerRadius="12"
+                        FontAttributes="Bold"
+                        BackgroundColor="{DynamicResource AppAccent}"
+                        TextColor="White"
+                        Clicked="OnTimedClicked" />
+                </VerticalStackLayout>
+            </Border>
+
             <Button
                 Text="{loc:Translate Home_AllPuzzles}"
                 FontSize="14"

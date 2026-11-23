@@ -18,6 +18,18 @@
   <data name="Home_NoNewPuzzles" xml:space="preserve"><value>Բոլոր խնդիրները լուծված են։ Նորերը շուտով կավելանան։</value></data>
   <data name="Home_AllPuzzles" xml:space="preserve"><value>Բոլոր խնդիրները</value></data>
 
+  <data name="Timed_Title" xml:space="preserve"><value>Ժամի դեմ</value></data>
+  <data name="Timed_Rules" xml:space="preserve"><value>{0} վայրկյան · {1} սխալ</value></data>
+  <data name="Timed_Best" xml:space="preserve"><value>Ռեկորդ</value></data>
+  <data name="Timed_Start" xml:space="preserve"><value>Սկսել</value></data>
+  <data name="Timed_TimeUp" xml:space="preserve"><value>Ժամանակը սպառվեց</value></data>
+  <data name="Timed_TooManyMistakes" xml:space="preserve"><value>{0} սխալ</value></data>
+  <data name="Timed_NewRecord" xml:space="preserve"><value>Նոր ռեկորդ</value></data>
+  <data name="Timed_BestFormat" xml:space="preserve"><value>Ռեկորդ՝ {0}</value></data>
+  <data name="Timed_PuzzleRow" xml:space="preserve"><value>Խնդիր {0}</value></data>
+  <data name="Timed_NoneSolved" xml:space="preserve"><value>Ոչ մի խնդիր չլուծվեց</value></data>
+  <data name="Timed_Again" xml:space="preserve"><value>Կրկին</value></data>
+
   <data name="Tab_Worlds" xml:space="preserve"><value>Տիեզերք</value></data>
   <data name="Tab_Home" xml:space="preserve"><value>Գլխավոր</value></data>
 

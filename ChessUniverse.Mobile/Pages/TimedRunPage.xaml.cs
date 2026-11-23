@@ -1,0 +1,444 @@
+using ChessUniverse.Library;
+using ChessUniverse.Library.Enums;
+using ChessUniverse.Library.Timed;
+using ChessUniverse.Mobile.Controls;
+using ChessUniverse.Mobile.Localization;
+using ChessUniverse.Mobile.Settings;
+using ChessUniverse.Mobile.Timed;
+using Microsoft.Maui.Controls.Shapes;
+
+namespace ChessUniverse.Mobile.Pages;
+
+// «Ժամի դեմ» ռեժիմի էջը. 30 վայրկյանում որքան հնարավոր է շատ խնդիր, 3 սխալից փորձն ավարտվում է։
+//
+// Բաժանումը.
+//   TimedRun (գրադարան) — կանոնները. ժամանակ, հաշիվ, սխալներ, հերթականություն;
+//   ChessPuzzleSession   — ընթացիկ խնդիրը. քայլը ճի՞շտ է;
+//   այս էջը               — միայն ցույց է տալիս և անիմացիաներ է անում։
+//
+// Ժամացույցը (IDispatcherTimer) «զարկում» է 10 անգամ վայրկյանում. ամեն զարկի ժամանակ էջը
+// հարցնում է TimedRun-ին՝ որքան է մնացել, և թարմացնում գիծը։ Ժամանակը ինքը էջը չի հաշվում։
+public partial class TimedRunPage : ContentPage
+{
+    private const int CorrectHoldMs = 300;
+    private const int WrongHoldMs = 450;
+    private const int CountdownStepMs = 650;
+    private const double LowTimeSeconds = 10;
+
+    private static readonly Color CorrectColor = Color.FromArgb("#5DCAA5");
+    private static readonly Color WrongColor = Color.FromArgb("#E24B4A");
+
+    private readonly BoardTheme _theme = SettingsService.Instance.BoardTheme;
+    private readonly List<Border> _mistakeDots = [];
+    private readonly List<(string Move, bool Solved)> _log = [];
+
+    private TimedRun _run = null!;                // ստեղծվում է StartRunAsync-ում
+    private ChessPuzzleSession _session = null!;
+    private ChessPuzzle _puzzle = null!;          // ընթացիկ խնդիրը՝ արդեն խաղացողի կողմի համար
+    private PieceColor _playerColor;
+    private PiecePosition? _selected;
+    private IDispatcherTimer? _timer;
+    private bool _busy;
+    private bool _finished;
+    private bool _started;
+
+    public TimedRunPage()
+    {
+        InitializeComponent();
+
+        TimeTrack.BackgroundColor = _theme.Palette.TextMuted.WithAlpha(0.25f);
+        BuildMistakeDots();
+
+        Board.SquareTapped += OnSquareTapped;
+        Board.DragStarted += OnDragStarted;
+        Board.PieceDropped += OnPieceDropped;
+        Board.CanDrag = square => !_busy && !_finished && IsOwnPiece(square);
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+
+        if (_started)
+            return;
+
+        _started = true;
+        await StartRunAsync();
+    }
+
+    // Էջից դուրս գալիս ժամացույցը կանգնեցնում ենք, որ այն հետին պլանում չաշխատի։
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        _timer?.Stop();
+    }
+
+    // ---------------------------------------------------------------
+    // Փորձի սկիզբ և ավարտ
+    // ---------------------------------------------------------------
+
+    private async Task StartRunAsync()
+    {
+        _run = new TimedRun(TimedPuzzles.All, seed: Random.Shared.Next());
+        _log.Clear();
+        _finished = false;
+        _busy = true;
+
+        ScoreLabel.Text = "0";
+        foreach (Border dot in _mistakeDots)
+            SetDot(dot, filled: false);
+
+        ResultPanel.IsVisible = false;
+        RunPanel.IsVisible = true;
+        RunPanel.Opacity = 1;
+
+        LoadPuzzle();
+        UpdateClock();
+
+        await CountdownAsync();
+
+        _run.Start();
+        _busy = false;
+
+        _timer = Dispatcher.CreateTimer();
+        _timer.Interval = TimeSpan.FromMilliseconds(100);
+        _timer.Tick += OnTimerTick;
+        _timer.Start();
+    }
+
+    private async void OnTimerTick(object? sender, EventArgs e)
+    {
+        UpdateClock();
+
+        // Եթե հենց հիմա անիմացիա է ընթանում (_busy), ավարտը կստուգի PlayAsync-ը։
+        if (_run.CheckTime() && !_busy)
+            await FinishAsync();
+    }
+
+    private async Task FinishAsync()
+    {
+        if (_finished)
+            return;
+
+        _finished = true;
+        _timer?.Stop();
+        if (_timer is not null)
+            _timer.Tick -= OnTimerTick;
+
+        LocalizationService loc = LocalizationService.Instance;
+        bool newRecord = TimedRecordStore.TrySetBest(_run.Score);
+
+        FinalScoreLabel.Text = _run.Score.ToString();
+        ReasonLabel.Text = _run.End == TimedRunEnd.TooManyMistakes
+            ? loc.Format("Timed_TooManyMistakes", _run.MaxMistakes)
+            : loc["Timed_TimeUp"];
+        NewRecordBadge.IsVisible = newRecord;
+        BestLabel.Text = loc.Format("Timed_BestFormat", TimedRecordStore.Best);
+        FillAttemptList();
+
+        await RunPanel.FadeToAsync(0, 250);
+        RunPanel.IsVisible = false;
+
+        ResultPanel.Opacity = 0;
+        ResultPanel.IsVisible = true;
+        await ResultPanel.FadeToAsync(1, 300);
+
+        if (newRecord)
+        {
+            NewRecordBadge.Scale = 0.4;
+            await NewRecordBadge.ScaleToAsync(1, 380, Easing.SpringOut);
+        }
+    }
+
+    // ---------------------------------------------------------------
+    // Խնդիրը
+    // ---------------------------------------------------------------
+
+    private void LoadPuzzle()
+    {
+        // Կողմը որոշվում է ամեն խնդրի համար (կարգավորումներում «Պատահական»-ի դեպքում այն փոխվում է)։
+        _playerColor = SettingsService.Instance.ResolvePlayerColor();
+        _puzzle = PuzzleTransform.ForSide(_run.CurrentPuzzle, _playerColor);
+        _session = new ChessPuzzleSession(_puzzle);
+        _selected = null;
+
+        Board.Configure(_theme, flipped: _playerColor == PieceColor.Black);
+        Board.SetPieces(_session.Board);
+        Board.SetMarks(BoardMarks.None);
+
+        LocalizationService loc = LocalizationService.Instance;
+        string turn = loc[_playerColor == PieceColor.White ? "Puzzle_WhiteToMove" : "Puzzle_BlackToMove"];
+        GoalLabel.Text = $"{turn} · {loc["Kind_MateInOne"]}";
+    }
+
+    private bool IsOwnPiece(PiecePosition square) => _session.Board[square]?.Color == _playerColor;
+
+    private async void OnSquareTapped(object? sender, PiecePosition square)
+    {
+        if (_busy || _finished)
+            return;
+
+        if (IsOwnPiece(square))
+        {
+            Select(square);
+            return;
+        }
+
+        if (_selected is { } from)
+            await PlayAsync(from, square);
+    }
+
+    private void OnDragStarted(object? sender, PiecePosition square)
+    {
+        if (!_busy && !_finished && IsOwnPiece(square))
+            Select(square);
+    }
+
+    private async void OnPieceDropped(object? sender, (PiecePosition From, PiecePosition To) drop)
+    {
+        if (_busy || _finished || !IsOwnPiece(drop.From))
+        {
+            await Board.SlideBackAsync(drop.From);
+            return;
+        }
+
+        await PlayAsync(drop.From, drop.To);
+    }
+
+    private void Select(PiecePosition square)
+    {
+        _selected = square;
+        Board.SetMarks(new BoardMarks { Selected = square, Targets = _session.GetLegalMoves(square) });
+    }
+
+    private async Task PlayAsync(PiecePosition from, PiecePosition to)
+    {
+        _busy = true;
+        try
+        {
+            // Անհնար քայլը սխալ չի համարվում. պարզապես հանում ենք ընտրությունը։
+            if (!_session.GetLegalMoves(from).Contains(to))
+            {
+                await Board.SlideBackAsync(from);
+                _selected = null;
+                Board.SetMarks(BoardMarks.None);
+                return;
+            }
+
+            await Board.SlideAsync(from, to);
+
+            PuzzleMoveResult result = _session.TryMove(new MoveInfo(from, to));
+            if (result.Status == PuzzleMoveStatus.PromotionRequired)
+                result = _session.PromotePawn(PieceType.Queen);
+
+            MoveInfo solution = _puzzle.SolutionMoves[0];
+            string solutionText = $"{solution.Start}–{solution.Target}".ToLowerInvariant();
+
+            if (result.Status == PuzzleMoveStatus.Completed)
+            {
+                _run.RecordSolved();
+                _log.Add((solutionText, true));
+                await ShowCorrectAsync(from, to);
+            }
+            else
+            {
+                _run.RecordMistake();
+                _log.Add((solutionText, false));
+                await ShowWrongAsync(to);
+            }
+
+            if (_run.IsFinished || _run.CheckTime())
+                await FinishAsync();
+            else
+                LoadPuzzle();
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    // Ճիշտ է. վանդակը կանաչում է, հաշիվը «ցատկում» է, «+1»-ը թռչում է վերև։
+    private async Task ShowCorrectAsync(PiecePosition from, PiecePosition to)
+    {
+        Board.SetPieces(_session.Board);
+        Board.SetMarks(new BoardMarks { LastMove = (from, to), Correct = to });
+
+        ScoreLabel.Text = _run.Score.ToString();
+        _ = PopAsync(ScoreLabel);
+        _ = FlyPlusOneAsync();
+
+        await Task.Delay(CorrectHoldMs);
+    }
+
+    // Սխալ է. վանդակը կարմրում է, տախտակը ցնցվում է, մի շրջան լցվում է կարմիրով։
+    private async Task ShowWrongAsync(PiecePosition to)
+    {
+        Board.SetMarks(new BoardMarks { Wrong = to });
+
+        int index = _run.Mistakes - 1;
+        if (index >= 0 && index < _mistakeDots.Count)
+        {
+            SetDot(_mistakeDots[index], filled: true);
+            _ = PopAsync(_mistakeDots[index]);
+        }
+
+        await ShakeAsync(Board);
+        await Task.Delay(WrongHoldMs - 200);
+    }
+
+    // ---------------------------------------------------------------
+    // Ժամացույց և անիմացիաներ
+    // ---------------------------------------------------------------
+
+    private void UpdateClock()
+    {
+        TimeSpan left = _run.Remaining;
+        double fraction = left.TotalMilliseconds / _run.Duration.TotalMilliseconds;
+        bool low = left.TotalSeconds <= LowTimeSeconds;
+
+        SecondsLabel.Text = ((int)Math.Ceiling(left.TotalSeconds)).ToString();
+        TimeFill.WidthRequest = Math.Max(0, TimeTrack.Width * fraction);
+        TimeFill.Color = low ? WrongColor : _theme.Palette.Accent;
+
+        // Վերջին 10 վայրկյանում գիծը «զարկում» է. կես վայրկյանը մեկ փոխում ենք թափանցիկությունը։
+        TimeFill.Opacity = low && (int)(left.TotalMilliseconds / 500) % 2 == 1 ? 0.55 : 1;
+    }
+
+    private async Task CountdownAsync()
+    {
+        CountdownOverlay.IsVisible = true;
+
+        for (int n = 3; n >= 1; n--)
+        {
+            CountdownLabel.Text = n.ToString();
+            CountdownLabel.Scale = 1.6;
+            CountdownLabel.Opacity = 1;
+            await CountdownLabel.ScaleToAsync(1, 300, Easing.CubicOut);
+            await Task.Delay(CountdownStepMs - 300);
+        }
+
+        CountdownOverlay.IsVisible = false;
+    }
+
+    private static async Task PopAsync(VisualElement view)
+    {
+        await view.ScaleToAsync(1.18, 90, Easing.CubicOut);
+        await view.ScaleToAsync(1, 140, Easing.CubicIn);
+    }
+
+    private static async Task ShakeAsync(VisualElement view)
+    {
+        await view.TranslateToAsync(-8, 0, 50);
+        await view.TranslateToAsync(7, 0, 50);
+        await view.TranslateToAsync(-4, 0, 50);
+        await view.TranslateToAsync(0, 0, 50);
+    }
+
+    private async Task FlyPlusOneAsync()
+    {
+        var plus = new Label
+        {
+            Text = "+1",
+            FontSize = 22,
+            FontAttributes = FontAttributes.Bold,
+            TextColor = CorrectColor,
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Start,
+            TranslationX = 48,
+            InputTransparent = true,
+        };
+        ScoreBox.Add(plus);
+
+        await Task.WhenAll(
+            plus.TranslateToAsync(48, -28, 550, Easing.CubicOut),
+            plus.FadeToAsync(0, 550));
+
+        ScoreBox.Remove(plus);
+    }
+
+    // ---------------------------------------------------------------
+    // Սխալների շրջաններ և արդյունքների ցանկ
+    // ---------------------------------------------------------------
+
+    private void BuildMistakeDots()
+    {
+        for (int i = 0; i < TimedRun.DefaultMaxMistakes; i++)
+        {
+            var dot = new Border
+            {
+                WidthRequest = 22,
+                HeightRequest = 22,
+                StrokeShape = new Ellipse(),
+                StrokeThickness = 1.5,
+                Content = new Label
+                {
+                    Text = "✕",
+                    FontSize = 12,
+                    TextColor = Colors.White,
+                    HorizontalTextAlignment = TextAlignment.Center,
+                    VerticalTextAlignment = TextAlignment.Center,
+                },
+            };
+            _mistakeDots.Add(dot);
+            MistakeDots.Add(dot);
+        }
+    }
+
+    private void SetDot(Border dot, bool filled)
+    {
+        dot.BackgroundColor = filled ? WrongColor : Colors.Transparent;
+        dot.Stroke = filled ? WrongColor : _theme.Palette.TextMuted.WithAlpha(0.5f);
+        dot.Content.Opacity = filled ? 1 : 0;
+    }
+
+    private void FillAttemptList()
+    {
+        AppPalette palette = _theme.Palette;
+        LocalizationService loc = LocalizationService.Instance;
+
+        AttemptList.Children.Clear();
+
+        if (_log.Count == 0)
+        {
+            AttemptList.Add(new Label
+            {
+                Text = loc["Timed_NoneSolved"],
+                FontSize = 13,
+                TextColor = palette.TextMuted,
+                HorizontalTextAlignment = TextAlignment.Center,
+            });
+            return;
+        }
+
+        for (int i = 0; i < _log.Count; i++)
+        {
+            var (move, solved) = _log[i];
+
+            var row = new Grid
+            {
+                ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto), new(new GridLength(40))],
+                Padding = new Thickness(0, 7),
+            };
+            row.Add(new Label { Text = loc.Format("Timed_PuzzleRow", i + 1), FontSize = 13, TextColor = palette.TextMuted }, 0, 0);
+            row.Add(new Label { Text = move, FontSize = 13, FontFamily = "monospace", TextColor = palette.Text }, 1, 0);
+
+            View mark = solved
+                ? AppIcons.Check(CorrectColor, 16)
+                : AppIcons.Close(WrongColor, 16);
+            mark.HorizontalOptions = LayoutOptions.End;
+            row.Add(mark, 2, 0);
+
+            AttemptList.Add(new BoxView { HeightRequest = 0.5, Color = palette.TextMuted.WithAlpha(0.25f) });
+            AttemptList.Add(row);
+        }
+    }
+
+    // ---------------------------------------------------------------
+    // Կոճակներ
+    // ---------------------------------------------------------------
+
+    private async void OnAgainClicked(object? sender, EventArgs e) => await StartRunAsync();
+
+    private async void OnHomeClicked(object? sender, EventArgs e) => await Navigation.PopToRootAsync();
+}

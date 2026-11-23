@@ -1,6 +1,8 @@
 using ChessUniverse.Library;
 using ChessUniverse.Library.Enums;
 using ChessUniverse.Library.Progress;
+using ChessUniverse.Library.Timed;
+using ChessUniverse.Mobile.Timed;
 using ChessUniverse.Mobile.Controls;
 using ChessUniverse.Mobile.Localization;
 using ChessUniverse.Mobile.Pages;
@@ -57,8 +59,18 @@ public partial class HomeView : ContentView, ITabView
         foreach (View choice in PromotionChoices.Children.OfType<View>())
             choice.BackgroundColor = theme.Light;
 
+        // «Ժամի դեմ» քարտը. կանոնները և ռեկորդը։
+        TimedRulesLabel.Text = loc.Format("Timed_Rules",
+            (int)TimedRun.DefaultDuration.TotalSeconds, TimedRun.DefaultMaxMistakes);
+        TimedBestLabel.Text = TimedRecordStore.Best.ToString();
+        TimedIcon.BackgroundColor = theme.Palette.Accent.WithAlpha(0.3f);
+        TimedIcon.Content = AppIcons.Clock(theme.Palette.Text, 24);
+
         await Board.ShowAsync(journey, theme);
     }
+
+    private async void OnTimedClicked(object? sender, EventArgs e) =>
+        await Shell.Current.Navigation.PushAsync(new TimedRunPage());
 
     private void BuildPromotionChoices()
     {

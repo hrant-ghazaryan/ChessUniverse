@@ -28,4 +28,7 @@ public sealed record BoardMarks
     public PiecePosition? Wrong { get; init; }
 
     public PiecePosition? Mate { get; init; }
+
+    // Ճիշտ քայլի վանդակը (կանաչ)։ Օգտագործվում է «Ժամի դեմ» ռեժիմում։
+    public PiecePosition? Correct { get; init; }
 }

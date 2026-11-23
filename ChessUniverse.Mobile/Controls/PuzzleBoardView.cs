@@ -22,6 +22,7 @@ public sealed class PuzzleBoardView : ContentView
     private static readonly Color DotColor = Color.FromRgba(0, 0, 0, 0.25);
     private static readonly Color WrongColor = Color.FromArgb("#E24B4A");
     private static readonly Color HintColor = Color.FromArgb("#FAC775");
+    private static readonly Color CorrectColor = Color.FromArgb("#5DCAA5");
 
     private readonly Grid _squares = CreateGrid();
     private readonly Grid _marks = CreateGrid();
@@ -196,6 +197,9 @@ public sealed class PuzzleBoardView : ContentView
 
         if (marks.Mate is { } mate)
             AddAt(_marks, Tint(WrongColor, 0.85), mate);
+
+        if (marks.Correct is { } correct)
+            AddAt(_marks, Tint(CorrectColor, 0.8), correct);
 
         if (marks.HintPiece is { } hintPiece)
         {

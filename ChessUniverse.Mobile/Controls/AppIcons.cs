@@ -21,6 +21,9 @@ public static class AppIcons
     // Նշան ✓
     private const string CheckData = "M5,12.5 L10,17.5 L19,7";
 
+    // Ժամացույց. շրջան (երկու կիսաշրջան) և երկու սլաք
+    private const string ClockData = "M21,12 A9,9 0 1 0 3,12 A9,9 0 1 0 21,12 Z M12,7 L12,12 L15.5,14";
+
     // Խաչ ✕ (փակել)
     private const string CloseData = "M6,6 L18,18 M18,6 L6,18";
 
@@ -29,6 +32,8 @@ public static class AppIcons
     public static Path Map(Color color, double size) => Outline(MapData, color, size);
 
     public static Path Close(Color color, double size) => Outline(CloseData, color, size);
+
+    public static Path Clock(Color color, double size) => Outline(ClockData, color, size);
 
     public static Path Lock(Color color, double size) => Outline(LockData, color, size);
 

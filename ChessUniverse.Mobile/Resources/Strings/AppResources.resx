@@ -23,6 +23,18 @@
   <data name="Home_NoNewPuzzles" xml:space="preserve"><value>You've solved every puzzle. New ones are on the way.</value></data>
   <data name="Home_AllPuzzles" xml:space="preserve"><value>All puzzles</value></data>
 
+  <data name="Timed_Title" xml:space="preserve"><value>Against the clock</value></data>
+  <data name="Timed_Rules" xml:space="preserve"><value>{0} seconds · {1} mistakes</value></data>
+  <data name="Timed_Best" xml:space="preserve"><value>Best</value></data>
+  <data name="Timed_Start" xml:space="preserve"><value>Start</value></data>
+  <data name="Timed_TimeUp" xml:space="preserve"><value>Time's up</value></data>
+  <data name="Timed_TooManyMistakes" xml:space="preserve"><value>{0} mistakes</value></data>
+  <data name="Timed_NewRecord" xml:space="preserve"><value>New record</value></data>
+  <data name="Timed_BestFormat" xml:space="preserve"><value>Best: {0}</value></data>
+  <data name="Timed_PuzzleRow" xml:space="preserve"><value>Puzzle {0}</value></data>
+  <data name="Timed_NoneSolved" xml:space="preserve"><value>No puzzles solved</value></data>
+  <data name="Timed_Again" xml:space="preserve"><value>Again</value></data>
+
   <data name="Tab_Worlds" xml:space="preserve"><value>Universe</value></data>
   <data name="Tab_Home" xml:space="preserve"><value>Home</value></data>
 
