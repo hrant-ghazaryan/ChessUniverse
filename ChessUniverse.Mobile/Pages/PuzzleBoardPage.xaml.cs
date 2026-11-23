@@ -47,6 +47,7 @@ public partial class PuzzleBoardPage : ContentPage
         Board.SquareTapped += OnSquareTapped;
         Board.DragStarted += OnDragStarted;
         Board.PieceDropped += OnPieceDropped;
+        Board.CanDrag = square => !_busy && !_viewModel.IsCompleted && _viewModel.IsOwnPiece(square);
 
         BuildPromotionChoices();
         UpdateGradeColor();
