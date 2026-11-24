@@ -133,7 +133,34 @@ public partial class PuzzleBoardPage : ContentPage
         UpdateGradeColor();
         UpdateTrack();
         UpdateHintButton();
+        UpdateSaveButton();
     }
+
+    // Էջանիշ. պահված չէ → եզրագիծ (տեքստի գույնով), պահված է → լցված ոսկեգույն և թեթև ոսկեգույն ֆոն։
+    private void UpdateSaveButton()
+    {
+        AppPalette palette = _theme.Palette;
+        bool saved = SavedPuzzlesStore.IsSaved(_viewModel.PuzzleId);
+
+        SaveIcon.Content = AppIcons.Bookmark(saved ? GradeGold : palette.Text, 24, filled: saved);
+        SaveButton.BackgroundColor = saved ? Blend(palette.Surface, GradeGold, 0.15f) : palette.Surface;
+    }
+
+    private async void OnSaveTapped(object? sender, TappedEventArgs e)
+    {
+        SavedPuzzlesStore.Toggle(_viewModel.PuzzleId);
+        UpdateSaveButton();
+
+        await SaveIcon.ScaleToAsync(1.25, 90, Easing.CubicOut);
+        await SaveIcon.ScaleToAsync(1, 140, Easing.CubicIn);
+    }
+
+    // Երկու գույնի խառնուրդ (amount = 0 → a, 1 → b)։ Կիսաթափանցիկ ֆոնի փոխարեն՝ անթափանց գույն,
+    // որ Android-ում ճիշտ երևա։
+    private static Color Blend(Color a, Color b, float amount) => new(
+        a.Red + (b.Red - a.Red) * amount,
+        a.Green + (b.Green - a.Green) * amount,
+        a.Blue + (b.Blue - a.Blue) * amount);
 
     // Եթե այս ֆայլում օգնական չի մնացել, աստղադիտակը թույլ է երևում (բայց սեղմվում է,
     // որ քարտերի վրա երևա, թե ինչու)։

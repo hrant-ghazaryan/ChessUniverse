@@ -85,7 +85,7 @@
 
             <controls:PuzzleBoardView x:Name="Board" />
 
-            <Grid x:Name="ActionRow" ColumnDefinitions="*,*" ColumnSpacing="10">
+            <Grid x:Name="ActionRow" ColumnDefinitions="*,*,*" ColumnSpacing="10">
                 <!-- Օգնություն (աստղադիտակ). սեղմելիս բացվում է 4 խաղաքարի «հովհարը»։ -->
                 <Border
                     x:Name="HintButton"
@@ -109,6 +109,19 @@
                         <TapGestureRecognizer Tapped="OnRestartClicked" />
                     </Border.GestureRecognizers>
                     <ContentView x:Name="RestartIcon" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <!-- Պահել (էջանիշ). պահված խնդրի դեպքում էջանիշը լցված ու ոսկեգույն է -->
+                <Border
+                    x:Name="SaveButton"
+                    Grid.Column="2"
+                    HeightRequest="48"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 12"
+                    BackgroundColor="{DynamicResource AppSurface}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnSaveTapped" />
+                    </Border.GestureRecognizers>
+                    <ContentView x:Name="SaveIcon" HorizontalOptions="Center" VerticalOptions="Center" />
                 </Border>
             </Grid>
         </VerticalStackLayout>

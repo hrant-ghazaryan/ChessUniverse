@@ -55,6 +55,10 @@ public static class AppIcons
         "M10.5,11 A1.6,1.6 0 1 0 7.3,11 A1.6,1.6 0 1 0 10.5,11 Z " +
         "M16.7,11 A1.6,1.6 0 1 0 13.5,11 A1.6,1.6 0 1 0 16.7,11 Z M10.5,21 L10.5,18.5 M13.5,21 L13.5,18.5";
 
+    // Էջանիշ (խնդիրը պահել)
+    private const string BookmarkData =
+        "M7,3.5 L17,3.5 C17.6,3.5 18,3.9 18,4.5 L18,20.5 L12,16.5 L6,20.5 L6,4.5 C6,3.9 6.4,3.5 7,3.5 Z";
+
     // Փոքր «աստիճան» (խնդիրները բարդանում են)
     private const string StepData = "M1,12 L5,12 L5,8.5 L9,8.5 L9,5 L13,5 L13,1.5 L15,1.5";
 
@@ -81,6 +85,15 @@ public static class AppIcons
     public static Path Skull(Color color, double size) => Outline(SkullData, color, size);
 
     public static Path Step(Color color, double size) => Outline(StepData, color, size);
+
+    // filled = true → լցված էջանիշ (խնդիրը պահված է)
+    public static Path Bookmark(Color color, double size, bool filled)
+    {
+        Path path = Outline(BookmarkData, color, size);
+        if (filled)
+            path.Fill = color;
+        return path;
+    }
 
     // Մարդու սիրտ (կյանքեր)։ Մի քանի մաս՝ իրենց գույներով, նույն 24×24 համակարգում։
     // GraphicsView-ով ենք նկարում, ոչ թե մի քանի Path-ով. Android-ում ամեն Path դասավորվում է
