@@ -151,6 +151,10 @@
   <data name="Hint_OnlyPiece" xml:space="preserve"><value>Your helper on this file: {0} (from your last promotion)</value></data>
   <data name="Hint_Locked" xml:space="preserve"><value>Locked</value></data>
   <data name="Hint_Used" xml:space="preserve"><value>Used</value></data>
+  <data name="Saved_Title" xml:space="preserve"><value>Saved puzzles</value></data>
+  <data name="Saved_InWorld" xml:space="preserve"><value>Saved puzzles · {0}</value></data>
+  <data name="Saved_Empty" xml:space="preserve"><value>No saved puzzles yet. Tap the bookmark on a puzzle to save it.</value></data>
+  <data name="Saved_TapToSolve" xml:space="preserve"><value>Tap to solve again</value></data>
 
   <data name="Piece_Knight" xml:space="preserve"><value>Knight</value></data>
   <data name="Piece_Bishop" xml:space="preserve"><value>Bishop</value></data>

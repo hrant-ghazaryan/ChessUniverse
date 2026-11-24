@@ -86,6 +86,17 @@ public static class AppIcons
 
     public static Path Step(Color color, double size) => Outline(StepData, color, size);
 
+    // Փոքր լցված ժապավեն վանդակի անկյունում (այս աշխարհում պահված խնդիր կա)
+    public static Path Ribbon(Color color, double width) => new()
+    {
+        Data = Parse("M0,0 L11,0 L11,14 L5.5,10.4 L0,14 Z"),
+        Fill = color,
+        Aspect = Stretch.Uniform,
+        WidthRequest = width,
+        HeightRequest = width * 14 / 11,
+        InputTransparent = true,
+    };
+
     // filled = true → լցված էջանիշ (խնդիրը պահված է)
     public static Path Bookmark(Color color, double size, bool filled)
     {

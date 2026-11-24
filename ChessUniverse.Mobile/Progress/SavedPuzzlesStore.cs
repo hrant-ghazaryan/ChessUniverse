@@ -1,34 +1,65 @@
 namespace ChessUniverse.Mobile.Progress;
 
-// Խաղացողի պահած (էջանշած) խնդիրները՝ id-ների բազմություն։
+// Խաղացողի պահած (էջանշած) խնդիրները. խնդրի id → Տիեզերքի աշխարհը, որում այն պահվել է։
 //
-// ՆԱԽՆԱԿԱՆ ՏԱՐԲԵՐԱԿ. պահում ենք Preferences-ում որպես մեկ տող («12,105,203»)։ Սա առաջընթաց չէ
-// (զինվորին չի շարժում), դրա համար progress.json-ի իրադարձությունների մեջ չենք դնում։
-// Պահված խնդիրների ցանկի էջը կավելացնենք հետո։
+// Աշխարհը պահում ենք խնդրի հետ, որովհետև կատալոգի խնդիրները դեռ կապված չեն Տիեզերքի 56
+// աշխարհի հետ (դա կլինի իրական բովանդակությունը ավելացնելիս)։ Այդպես քարտեզի ժապավենները և
+// աշխարհի վահանակի ցանկը ճիշտ են հենց հիմա։
+//
+// ՆԱԽՆԱԿԱՆ ՏԱՐԲԵՐԱԿ. պահում ենք Preferences-ում որպես մեկ տող՝ «id:աշխարհ» զույգերով
+// («12:1,105:1,203:9»)։ Սա առաջընթաց չէ (զինվորին չի շարժում), դրա համար progress.json-ում չէ։
+// Հին ձևաչափը («12,105»)՝ առանց աշխարհի, կարդացվում է որպես աշխարհ 1։
 public static class SavedPuzzlesStore
 {
     private const string Key = "saved_puzzles";
 
-    public static IReadOnlySet<int> All => Load();
+    // id → աշխարհ
+    public static IReadOnlyDictionary<int, int> All => Load();
 
-    public static bool IsSaved(int puzzleId) => Load().Contains(puzzleId);
+    public static bool IsSaved(int puzzleId) => Load().ContainsKey(puzzleId);
 
-    // Պահում է, եթե պահված չէր, և հանում է, եթե պահված էր։ Վերադարձնում է նոր վիճակը։
-    public static bool Toggle(int puzzleId)
+    public static IReadOnlySet<int> Worlds => Load().Values.ToHashSet();
+
+    public static IReadOnlyList<int> InWorld(int world) =>
+        [.. Load().Where(pair => pair.Value == world).Select(pair => pair.Key).Order()];
+
+    // Պահում է (տրված աշխարհով), եթե պահված չէր, և հանում է, եթե պահված էր։ Վերադարձնում է նոր վիճակը։
+    public static bool Toggle(int puzzleId, int world)
     {
-        HashSet<int> ids = Load();
-        bool saved = ids.Add(puzzleId) || !ids.Remove(puzzleId);
+        Dictionary<int, int> saved = Load();
+        bool nowSaved = !saved.Remove(puzzleId);
+        if (nowSaved)
+            saved[puzzleId] = world;
 
-        Preferences.Default.Set(Key, string.Join(",", ids.Order()));
-        return saved;
+        Save(saved);
+        return nowSaved;
     }
 
-    private static HashSet<int> Load()
+    public static void Remove(int puzzleId)
     {
+        Dictionary<int, int> saved = Load();
+        if (saved.Remove(puzzleId))
+            Save(saved);
+    }
+
+    private static void Save(Dictionary<int, int> saved) =>
+        Preferences.Default.Set(Key, string.Join(",", saved.OrderBy(pair => pair.Key).Select(pair => $"{pair.Key}:{pair.Value}")));
+
+    private static Dictionary<int, int> Load()
+    {
+        var saved = new Dictionary<int, int>();
         string text = Preferences.Default.Get(Key, string.Empty);
 
-        return [.. text.Split(',', StringSplitOptions.RemoveEmptyEntries)
-            .Select(part => int.TryParse(part, out int id) ? id : 0)
-            .Where(id => id > 0)];
+        foreach (string part in text.Split(',', StringSplitOptions.RemoveEmptyEntries))
+        {
+            string[] pieces = part.Split(':');
+            if (!int.TryParse(pieces[0], out int id) || id <= 0)
+                continue;
+
+            int world = pieces.Length > 1 && int.TryParse(pieces[1], out int w) && w > 0 ? w : 1;
+            saved[id] = world;
+        }
+
+        return saved;
     }
 }

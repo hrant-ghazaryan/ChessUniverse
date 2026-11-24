@@ -35,6 +35,7 @@ public partial class PuzzleBoardPage : ContentPage
     private (PiecePosition From, PiecePosition To)? _lastMove;
     private TaskCompletionSource<PieceType?>? _promotionChoice;
     private bool _busy;
+    private bool _entered;   // մուտքի անիմացիան արդեն եղել է
 
     public PuzzleBoardPage(ChessPuzzle puzzle)
     {
@@ -49,6 +50,25 @@ public partial class PuzzleBoardPage : ContentPage
         BackButton.Content = AppIcons.Back(_theme.Palette.Text, 24);
 
         LoadPuzzle(puzzle);
+
+        // Մուտքի անիմացիա (OnAppearing). պարունակությունը սկզբում թափանցիկ է և մի քիչ ներքև։
+        PageRoot.Opacity = 0;
+        PageRoot.TranslationY = 18;
+    }
+
+    // Առաջին անգամ երևալիս պարունակությունը մեղմ հայտնվում է՝ բարձրանալով իր տեղը։
+    // Առանց սրա էջը «միանգամից» էր հայտնվում (հատկապես պահված խնդիրներից բացելիս)։
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+
+        if (_entered)
+            return;
+
+        _entered = true;
+        await Task.WhenAll(
+            PageRoot.FadeToAsync(1, 260, Easing.CubicOut),
+            PageRoot.TranslateToAsync(0, 0, 300, Easing.CubicOut));
     }
 
     private async void OnBackTapped(object? sender, TappedEventArgs e) => await Navigation.PopAsync();
@@ -128,8 +148,9 @@ public partial class PuzzleBoardPage : ContentPage
         Board.SetPieces(_viewModel.Board);
         Board.SetMarks(BoardMarks.None);
 
+        // Օգնության քարտերը այստեղ չենք կառուցում. դրանք կառուցվում են աստղադիտակը սեղմելիս
+        // (ShowHintMenuAsync), որ էջը ավելի արագ բացվի։
         BuildPromotionChoices();
-        BuildHintCards();
         UpdateGradeColor();
         UpdateTrack();
         UpdateHintButton();
@@ -148,7 +169,7 @@ public partial class PuzzleBoardPage : ContentPage
 
     private async void OnSaveTapped(object? sender, TappedEventArgs e)
     {
-        SavedPuzzlesStore.Toggle(_viewModel.PuzzleId);
+        SavedPuzzlesStore.Toggle(_viewModel.PuzzleId, ProgressService.Instance.Journey.World);
         UpdateSaveButton();
 
         await SaveIcon.ScaleToAsync(1.25, 90, Easing.CubicOut);

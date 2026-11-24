@@ -15,11 +15,24 @@
                 Spacing="4"
                 MaximumWidthRequest="440">
 
-                <Grid ColumnDefinitions="*,Auto">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
                     <Label Text="{loc:Translate Universe_Title}" FontSize="22" FontAttributes="Bold" TextColor="{DynamicResource AppText}" />
                     <!-- Խաղացողի դիրքը երկու վանդակով. աշխարհը Տիեզերքում · զինվորը աշխարհում (օր. C4 · E5)։ -->
                     <Label x:Name="PositionLabel" Grid.Column="1" FontSize="15" FontAttributes="Bold"
                            TextColor="{DynamicResource AppAccent}" VerticalOptions="Center" />
+                    <!-- Պահված խնդիրներ. էջանիշ և թիվը փոքր նշանով (լցվում է կոդում) -->
+                    <Grid x:Name="SavedButton" Grid.Column="2" WidthRequest="40" HeightRequest="40" VerticalOptions="Center">
+                        <Grid.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnSavedTapped" />
+                        </Grid.GestureRecognizers>
+                        <ContentView x:Name="SavedIcon" HorizontalOptions="Center" VerticalOptions="Center" />
+                        <Border x:Name="SavedBadge" HorizontalOptions="End" VerticalOptions="Start"
+                                StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="5,0" HeightRequest="16"
+                                BackgroundColor="{DynamicResource AppText}">
+                            <Label x:Name="SavedCountLabel" FontSize="10" FontAttributes="Bold"
+                                   TextColor="{DynamicResource AppBackground}" VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
                 </Grid>
                 <Label Text="{loc:Translate Universe_Subtitle}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" Margin="0,0,0,10" />
 

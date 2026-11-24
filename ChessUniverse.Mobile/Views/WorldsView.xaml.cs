@@ -1,7 +1,9 @@
+using ChessUniverse.Library;
 using ChessUniverse.Library.Enums;
 using ChessUniverse.Library.Progress;
 using ChessUniverse.Mobile.Controls;
 using ChessUniverse.Mobile.Localization;
+using ChessUniverse.Mobile.Pages;
 using ChessUniverse.Mobile.Progress;
 using ChessUniverse.Mobile.Settings;
 using ChessUniverse.Mobile.Universe;
@@ -21,6 +23,9 @@ public partial class WorldsView : ContentView, ITabView
 {
     private const uint SheetMs = 260;
     private const double StripHeight = 30;
+    private const double SavedBoardSize = 64;
+
+    private static readonly Color SavedGold = Color.FromArgb("#FAC775");
 
     private int? _sheetWorld;
 
@@ -38,14 +43,35 @@ public partial class WorldsView : ContentView, ITabView
         PawnJourney journey = ProgressService.Instance.Journey;
 
         Board.ResetZoom();
-        await HideSheetAsync();
+
+        // Եթե վահանակը բաց էր (օր. դրանից բացել ենք պահված խնդիր և հիմա «հետ» ենք եկել),
+        // թողնում ենք այն բաց և միայն թարմացնում պարունակությունը (պահվածները կարող էին փոխվել)։
+        // Այդպես «հետ»-ը վերադարձնում է ճիշտ այն պատկերին, որտեղից եկել ենք, ոչ թե մեկ քայլ ավելի հետ։
+        if (_sheetWorld is int openWorld)
+            FillSheet(openWorld);
 
         PositionLabel.Text = UniverseMap.IsWorld(journey.World)
             ? $"{UniverseMap.SquareOf(journey.World)} · {journey.SquareName}"
             : journey.SquareName;
 
+        UpdateSaved();
         await Board.ShowAsync(journey.World, SettingsService.Instance.BoardTheme);
     }
+
+    // Վերևի էջանիշը (թիվը) և քարտեզի ժապավենները։
+    private void UpdateSaved()
+    {
+        int count = SavedPuzzlesStore.All.Count;
+        AppPalette palette = SettingsService.Instance.BoardTheme.Palette;
+
+        SavedIcon.Content = AppIcons.Bookmark(count > 0 ? SavedGold : palette.TextMuted, 24, filled: count > 0);
+        SavedCountLabel.Text = count.ToString();
+        SavedBadge.IsVisible = count > 0;
+        Board.SetSavedWorlds(SavedPuzzlesStore.Worlds);
+    }
+
+    private async void OnSavedTapped(object? sender, TappedEventArgs e) =>
+        await Shell.Current.Navigation.PushAsync(new SavedPuzzlesPage());
 
     private async void OnWorldTapped(object? sender, int world)
     {
@@ -148,6 +174,8 @@ public partial class WorldsView : ContentView, ITabView
         facts.Add(new Label { Text = loc.Format("Universe_Rating", from, to), FontSize = 13, TextColor = palette.Text }, 1, 0);
         SheetContent.Add(facts);
 
+        AddSavedPuzzles(world, theme);
+
         // Վիճակը. անցած, ընթացիկ կամ փակված։
         if (world < journey.World)
         {
@@ -181,6 +209,67 @@ public partial class WorldsView : ContentView, ITabView
             locked.Add(new Label { Text = loc["Universe_Locked"], FontSize = 13, TextColor = palette.TextMuted, VerticalOptions = LayoutOptions.Center });
             SheetContent.Add(locked);
         }
+    }
+
+    // «Պահված խնդիրներ · 2» և այդ աշխարհի պահված խնդիրները փոքր տախտակներով (հորիզոնական ցանկ)։
+    // Տախտակին հպելը բացում է խնդիրը։
+    private void AddSavedPuzzles(int world, BoardTheme theme)
+    {
+        List<ChessPuzzle> puzzles = [.. SavedPuzzlesStore.InWorld(world)
+            .Select(PuzzleCatalog.GetPuzzle)
+            .OfType<ChessPuzzle>()];
+
+        if (puzzles.Count == 0)
+            return;
+
+        AppPalette palette = theme.Palette;
+        LocalizationService loc = LocalizationService.Instance;
+
+        SheetContent.Add(new HorizontalStackLayout
+        {
+            Spacing = 6,
+            Margin = new Thickness(0, 6, 0, 0),
+            Children =
+            {
+                new ContentView { Content = AppIcons.Bookmark(SavedGold, 15, filled: true), VerticalOptions = LayoutOptions.Center },
+                new Label { Text = loc.Format("Saved_InWorld", puzzles.Count), FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = SavedGold, VerticalOptions = LayoutOptions.Center },
+            },
+        });
+
+        // Համարը պահվածների մեջ հերթական է (#1, #2, …), ոչ թե խնդրի համարը կատալոգում,
+        // որ ցանկում «բացեր» չլինեն։
+        var row = new HorizontalStackLayout { Spacing = 10 };
+        for (int index = 0; index < puzzles.Count; index++)
+        {
+            ChessPuzzle puzzle = puzzles[index];
+            var item = new Border
+            {
+                BackgroundColor = palette.Background,
+                StrokeThickness = 0,
+                StrokeShape = new RoundRectangle { CornerRadius = 10 },
+                Padding = new Thickness(6),
+                Content = new VerticalStackLayout
+                {
+                    Spacing = 4,
+                    Children =
+                    {
+                        MiniBoardView.Create(puzzle, theme, SavedBoardSize),
+                        new Label { Text = $"#{index + 1}", FontSize = 11, TextColor = palette.Text, HorizontalTextAlignment = TextAlignment.Center },
+                    },
+                },
+            };
+
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += async (_, _) =>
+            {
+                await SavedPuzzlesPage.PressAsync(item);
+                await Shell.Current.Navigation.PushAsync(new PuzzleBoardPage(puzzle));
+            };
+            item.GestureRecognizers.Add(tap);
+            row.Add(item);
+        }
+
+        SheetContent.Add(new ScrollView { Orientation = ScrollOrientation.Horizontal, Content = row });
     }
 
     private static View KindRow(PuzzleKind kind, AppPalette palette, Color symbolColor)

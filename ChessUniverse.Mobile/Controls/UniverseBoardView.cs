@@ -1,4 +1,4 @@
-using ChessUniverse.Library;
+﻿using ChessUniverse.Library;
 using ChessUniverse.Library.Enums;
 using ChessUniverse.Library.Progress;
 using ChessUniverse.Mobile.Settings;
@@ -37,8 +37,13 @@ public sealed class UniverseBoardView : ContentView
 
     // Ամեն աշխարհի համար պահում ենք այն երկու View-ն, որոնք փոխվում են վիճակի հետ։
     private readonly Dictionary<int, (BoxView Done, Label Coordinate)> _worlds = [];
+    private readonly Dictionary<int, View> _ribbons = [];
+
+    // Աշխարհներ, որտեղ պահված խնդիր կա. դրանց վանդակի անկյունում ոսկեգույն ժապավեն է։
+    private IReadOnlySet<int> _savedWorlds = new HashSet<int>();
 
     private BoardTheme _theme = BoardThemes.Default;
+    private BoardTheme? _drawnTheme;   // թեման, որով վանդակները վերջին անգամ ստեղծվել են
     private int _current = 1;        // խաղացողի ընթացիկ աշխարհը
     private int? _shownWorld;        // աշխարհը, որում զինվորը վերջին անգամ նկարվել է
     private int? _selected;
@@ -106,6 +111,13 @@ public sealed class UniverseBoardView : ContentView
             await MovePawnAsync(world, StepMs);
             SetState(world, reached: world);
         }
+    }
+
+    public void SetSavedWorlds(IReadOnlySet<int> worlds)
+    {
+        _savedWorlds = worlds;
+        foreach (var (world, ribbon) in _ribbons)
+            ribbon.IsVisible = worlds.Contains(world);
     }
 
     public void Select(int? world)
@@ -212,29 +224,41 @@ public sealed class UniverseBoardView : ContentView
         }
     }
 
+    // Վանդակները (64 Grid՝ պիտակներով, ժապավեններով և ժեստերով) նորից ենք ստեղծում ՄԻԱՅՆ երբ
+    // փոխվել է թեման կամ չափը։ Այլապես միայն թարմացնում ենք վիճակը (անցած/ընթացիկ/փակ), զինվորի
+    // դիրքը և ընտրությունը։ Առաջ Redraw-ը ամեն անգամ ամեն ինչ նորից էր ստեղծում, իսկ այն կանչվում է
+    // ամեն անգամ, երբ Տիեզերքը երևում է (նաև «հետ» սեղմելիս), և էկրանը ~0.6 վ սառչում էր։
     private void Redraw(int reached)
     {
         if (Width <= 0)
             return;
 
-        _cell = Width / 8;
-        _squares.Children.Clear();
-        _worlds.Clear();
+        double cell = Width / 8;
+        bool rebuild = _squares.Children.Count == 0 || !ReferenceEquals(_drawnTheme, _theme) || Math.Abs(cell - _cell) > 0.1;
+        _cell = cell;
 
-        for (int row = 0; row < 8; row++)
+        if (rebuild)
         {
-            for (int col = 0; col < 8; col++)
-                _squares.Add(Square(new PiecePosition(row, col)), col, row);
-        }
+            _drawnTheme = _theme;
+            _squares.Children.Clear();
+            _worlds.Clear();
+            _ribbons.Clear();
 
-        _pawn.WidthRequest = _cell;
-        _pawn.HeightRequest = _cell;
-        _pawn.Content = PieceViews.Create(PieceType.Pawn, PieceColor.White, _cell * 1.15);
-        _selection.Stroke = _theme.Highlight;
-        _selection.WidthRequest = _cell;
-        _selection.HeightRequest = _cell;
-        _selection.HorizontalOptions = LayoutOptions.Start;
-        _selection.VerticalOptions = LayoutOptions.Start;
+            for (int row = 0; row < 8; row++)
+            {
+                for (int col = 0; col < 8; col++)
+                    _squares.Add(Square(new PiecePosition(row, col)), col, row);
+            }
+
+            _pawn.WidthRequest = _cell;
+            _pawn.HeightRequest = _cell;
+            _pawn.Content = PieceViews.Create(PieceType.Pawn, PieceColor.White, _cell * 1.15);
+            _selection.Stroke = _theme.Highlight;
+            _selection.WidthRequest = _cell;
+            _selection.HeightRequest = _cell;
+            _selection.HorizontalOptions = LayoutOptions.Start;
+            _selection.VerticalOptions = LayoutOptions.Start;
+        }
 
         foreach (int world in _worlds.Keys)
             SetState(world, reached);
@@ -276,6 +300,14 @@ public sealed class UniverseBoardView : ContentView
         square.Add(done);
         square.Add(coordinate);
         _worlds[world] = (done, coordinate);
+
+        View ribbon = AppIcons.Ribbon(Color.FromArgb("#FAC775"), Math.Max(_cell * 0.2, 7));
+        ribbon.HorizontalOptions = LayoutOptions.End;
+        ribbon.VerticalOptions = LayoutOptions.Start;
+        ribbon.Margin = new Thickness(0, 0, _cell * 0.08, 0);
+        ribbon.IsVisible = _savedWorlds.Contains(world);
+        square.Add(ribbon);
+        _ribbons[world] = ribbon;
 
         var tap = new TapGestureRecognizer();
         tap.Tapped += (_, _) => WorldTapped?.Invoke(this, world);

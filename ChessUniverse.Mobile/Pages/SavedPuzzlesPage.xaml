@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:ChessUniverse.Mobile.Localization"
+    x:Class="ChessUniverse.Mobile.Pages.SavedPuzzlesPage"
+    Title="{loc:Translate Saved_Title}"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{DynamicResource AppBackground}">
+
+    <!-- Բոլոր պահված խնդիրները՝ խմբավորված ըստ աշխարհի։ Ցանկը լցվում է կոդում (BuildList)։ -->
+    <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="44,*,44" Padding="8,22,8,0">
+            <ContentView x:Name="BackButton" WidthRequest="40" HeightRequest="40" VerticalOptions="Center">
+                <ContentView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnBackTapped" />
+                </ContentView.GestureRecognizers>
+            </ContentView>
+            <Label
+                Grid.Column="1"
+                Text="{loc:Translate Saved_Title}"
+                FontSize="19"
+                FontAttributes="Bold"
+                TextColor="{DynamicResource AppText}"
+                HorizontalTextAlignment="Center"
+                VerticalOptions="Center" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout
+                x:Name="SavedList"
+                Padding="16,20,16,24"
+                Spacing="8"
+                MaximumWidthRequest="480" />
+        </ScrollView>
+    </Grid>
+</ContentPage>
