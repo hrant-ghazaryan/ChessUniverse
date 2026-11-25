@@ -122,6 +122,9 @@ public partial class SplashPage : ContentPage
     {
         _ = PuzzleCatalog.Worlds;
         await ProgressService.Instance.LoadAsync();
+
+        // Հիշեցումը պլանավորվում է ամեն մեկնարկին (օրը կարող էր փոխվել, ծրագիրը փակ լինելիս)։
+        _ = Daily.ReminderService.Instance.StartAsync();
     }
 
     private void OnStartClicked(object? sender, EventArgs e)

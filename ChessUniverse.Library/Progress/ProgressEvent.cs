@@ -21,7 +21,9 @@ public abstract record ProgressEvent(DateTime AtUtc);
 // Օրվա խնդիրը խաղացված է (Day-ը խաղացողի տեղական օրացույցով)։ Զինվորի ճանապարհի վրա չի ազդում.
 // սրանից հաշվվում է միայն շարքը (DailyLog, DailyStreak)։ Նույն օրվա համար կարող են լինել մի քանի
 // գրառում (օր. նախ Played, հետո Solved). հաշվվում է լավագույնը։
-public sealed record DailyPlayed(DateOnly Day, DailyResult Result, DateTime AtUtc) : ProgressEvent(AtUtc);
+// PuzzleId-ն ավելացվեց հետո (արխիվից «Նորից խաղալ»-ի համար). հին գրառումներում այն չկա, և JSON-ից
+// կարդալիս ստանում է լռելյայն null արժեքը, դրա համար հին ֆայլերը շարունակում են աշխատել։
+public sealed record DailyPlayed(DateOnly Day, DailyResult Result, DateTime AtUtc, int? PuzzleId = null) : ProgressEvent(AtUtc);
 
 public enum DailyResult
 {

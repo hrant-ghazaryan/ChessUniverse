@@ -38,6 +38,10 @@ public static class AppIcons
     // Հետ սլաք ←
     private const string BackData = "M19,12 L5,12 M11,6 L5,12 L11,18";
 
+    // Անկյուններ ‹ › (ամիսների միջև անցնելու համար)
+    private const string ChevronLeftData = "M15,5 L8,12 L15,19";
+    private const string ChevronRightData = "M9,5 L16,12 L9,19";
+
     // «Նորից». գրեթե լրիվ շրջան (աղեղ) և սլաքի գլուխ վերևի ծայրին
     private const string RestartData = "M19.5,9 A8,8 0 1 0 20,13 M20,4 L19.5,9 L14.5,8.5";
 
@@ -122,6 +126,10 @@ public static class AppIcons
     public static Path Telescope(Color color, double size) => Outline(TelescopeData, color, size);
 
     public static Path Back(Color color, double size) => Outline(BackData, color, size);
+
+    public static Path ChevronLeft(Color color, double size) => Outline(ChevronLeftData, color, size);
+
+    public static Path ChevronRight(Color color, double size) => Outline(ChevronRightData, color, size);
 
     public static Path Bolt(Color color, double size) => Outline(BoltData, color, size);
 

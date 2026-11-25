@@ -37,12 +37,15 @@ public partial class PuzzleBoardPage : ContentPage
     private bool _busy;
     private bool _entered;   // մուտքի անիմացիան արդեն եղել է
     private readonly DateOnly? _dailyDay;
+    private readonly bool _archive;
 
     // dailyDay != null → օրվա խնդիր. չկան զինվորի ուղին և օգնականները (դրանք ֆայլի ճանապարհի մասն են),
     // իսկ լուծելուց հետո «Հաջորդ»-ի փոխարեն բացվում է շարքի էջը։
-    public PuzzleBoardPage(ChessPuzzle puzzle, DateOnly? dailyDay = null)
+    // archive = true → անցած օրվա խնդիր. ոչինչ չի գրանցվում, «Հաջորդ»-ը պարզապես վերադառնում է։
+    public PuzzleBoardPage(ChessPuzzle puzzle, DateOnly? dailyDay = null, bool archive = false)
     {
         _dailyDay = dailyDay;
+        _archive = archive;
         InitializeComponent();
 
         Board.SquareTapped += OnSquareTapped;
@@ -137,7 +140,7 @@ public partial class PuzzleBoardPage : ContentPage
         // Կողմը որոշվում է ամեն խնդրի համար։ Եթե պետք է, խնդիրը փոխակերպվում է
         // մյուս կողմի համար (գույները փոխվում են, շարքերը շրջվում)։
         PieceColor playerColor = SettingsService.Instance.ResolvePlayerColor();
-        _viewModel = new PuzzleBoardViewModel(PuzzleTransform.ForSide(puzzle, playerColor), _dailyDay);
+        _viewModel = new PuzzleBoardViewModel(PuzzleTransform.ForSide(puzzle, playerColor), _dailyDay, _archive);
         _viewModel.PropertyChanged += OnViewModelChanged;
         BindingContext = _viewModel;
 
@@ -172,7 +175,7 @@ public partial class PuzzleBoardPage : ContentPage
         ActionRow.ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)];
         Grid.SetColumn(RestartButton, 0);
         Grid.SetColumn(SaveButton, 1);
-        NextButton.Text = LocalizationService.Instance["Daily_SeeStreak"];
+        NextButton.Text = LocalizationService.Instance[_viewModel.IsArchive ? "Archive_Back" : "Daily_SeeStreak"];
     }
 
     // Էջանիշ. պահված չէ → եզրագիծ (տեքստի գույնով), պահված է → լցված ոսկեգույն և թեթև ոսկեգույն ֆոն։
@@ -413,6 +416,11 @@ public partial class PuzzleBoardPage : ContentPage
         await Task.Delay(DonePanelDelayMs);
         DonePanel.IsVisible = true;
         await DonePanel.TranslateTo(0, 0, 350, Easing.CubicOut);
+
+        // Ծանուցման թույլտվությունը խնդրում ենք այստեղ (առաջին լուծված օրվա խնդրից հետո), ոչ թե
+        // ծրագիրը բացելիս. այս պահին խաղացողը հասկանում է, թե ինչի համար է հիշեցումը։
+        if (_viewModel.IsDaily && !_viewModel.IsArchive)
+            await Daily.ReminderService.Instance.AskPermissionOnceAsync();
     }
 
     // ---------------------------------------------------------------
@@ -800,9 +808,15 @@ public partial class PuzzleBoardPage : ContentPage
 
     private async void OnNextClicked(object? sender, EventArgs e)
     {
+        if (_viewModel.IsArchive)
+        {
+            await Navigation.PopAsync();
+            return;
+        }
+
         if (_viewModel.IsDaily)
         {
-            await Navigation.PushAsync(new DailyStreakPage());
+            await Navigation.PushAsync(new DailyStreakPage(_viewModel.NewSeal, _dailyDay));
             Navigation.RemovePage(this);
             return;
         }

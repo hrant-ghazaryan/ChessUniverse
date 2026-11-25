@@ -43,11 +43,37 @@
             <Label Text="{loc:Translate Settings_BoardTheme}" Style="{StaticResource SectionTitle}" />
             <Grid x:Name="ThemeOptions" ColumnSpacing="8" />
 
+            <!-- Ամսվա ոճերը. 4 սյուն × 3 տող, փակերը մգացած են՝ կողպեքով և պայմանով։ -->
+            <Label Text="{loc:Translate Settings_MonthThemes}" Style="{StaticResource SectionTitle}" />
+            <Grid x:Name="MonthThemeOptions" ColumnSpacing="8" RowSpacing="8"
+                  ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto,Auto" />
+            <Label Text="{loc:Translate Settings_MonthThemesNote}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" />
+
             <Label Text="{loc:Translate Settings_Preview}" Style="{StaticResource SectionTitle}" />
             <controls:BoardPreviewView
                 x:Name="Preview"
                 WidthRequest="240"
                 HorizontalOptions="Center" />
+
+            <!-- Օրվա խնդրի հիշեցում (ծանուցում)։ Ժամը փոխելը անմիջապես նորից պլանավորում է ծանուցումը։ -->
+            <Label Text="{loc:Translate Reminder_Section}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource OptionGroup}" Padding="14,8">
+                <VerticalStackLayout Spacing="4">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="{loc:Translate Reminder_Enabled}" FontSize="15" TextColor="{DynamicResource AppText}"
+                               VerticalOptions="Center" />
+                        <Switch x:Name="ReminderSwitch" Grid.Column="1" OnColor="{DynamicResource AppAccent}"
+                                ThumbColor="White" Toggled="OnReminderToggled" />
+                    </Grid>
+                    <Grid x:Name="ReminderTimeRow" ColumnDefinitions="*,Auto">
+                        <Label Text="{loc:Translate Reminder_Time}" FontSize="15" TextColor="{DynamicResource AppText}"
+                               VerticalOptions="Center" />
+                        <TimePicker x:Name="ReminderTime" Grid.Column="1" Format="HH:mm" TextColor="{DynamicResource AppText}"
+                                    PropertyChanged="OnReminderTimeChanged" />
+                    </Grid>
+                    <Label Text="{loc:Translate Reminder_Note}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" />
+                </VerticalStackLayout>
+            </Border>
 
             <!-- Առաջընթացի պահուստ և ուղեցույց -->
             <Label Text="{loc:Translate Backup_Section}" Style="{StaticResource SectionTitle}" />

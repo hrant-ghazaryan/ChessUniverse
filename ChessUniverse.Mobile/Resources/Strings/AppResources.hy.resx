@@ -288,4 +288,205 @@
   <data name="Home_DailySolved" xml:space="preserve"><value>Լուծված</value></data>
   <data name="Home_DailySolvedFlawless" xml:space="preserve"><value>Լուծված !!</value></data>
   <data name="Home_TimedBest" xml:space="preserve"><value>Ռեկորդ՝ {0}</value></data>
+  <data name="Theme_Month01" xml:space="preserve">
+    <value>Սառնամանիք</value>
+  </data>
+  <data name="Theme_Month02" xml:space="preserve">
+    <value>Մշուշ</value>
+  </data>
+  <data name="Theme_Month03" xml:space="preserve">
+    <value>Զարթոնք</value>
+  </data>
+  <data name="Theme_Month04" xml:space="preserve">
+    <value>Անձրև</value>
+  </data>
+  <data name="Theme_Month05" xml:space="preserve">
+    <value>Մարգագետին</value>
+  </data>
+  <data name="Theme_Month06" xml:space="preserve">
+    <value>Ծով</value>
+  </data>
+  <data name="Theme_Month07" xml:space="preserve">
+    <value>Ավազ</value>
+  </data>
+  <data name="Theme_Month08" xml:space="preserve">
+    <value>Աստղաթափ</value>
+  </data>
+  <data name="Theme_Month09" xml:space="preserve">
+    <value>Խաղող</value>
+  </data>
+  <data name="Theme_Month10" xml:space="preserve">
+    <value>Աշուն</value>
+  </data>
+  <data name="Theme_Month11" xml:space="preserve">
+    <value>Նուռ</value>
+  </data>
+  <data name="Theme_Month12" xml:space="preserve">
+    <value>Ձյուն</value>
+  </data>
+  <data name="Settings_MonthThemes" xml:space="preserve">
+    <value>Ամսվա ոճեր</value>
+  </data>
+  <data name="Settings_MonthThemesNote" xml:space="preserve">
+    <value>Ամսվա ընթացքում լուծիր 20 օրվա խնդիր, և այդ ամսվա ոճը կբացվի ընդմիշտ։</value>
+  </data>
+  <data name="Settings_MonthLocked" xml:space="preserve">
+    <value>Այս ոճը բացելու համար լուծիր {0} օրվա խնդիր {1} ամսին։</value>
+  </data>
+  <data name="Reminder_Section" xml:space="preserve">
+    <value>Հիշեցում</value>
+  </data>
+  <data name="Reminder_Enabled" xml:space="preserve">
+    <value>Հիշեցնել օրվա խնդրի մասին</value>
+  </data>
+  <data name="Reminder_Time" xml:space="preserve">
+    <value>Ժամը</value>
+  </data>
+  <data name="Reminder_Note" xml:space="preserve">
+    <value>Միայն եթե այդ օրը դեռ չես խաղացել։</value>
+  </data>
+  <data name="Reminder_TitleFallback" xml:space="preserve">
+    <value>Այսօրվա խնդիրը սպասում է</value>
+  </data>
+  <data name="Reminder_TextStreak" xml:space="preserve">
+    <value>🔥 {0} · մնաց {1} ժամ</value>
+  </data>
+  <data name="Reminder_TextNoStreak" xml:space="preserve">
+    <value>Այսօրվա խնդիրը սպասում է։ Սկսիր նոր շարք։</value>
+  </data>
+  <data name="Seal_Title" xml:space="preserve">
+    <value>Ամսվա կնիք</value>
+  </data>
+  <data name="Seal_Bronze" xml:space="preserve">
+    <value>Պղինձ</value>
+  </data>
+  <data name="Seal_Silver" xml:space="preserve">
+    <value>Արծաթ</value>
+  </data>
+  <data name="Seal_Gold" xml:space="preserve">
+    <value>Ոսկի</value>
+  </data>
+  <data name="Seal_None" xml:space="preserve">
+    <value>Առանց կնիքի</value>
+  </data>
+  <data name="Seal_Next" xml:space="preserve">
+    <value>Եվս {0}՝ {1}. {2}</value>
+  </data>
+  <data name="Seal_RewardBronze" xml:space="preserve">
+    <value>+1 պահեստային սառեցում</value>
+  </data>
+  <data name="Seal_RewardSilver" xml:space="preserve">
+    <value>կբացվի «{0}» ոճը</value>
+  </data>
+  <data name="Seal_RewardGold" xml:space="preserve">
+    <value>ոճը կստանա ոսկե շրջանակ</value>
+  </data>
+  <data name="Seal_AllGold" xml:space="preserve">
+    <value>Ոսկի. ամսվա բոլոր օրերը լուծված են</value>
+  </data>
+  <data name="Seal_Past" xml:space="preserve">
+    <value>Ամիսն ավարտված է · {0}</value>
+  </data>
+  <data name="Seal_PastNone" xml:space="preserve">
+    <value>Ամիսն ավարտվեց առանց կնիքի</value>
+  </data>
+  <data name="Legend_Flawless" xml:space="preserve">
+    <value>առանց սխալի</value>
+  </data>
+  <data name="Legend_Solved" xml:space="preserve">
+    <value>լուծված</value>
+  </data>
+  <data name="Legend_Frozen" xml:space="preserve">
+    <value>սառեցում</value>
+  </data>
+  <data name="Reserve_Title" xml:space="preserve">
+    <value>Պահեստային՝ {0} / {1}</value>
+  </data>
+  <data name="Reserve_Text" xml:space="preserve">
+    <value>Պղնձե կնիքից։ Ծախսվում է շաբաթվա սառեցումից հետո։</value>
+  </data>
+  <data name="Seals_Title" xml:space="preserve">
+    <value>Կնիքներ</value>
+  </data>
+  <data name="Seals_YearCount" xml:space="preserve">
+    <value>{0} / 12 կնիք</value>
+  </data>
+  <data name="Seals_Rules" xml:space="preserve">
+    <value>10 լուծված օր՝ պղինձ (+1 պահեստային սառեցում)։ 20՝ արծաթ (ամսվա ոճը)։ Ամսվա բոլոր օրերը՝ ոսկի (ոսկե շրջանակ)։</value>
+  </data>
+  <data name="Seals_Future" xml:space="preserve">
+    <value>Դեռ չի սկսվել։ Արծաթը կբացի «{0}» ոճը։</value>
+  </data>
+  <data name="Seals_DetailGold" xml:space="preserve">
+    <value>{0} լուծված օր · «{1}»՝ ոսկե շրջանակով</value>
+  </data>
+  <data name="Seals_DetailSilver" xml:space="preserve">
+    <value>{0} լուծված օր · բացեց «{1}» ոճը</value>
+  </data>
+  <data name="Seals_DetailBronze" xml:space="preserve">
+    <value>{0} լուծված օր · +1 պահեստային սառեցում</value>
+  </data>
+  <data name="Seals_DetailNone" xml:space="preserve">
+    <value>{0} լուծված օր։ 20 օրը կբացի «{1}» ոճը։</value>
+  </data>
+  <data name="DayResult_Flawless" xml:space="preserve">
+    <value>Լուծված է առանց սխալի</value>
+  </data>
+  <data name="DayResult_Solved" xml:space="preserve">
+    <value>Լուծված է</value>
+  </data>
+  <data name="DayResult_Played" xml:space="preserve">
+    <value>Խաղացել ես, բայց չես լուծել</value>
+  </data>
+  <data name="DayResult_Frozen" xml:space="preserve">
+    <value>Բաց թողած. շարքը փրկեց սառեցումը</value>
+  </data>
+  <data name="DayResult_Today" xml:space="preserve">
+    <value>Այսօրվա խնդիրը</value>
+  </data>
+  <data name="DayResult_Missed" xml:space="preserve">
+    <value>Բաց թողած</value>
+  </data>
+  <data name="Archive_Play" xml:space="preserve">
+    <value>Խաղալ</value>
+  </data>
+  <data name="Archive_Replay" xml:space="preserve">
+    <value>Նորից խաղալ</value>
+  </data>
+  <data name="Archive_Note" xml:space="preserve">
+    <value>Անցած օրերի խնդիրները շարքում և կնիքում չեն հաշվվում։</value>
+  </data>
+  <data name="Archive_Done" xml:space="preserve">
+    <value>Լուծված է։ Անցած օրերը շարքում չեն հաշվվում։</value>
+  </data>
+  <data name="Archive_Back" xml:space="preserve">
+    <value>Վերադառնալ</value>
+  </data>
+  <data name="Reward_Subtitle" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Reward_ReserveTitle" xml:space="preserve">
+    <value>Ստացար պահեստային սառեցում</value>
+  </data>
+  <data name="Reward_ReserveText" xml:space="preserve">
+    <value>Եթե շաբաթվա սառեցումն արդեն օգտագործված է, և բաց թողնես օրը, այն կփրկի շարքդ։ Կարող ես ունենալ առավելագույնը 2։</value>
+  </data>
+  <data name="Reward_ThemeTitle" xml:space="preserve">
+    <value>Նոր ոճ է բացվել</value>
+  </data>
+  <data name="Reward_ThemeText" xml:space="preserve">
+    <value>Այն քոնն է ընդմիշտ։ Կարող ես փոխել ցանկացած պահի կարգավորումներում։</value>
+  </data>
+  <data name="Reward_GoldTitle" xml:space="preserve">
+    <value>Ոսկե կնիք</value>
+  </data>
+  <data name="Reward_GoldText" xml:space="preserve">
+    <value>Ամսվա բոլոր օրերը լուծված են։ Ոճն այժմ ունի ոսկե շրջանակ։</value>
+  </data>
+  <data name="Reward_Apply" xml:space="preserve">
+    <value>Դնել հիմա</value>
+  </data>
+  <data name="Reward_Later" xml:space="preserve">
+    <value>Հետո</value>
+  </data>
 </root>

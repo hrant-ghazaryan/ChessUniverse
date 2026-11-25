@@ -49,24 +49,42 @@ public sealed class ProgressService
 
     public DailyStreak Streak => Daily.Streak(Today);
 
-    // Այսօրվա խնդիրը՝ խաղացողի ընթացիկ գլխից։
-    public ChessPuzzle? DailyPuzzle(DateOnly day) => DailyPuzzles.For(day, DailyPuzzles.ChapterFor(Journey.World));
+    // Օրվա խնդիրը։ Եթե այդ օրը արդեն խաղացվել է, վերադարձնում ենք հենց այն խնդիրը, որ խաղացվել է
+    // (գլուխը կարող էր փոխվել դրանից հետո), այլապես՝ խաղացողի ընթացիկ գլխից։
+    public ChessPuzzle? DailyPuzzle(DateOnly day)
+    {
+        if (Daily.PuzzleOn(day) is int id && FindPuzzle(id) is ChessPuzzle played)
+            return played;
+
+        return DailyPuzzles.For(day, DailyPuzzles.ChapterFor(Journey.World));
+    }
+
+    private static ChessPuzzle? FindPuzzle(int id) =>
+        UniversePuzzles.IsAvailable
+            ? UniversePuzzles.Find(id)
+            : ChessUniverse.Library.Timed.TimedPuzzles.All.FirstOrDefault(puzzle => puzzle.Id == id);
 
     public ProgressStats Stats() => ProgressStats.From(_events, Today);
 
     // Պահում է միայն այն դեպքում, երբ արդյունքը լավացավ (օր. Played → Flawless)։
-    public async Task RecordDailyAsync(DateOnly day, DailyResult result)
+    // Վերադարձնում է ամսվա կնիքի նոր մակարդակը, եթե այս գրառումով այն բարձրացավ (նվերը ցույց տալու համար)։
+    public async Task<SealTier?> RecordDailyAsync(DateOnly day, DailyResult result, int? puzzleId = null)
     {
         await LoadAsync();
 
-        var daily = new DailyPlayed(day, result, DateTime.UtcNow);
+        SealTier before = Daily.Seal(day.Year, day.Month).Tier;
+
+        var daily = new DailyPlayed(day, result, DateTime.UtcNow, puzzleId);
         if (!Daily.Apply(daily))
-            return;
+            return null;
 
         _events.Add(daily);
         await _store.SaveAsync(_events);
 
         Changed?.Invoke(this, EventArgs.Empty);
+
+        SealTier after = Daily.Seal(day.Year, day.Month).Tier;
+        return after > before ? after : null;
     }
 
     // Բոլոր իրադարձությունները (պահուստի ֆայլի համար)։

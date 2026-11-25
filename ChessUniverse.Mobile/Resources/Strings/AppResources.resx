@@ -293,4 +293,205 @@
   <data name="Home_DailySolved" xml:space="preserve"><value>Solved</value></data>
   <data name="Home_DailySolvedFlawless" xml:space="preserve"><value>Solved !!</value></data>
   <data name="Home_TimedBest" xml:space="preserve"><value>Best {0}</value></data>
+  <data name="Theme_Month01" xml:space="preserve">
+    <value>Frost</value>
+  </data>
+  <data name="Theme_Month02" xml:space="preserve">
+    <value>Fog</value>
+  </data>
+  <data name="Theme_Month03" xml:space="preserve">
+    <value>Awakening</value>
+  </data>
+  <data name="Theme_Month04" xml:space="preserve">
+    <value>Rain</value>
+  </data>
+  <data name="Theme_Month05" xml:space="preserve">
+    <value>Meadow</value>
+  </data>
+  <data name="Theme_Month06" xml:space="preserve">
+    <value>Sea</value>
+  </data>
+  <data name="Theme_Month07" xml:space="preserve">
+    <value>Sand</value>
+  </data>
+  <data name="Theme_Month08" xml:space="preserve">
+    <value>Starfall</value>
+  </data>
+  <data name="Theme_Month09" xml:space="preserve">
+    <value>Grape</value>
+  </data>
+  <data name="Theme_Month10" xml:space="preserve">
+    <value>Autumn</value>
+  </data>
+  <data name="Theme_Month11" xml:space="preserve">
+    <value>Pomegranate</value>
+  </data>
+  <data name="Theme_Month12" xml:space="preserve">
+    <value>Snow</value>
+  </data>
+  <data name="Settings_MonthThemes" xml:space="preserve">
+    <value>Monthly styles</value>
+  </data>
+  <data name="Settings_MonthThemesNote" xml:space="preserve">
+    <value>Solve 20 daily puzzles in a month, and that month&apos;s style is yours for good.</value>
+  </data>
+  <data name="Settings_MonthLocked" xml:space="preserve">
+    <value>Solve {0} daily puzzles in {1} to unlock this style.</value>
+  </data>
+  <data name="Reminder_Section" xml:space="preserve">
+    <value>Reminder</value>
+  </data>
+  <data name="Reminder_Enabled" xml:space="preserve">
+    <value>Daily puzzle reminder</value>
+  </data>
+  <data name="Reminder_Time" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="Reminder_Note" xml:space="preserve">
+    <value>Only if you haven&apos;t played that day yet.</value>
+  </data>
+  <data name="Reminder_TitleFallback" xml:space="preserve">
+    <value>Today&apos;s puzzle is waiting</value>
+  </data>
+  <data name="Reminder_TextStreak" xml:space="preserve">
+    <value>🔥 {0} · {1} h left</value>
+  </data>
+  <data name="Reminder_TextNoStreak" xml:space="preserve">
+    <value>Today&apos;s puzzle is waiting. Start a new streak.</value>
+  </data>
+  <data name="Seal_Title" xml:space="preserve">
+    <value>Month seal</value>
+  </data>
+  <data name="Seal_Bronze" xml:space="preserve">
+    <value>Bronze</value>
+  </data>
+  <data name="Seal_Silver" xml:space="preserve">
+    <value>Silver</value>
+  </data>
+  <data name="Seal_Gold" xml:space="preserve">
+    <value>Gold</value>
+  </data>
+  <data name="Seal_None" xml:space="preserve">
+    <value>No seal</value>
+  </data>
+  <data name="Seal_Next" xml:space="preserve">
+    <value>{0} to go for {1}: {2}</value>
+  </data>
+  <data name="Seal_RewardBronze" xml:space="preserve">
+    <value>+1 reserve freeze</value>
+  </data>
+  <data name="Seal_RewardSilver" xml:space="preserve">
+    <value>unlocks the {0} style</value>
+  </data>
+  <data name="Seal_RewardGold" xml:space="preserve">
+    <value>gold frame for the style</value>
+  </data>
+  <data name="Seal_AllGold" xml:space="preserve">
+    <value>Gold: every day of the month is solved</value>
+  </data>
+  <data name="Seal_Past" xml:space="preserve">
+    <value>Month finished · {0}</value>
+  </data>
+  <data name="Seal_PastNone" xml:space="preserve">
+    <value>Month finished without a seal</value>
+  </data>
+  <data name="Legend_Flawless" xml:space="preserve">
+    <value>no mistakes</value>
+  </data>
+  <data name="Legend_Solved" xml:space="preserve">
+    <value>solved</value>
+  </data>
+  <data name="Legend_Frozen" xml:space="preserve">
+    <value>freeze</value>
+  </data>
+  <data name="Reserve_Title" xml:space="preserve">
+    <value>Reserve: {0} / {1}</value>
+  </data>
+  <data name="Reserve_Text" xml:space="preserve">
+    <value>From bronze seals. Used after the weekly freeze.</value>
+  </data>
+  <data name="Seals_Title" xml:space="preserve">
+    <value>Seals</value>
+  </data>
+  <data name="Seals_YearCount" xml:space="preserve">
+    <value>{0} / 12 seals</value>
+  </data>
+  <data name="Seals_Rules" xml:space="preserve">
+    <value>10 solved days: bronze (+1 reserve freeze). 20: silver (the month&apos;s style). Every day of the month: gold (gold frame).</value>
+  </data>
+  <data name="Seals_Future" xml:space="preserve">
+    <value>Not started yet. Silver unlocks the {0} style.</value>
+  </data>
+  <data name="Seals_DetailGold" xml:space="preserve">
+    <value>{0} solved days · {1} with a gold frame</value>
+  </data>
+  <data name="Seals_DetailSilver" xml:space="preserve">
+    <value>{0} solved days · unlocked {1}</value>
+  </data>
+  <data name="Seals_DetailBronze" xml:space="preserve">
+    <value>{0} solved days · +1 reserve freeze</value>
+  </data>
+  <data name="Seals_DetailNone" xml:space="preserve">
+    <value>{0} solved days. 20 days unlock {1}.</value>
+  </data>
+  <data name="DayResult_Flawless" xml:space="preserve">
+    <value>Solved without mistakes</value>
+  </data>
+  <data name="DayResult_Solved" xml:space="preserve">
+    <value>Solved</value>
+  </data>
+  <data name="DayResult_Played" xml:space="preserve">
+    <value>Played, not solved</value>
+  </data>
+  <data name="DayResult_Frozen" xml:space="preserve">
+    <value>Missed. The freeze saved your streak</value>
+  </data>
+  <data name="DayResult_Today" xml:space="preserve">
+    <value>Today&apos;s puzzle</value>
+  </data>
+  <data name="DayResult_Missed" xml:space="preserve">
+    <value>Missed</value>
+  </data>
+  <data name="Archive_Play" xml:space="preserve">
+    <value>Play</value>
+  </data>
+  <data name="Archive_Replay" xml:space="preserve">
+    <value>Play again</value>
+  </data>
+  <data name="Archive_Note" xml:space="preserve">
+    <value>Puzzles from past days don&apos;t count toward the streak or seals.</value>
+  </data>
+  <data name="Archive_Done" xml:space="preserve">
+    <value>Solved. Past days don&apos;t count toward the streak.</value>
+  </data>
+  <data name="Archive_Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Reward_Subtitle" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="Reward_ReserveTitle" xml:space="preserve">
+    <value>Reserve freeze earned</value>
+  </data>
+  <data name="Reward_ReserveText" xml:space="preserve">
+    <value>If you miss a day after the weekly freeze is used, it saves your streak. You can keep up to 2.</value>
+  </data>
+  <data name="Reward_ThemeTitle" xml:space="preserve">
+    <value>New style unlocked</value>
+  </data>
+  <data name="Reward_ThemeText" xml:space="preserve">
+    <value>It&apos;s yours for good. You can change it anytime in Settings.</value>
+  </data>
+  <data name="Reward_GoldTitle" xml:space="preserve">
+    <value>Gold seal</value>
+  </data>
+  <data name="Reward_GoldText" xml:space="preserve">
+    <value>Every day of the month is solved. The style now has a gold frame.</value>
+  </data>
+  <data name="Reward_Apply" xml:space="preserve">
+    <value>Apply now</value>
+  </data>
+  <data name="Reward_Later" xml:space="preserve">
+    <value>Later</value>
+  </data>
 </root>

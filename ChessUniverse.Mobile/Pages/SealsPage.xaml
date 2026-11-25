@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:ChessUniverse.Mobile.Localization"
+    x:Class="ChessUniverse.Mobile.Pages.SealsPage"
+    Title="{loc:Translate Seals_Title}"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{DynamicResource AppBackground}">
+
+    <!-- Տարվա 12 կնիքը (3 սյուն × 4 տող)։ Կնիքի վրա սեղմելիս ներքևի քարտը ցույց է տալիս այդ ամսվա
+         արդյունքը և ինչ է այն տվել (պահեստային սառեցում, ոճ, ոսկե շրջանակ)։ -->
+    <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="44,*,44" Padding="8,22,8,0">
+            <ContentView x:Name="BackButton" WidthRequest="40" HeightRequest="40" VerticalOptions="Center">
+                <ContentView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnBackTapped" />
+                </ContentView.GestureRecognizers>
+            </ContentView>
+            <Label Grid.Column="1" Text="{loc:Translate Seals_Title}" FontSize="19" FontAttributes="Bold"
+                   TextColor="{DynamicResource AppText}" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,18,20,32" Spacing="16" MaximumWidthRequest="480">
+                <Grid ColumnDefinitions="40,*,40">
+                    <ContentView x:Name="PrevYearButton" WidthRequest="36" HeightRequest="36">
+                        <ContentView.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnPrevYearTapped" />
+                        </ContentView.GestureRecognizers>
+                    </ContentView>
+                    <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
+                        <Label x:Name="YearLabel" FontSize="18" FontAttributes="Bold" TextColor="{DynamicResource AppText}"
+                               HorizontalTextAlignment="Center" />
+                        <Label x:Name="YearCount" FontSize="13" TextColor="{DynamicResource AppTextMuted}"
+                               HorizontalTextAlignment="Center" />
+                    </VerticalStackLayout>
+                    <ContentView x:Name="NextYearButton" Grid.Column="2" WidthRequest="36" HeightRequest="36">
+                        <ContentView.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnNextYearTapped" />
+                        </ContentView.GestureRecognizers>
+                    </ContentView>
+                </Grid>
+
+                <Grid x:Name="SealGrid" ColumnDefinitions="*,*,*" RowSpacing="18" ColumnSpacing="8" />
+
+                <Border BackgroundColor="{DynamicResource AppSurface}" StrokeThickness="0"
+                        StrokeShape="RoundRectangle 14" Padding="14">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                        <ContentView x:Name="DetailSeal" VerticalOptions="Center" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                            <Label x:Name="DetailTitle" FontSize="15" FontAttributes="Bold" TextColor="{DynamicResource AppText}" />
+                            <Label x:Name="DetailText" FontSize="13" TextColor="{DynamicResource AppTextMuted}" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+                <Label Text="{loc:Translate Seals_Rules}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" />
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

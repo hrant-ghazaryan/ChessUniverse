@@ -51,14 +51,19 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
     private int _pawnRank;
     private int _nextRank;
     private readonly DateOnly? _dailyDay;   // օրվա խնդրի օրը, կամ null սովորական խնդրի համար
+    private readonly bool _archive;         // անցած օրվա խնդիր արխիվից. ոչինչ չի գրանցվում
+    private readonly int _originalId;       // խնդրի համարը մինչև կողմի փոխակերպումը (օրվա գրառման համար)
     private bool _dailyMarked;
 
     // puzzle-ը արդեն պատրաստված է խաղացողի կողմի համար (տես PuzzleTransform.ForSide)։
     // dailyDay != null → օրվա խնդիր. զինվորի ճանապարհին չի ազդում, լուծումը գրանցվում է շարքում։
-    public PuzzleBoardViewModel(ChessPuzzle puzzle, DateOnly? dailyDay = null)
+    // archive = true → անցած օր. խաղալ կարելի է, բայց շարքում և կնիքում չի հաշվվում։
+    public PuzzleBoardViewModel(ChessPuzzle puzzle, DateOnly? dailyDay = null, bool archive = false)
     {
         _puzzle = puzzle;
         _dailyDay = dailyDay;
+        _archive = archive && dailyDay is not null;
+        _originalId = puzzle.Id;
         _session = new ChessPuzzleSession(puzzle);
         _statusMessage = _loc["Puzzle_SelectPiece"];
 
@@ -193,14 +198,19 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
 
     public bool IsDaily => _dailyDay is not null;
 
+    public bool IsArchive => _archive;
+
+    // Ամսվա կնիքի նոր մակարդակը, եթե այս լուծումը այն բարձրացրեց (նվերի էկրանի համար), այլապես null։
+    public Library.Daily.SealTier? NewSeal { get; private set; }
+
     // Օրվա խնդրում առաջին քայլը (ճիշտ թե սխալ) արդեն նշում է, որ խաղացողը այսօր մտել է խաղ։
     public async Task MarkDailyPlayedAsync()
     {
-        if (_dailyDay is not { } day || _dailyMarked)
+        if (_dailyDay is not { } day || _dailyMarked || _archive)
             return;
 
         _dailyMarked = true;
-        await _progress.RecordDailyAsync(day, DailyResult.Played);
+        await _progress.RecordDailyAsync(day, DailyResult.Played, _originalId);
     }
 
     public string FileLetter => ((char)('A' + _progress.Journey.File)).ToString();
@@ -373,7 +383,11 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
         if (_dailyDay is { } day)
         {
             bool flawless = _mistakes == 0;
-            await _progress.RecordDailyAsync(day, flawless ? DailyResult.Flawless : DailyResult.Solved);
+
+            if (_archive)
+                return _loc["Archive_Done"];
+
+            NewSeal = await _progress.RecordDailyAsync(day, flawless ? DailyResult.Flawless : DailyResult.Solved, _originalId);
 
             string days = DailyStyle.Days(_progress.Streak.Current);
             return _loc.Format(flawless ? "Daily_DoneFlawless" : "Daily_DoneSolved", days);

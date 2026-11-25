@@ -2,6 +2,7 @@ using ChessUniverse.Library.Enums;
 using ChessUniverse.Library.Progress;
 using ChessUniverse.Mobile.Progress;
 using ChessUniverse.Mobile.Controls;
+using ChessUniverse.Mobile.Daily;
 using ChessUniverse.Mobile.Localization;
 using ChessUniverse.Mobile.Settings;
 
@@ -91,7 +92,7 @@ public partial class SettingsView : ContentView, ITabView
 
     private void BuildThemeOptions()
     {
-        IReadOnlyList<BoardTheme> themes = BoardThemes.All;
+        IReadOnlyList<BoardTheme> themes = BoardThemes.Basic;
 
         for (int i = 0; i < themes.Count; i++)
         {
@@ -124,6 +125,131 @@ public partial class SettingsView : ContentView, ITabView
         }
     }
 
+    // Ամսվա ոճերը։ Քարտերը վերակառուցվում են ամեն անգամ (RefreshMonthThemes), որովհետև բաց/փակ
+    // վիճակը կախված է առաջընթացից, որը կարող է փոխվել, մինչ ներդիրը բաց չէ։
+    private void RefreshMonthThemes(AppPalette palette, BoardTheme currentTheme)
+    {
+        MonthThemeOptions.Children.Clear();
+
+        for (int i = 0; i < BoardThemes.Monthly.Count; i++)
+        {
+            BoardTheme theme = BoardThemes.Monthly[i];
+            bool unlocked = ThemeUnlocks.IsUnlocked(theme);
+            bool gold = ThemeUnlocks.IsGold(theme);
+
+            var board = MiniBoard(theme);
+            board.Opacity = unlocked ? 1 : 0.35;
+
+            View preview = gold
+                ? new Border
+                {
+                    Stroke = DailyStyle.Gold,
+                    StrokeThickness = 2,
+                    StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 4 },
+                    Padding = 2,
+                    HorizontalOptions = LayoutOptions.Center,
+                    Content = board,
+                }
+                : board;
+
+            var name = new Label
+            {
+                Text = LocalizationService.Instance[theme.NameKey],
+                FontSize = 11,
+                LineBreakMode = LineBreakMode.TailTruncation,
+                HorizontalTextAlignment = TextAlignment.Center,
+                TextColor = unlocked ? palette.Text : palette.TextMuted,
+            };
+
+            var month = new Label
+            {
+                Text = DailyStyle.MonthShort(theme.Month!.Value),
+                FontSize = 10,
+                HorizontalTextAlignment = TextAlignment.Center,
+                TextColor = palette.TextMuted,
+            };
+
+            var footer = unlocked
+                ? (View)month
+                : new HorizontalStackLayout
+                {
+                    Spacing = 3,
+                    HorizontalOptions = LayoutOptions.Center,
+                    Children = { AppIcons.Lock(palette.TextMuted, 11), month },
+                };
+
+            var card = new Border
+            {
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
+                StrokeThickness = 2,
+                Stroke = theme == currentTheme ? palette.Accent : Colors.Transparent,
+                BackgroundColor = palette.Surface,
+                Padding = new Thickness(4, 8),
+                Content = new VerticalStackLayout { Spacing = 4, Children = { preview, name, footer } },
+            };
+
+            if (unlocked)
+                AddTap(card, () => _settings.BoardTheme = theme);
+            else
+                AddLockedTap(card, theme);
+
+            MonthThemeOptions.Add(card, i % 4, i / 4);
+        }
+    }
+
+    private void AddLockedTap(View view, BoardTheme theme)
+    {
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += async (_, _) =>
+        {
+            LocalizationService loc = LocalizationService.Instance;
+            await Shell.Current.DisplayAlertAsync(
+                loc[theme.NameKey],
+                loc.Format("Settings_MonthLocked", MonthSealDays, DailyStyle.MonthName(theme.Month!.Value)),
+                loc["Common_Ok"]);
+        };
+        view.GestureRecognizers.Add(tap);
+    }
+
+    private static int MonthSealDays => Library.Daily.MonthSeal.SilverDays;
+
+    // ---------------------------------------------------------------
+    // Հիշեցում
+    // ---------------------------------------------------------------
+
+    private bool _reminderLoading;
+
+    private void RefreshReminder()
+    {
+        _reminderLoading = true;
+        ReminderService reminder = ReminderService.Instance;
+        ReminderSwitch.IsToggled = reminder.IsEnabled;
+        ReminderTime.Time = reminder.Time;
+        ReminderTimeRow.IsVisible = reminder.IsEnabled;
+        _reminderLoading = false;
+    }
+
+    private async void OnReminderToggled(object? sender, ToggledEventArgs e)
+    {
+        if (_reminderLoading)
+            return;
+
+        ReminderService.Instance.IsEnabled = e.Value;
+        ReminderTimeRow.IsVisible = e.Value;
+
+        // Միացնելիս թույլտվությունը խնդրում ենք անմիջապես (եթե դեռ չի տրվել)։
+        if (e.Value)
+            await ReminderService.Instance.RequestPermissionAsync();
+    }
+
+    private void OnReminderTimeChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (_reminderLoading || e.PropertyName != nameof(TimePicker.Time) || ReminderTime.Time is not TimeSpan time)
+            return;
+
+        ReminderService.Instance.Time = time;
+    }
+
     private void RefreshSelection()
     {
         BoardTheme currentTheme = _settings.BoardTheme;
@@ -143,6 +269,9 @@ public partial class SettingsView : ContentView, ITabView
 
         foreach (Label name in _themeNames)
             name.TextColor = palette.Text;
+
+        RefreshMonthThemes(palette, currentTheme);
+        RefreshReminder();
 
         Translate(SideNote, _settings.PlayerSide switch
         {
