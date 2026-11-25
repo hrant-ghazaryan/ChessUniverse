@@ -36,9 +36,13 @@ public partial class PuzzleBoardPage : ContentPage
     private TaskCompletionSource<PieceType?>? _promotionChoice;
     private bool _busy;
     private bool _entered;   // մուտքի անիմացիան արդեն եղել է
+    private readonly DateOnly? _dailyDay;
 
-    public PuzzleBoardPage(ChessPuzzle puzzle)
+    // dailyDay != null → օրվա խնդիր. չկան զինվորի ուղին և օգնականները (դրանք ֆայլի ճանապարհի մասն են),
+    // իսկ լուծելուց հետո «Հաջորդ»-ի փոխարեն բացվում է շարքի էջը։
+    public PuzzleBoardPage(ChessPuzzle puzzle, DateOnly? dailyDay = null)
     {
+        _dailyDay = dailyDay;
         InitializeComponent();
 
         Board.SquareTapped += OnSquareTapped;
@@ -133,9 +137,12 @@ public partial class PuzzleBoardPage : ContentPage
         // Կողմը որոշվում է ամեն խնդրի համար։ Եթե պետք է, խնդիրը փոխակերպվում է
         // մյուս կողմի համար (գույները փոխվում են, շարքերը շրջվում)։
         PieceColor playerColor = SettingsService.Instance.ResolvePlayerColor();
-        _viewModel = new PuzzleBoardViewModel(PuzzleTransform.ForSide(puzzle, playerColor));
+        _viewModel = new PuzzleBoardViewModel(PuzzleTransform.ForSide(puzzle, playerColor), _dailyDay);
         _viewModel.PropertyChanged += OnViewModelChanged;
         BindingContext = _viewModel;
+
+        if (_viewModel.IsDaily)
+            ConfigureDaily();
 
         _selected = null;
         _lastMove = _viewModel.PreviousMove;
@@ -155,6 +162,17 @@ public partial class PuzzleBoardPage : ContentPage
         UpdateTrack();
         UpdateHintButton();
         UpdateSaveButton();
+    }
+
+    // Օրվա խնդիր. ուղին և աստղադիտակը չկան, «Նորից»-ը և «Պահել»-ը կիսում են տողը երկու մասի։
+    private void ConfigureDaily()
+    {
+        Track.IsVisible = false;
+        HintButton.IsVisible = false;
+        ActionRow.ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)];
+        Grid.SetColumn(RestartButton, 0);
+        Grid.SetColumn(SaveButton, 1);
+        NextButton.Text = LocalizationService.Instance["Daily_SeeStreak"];
     }
 
     // Էջանիշ. պահված չէ → եզրագիծ (տեքստի գույնով), պահված է → լցված ոսկեգույն և թեթև ոսկեգույն ֆոն։
@@ -312,6 +330,7 @@ public partial class PuzzleBoardPage : ContentPage
 
             await Board.SlideAsync(from, to);
             MoveAttempt attempt = _viewModel.Attempt(from, to, promotion);
+            await _viewModel.MarkDailyPlayedAsync();   // սովորական խնդրում ոչինչ չի անում
 
             switch (attempt.Status)
             {
@@ -385,7 +404,7 @@ public partial class PuzzleBoardPage : ContentPage
         DoneGradeLabel.Text = _viewModel.GradeText;
         DoneGradeLabel.TextColor = GradeAccent();
         DonePawnLabel.Text = pawnText;
-        NextButton.IsVisible = ProgressService.Instance.NextPuzzle() is not null;
+        NextButton.IsVisible = _viewModel.IsDaily || ProgressService.Instance.NextPuzzle() is not null;
         // IsVisible = false չենք անում. տողը կհաներ իր տեղը, և դասավորությունը կփոխվեր։
         // Թափանցիկ ու «անզգա» տողը պահում է տեղը, դրա համար տախտակը մնում է նույն դիրքում։
         ActionRow.Opacity = 0;
@@ -781,6 +800,13 @@ public partial class PuzzleBoardPage : ContentPage
 
     private async void OnNextClicked(object? sender, EventArgs e)
     {
+        if (_viewModel.IsDaily)
+        {
+            await Navigation.PushAsync(new DailyStreakPage());
+            Navigation.RemovePage(this);
+            return;
+        }
+
         if (ProgressService.Instance.NextPuzzle() is not ChessPuzzle next)
             return;
 

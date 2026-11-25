@@ -12,7 +12,8 @@ public sealed class JsonProgressStore
 {
     private const int CurrentVersion = 1;
 
-    private static readonly JsonSerializerOptions Options = new()
+    // public է, որ պահուստի ֆայլն էլ (BackupService) իրադարձությունները նույն ձևով գրի։
+    public static readonly JsonSerializerOptions Options = new()
     {
         WriteIndented = true,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,

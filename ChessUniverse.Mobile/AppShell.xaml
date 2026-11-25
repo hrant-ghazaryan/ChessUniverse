@@ -10,7 +10,7 @@
     Shell.TitleColor="{DynamicResource AppText}">
 
     <!-- Հիմնական էջը երեք ներդիրով (աշխարհներ, գլխավոր, կարգավորումներ) և մեր սեփական ներքևի գոտով։
-         Հին տեսակների էջը (MainPage) բացվում է գլխավոր ներդիրի «Բոլոր խնդիրները» կոճակով։ -->
+         «Բոլոր խնդիրները» (WorldPuzzlesPage) բացվում է գլխավոր ներդիրի կոճակով։ -->
     <ShellContent
         ContentTemplate="{DataTemplate pages:MainTabsPage}"
         Route="MainTabsPage" />

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    xmlns:loc="clr-namespace:ChessUniverse.Mobile.Localization"
+    x:Class="ChessUniverse.Mobile.Pages.StatsPage"
+    Title="{loc:Translate Stats_Title}"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{DynamicResource AppBackground}">
+
+    <!-- Վիճակագրություն. 6 սալիկ (2 սյունակ) և «Ժամի դեմ»-ի ռեկորդները։ Պարունակությունը կոդում է։ -->
+    <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="44,*,44" Padding="8,22,8,0">
+            <ContentView x:Name="BackButton" WidthRequest="40" HeightRequest="40" VerticalOptions="Center">
+                <ContentView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnBackTapped" />
+                </ContentView.GestureRecognizers>
+            </ContentView>
+            <Label Grid.Column="1" Text="{loc:Translate Stats_Title}" FontSize="19" FontAttributes="Bold"
+                   TextColor="{DynamicResource AppText}" HorizontalTextAlignment="Center" VerticalOptions="Center" />
+        </Grid>
+
+        <ScrollView Grid.Row="1">
+            <VerticalStackLayout Padding="20,24,20,32" Spacing="12" MaximumWidthRequest="480">
+                <Grid x:Name="Tiles" ColumnDefinitions="*,*" ColumnSpacing="10" RowSpacing="10" />
+                <Label Text="{loc:Translate Stats_Timed}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" Margin="2,12,0,0" />
+                <Border BackgroundColor="{DynamicResource AppSurface}" StrokeThickness="0"
+                        StrokeShape="RoundRectangle 14" Padding="14,4">
+                    <VerticalStackLayout x:Name="TimedList" />
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+    </Grid>
+</ContentPage>

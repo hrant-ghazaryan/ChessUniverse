@@ -13,12 +13,69 @@
             Spacing="16"
             MaximumWidthRequest="480">
 
-            <!-- Դիրքը -->
-            <VerticalStackLayout Spacing="2">
-                <Label Text="{loc:Translate Home_YourPosition}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" />
-                <Label x:Name="PositionLabel" FontSize="24" FontAttributes="Bold" TextColor="{DynamicResource AppText}" />
-                <Label x:Name="StepsLabel" FontSize="13" TextColor="{DynamicResource AppTextMuted}" />
-            </VerticalStackLayout>
+            <!-- Դիրքը ձախում, աջում՝ շարքը (կրակ + թիվ) և վիճակագրության կոճակը -->
+            <Grid ColumnDefinitions="*,Auto">
+                <VerticalStackLayout Spacing="2">
+                    <Label Text="{loc:Translate Home_YourPosition}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" />
+                    <Label x:Name="PositionLabel" FontSize="24" FontAttributes="Bold" TextColor="{DynamicResource AppText}" />
+                    <Label x:Name="StepsLabel" FontSize="13" TextColor="{DynamicResource AppTextMuted}" />
+                </VerticalStackLayout>
+                <HorizontalStackLayout Grid.Column="1" Spacing="10" VerticalOptions="Start" Margin="0,4,0,0">
+                    <Border
+                        x:Name="StreakChip"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 16"
+                        Padding="10,5,12,5"
+                        HeightRequest="34">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnStreakTapped" />
+                        </Border.GestureRecognizers>
+                        <HorizontalStackLayout Spacing="5">
+                            <ContentView x:Name="StreakFlame" VerticalOptions="Center" />
+                            <Label x:Name="StreakLabel" FontSize="15" FontAttributes="Bold" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                    </Border>
+                    <Border
+                        x:Name="StatsButton"
+                        StrokeThickness="0"
+                        StrokeShape="RoundRectangle 12"
+                        BackgroundColor="{DynamicResource AppSurface}"
+                        WidthRequest="34"
+                        HeightRequest="34">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnStatsTapped" />
+                        </Border.GestureRecognizers>
+                        <ContentView x:Name="StatsIcon" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                </HorizontalStackLayout>
+            </Grid>
+
+            <!-- Օրվա խնդիրը. [մինի-տախտակ] [Օրվա խնդիր / ամսաթիվ · գլուխ / նպատակ] և կոճակ -->
+            <Border
+                x:Name="DailyCard"
+                BackgroundColor="{DynamicResource AppSurface}"
+                StrokeThickness="1"
+                StrokeShape="RoundRectangle 14"
+                Padding="12">
+                <VerticalStackLayout Spacing="12">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 4">
+                            <GraphicsView x:Name="DailyBoard" WidthRequest="76" HeightRequest="76" InputTransparent="True" />
+                        </Border>
+                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
+                            <Label Text="{loc:Translate Daily_Title}" FontSize="16" FontAttributes="Bold" TextColor="{DynamicResource AppText}" />
+                            <Label x:Name="DailyDateLabel" FontSize="12" TextColor="{DynamicResource AppTextMuted}" />
+                            <Label x:Name="DailyGoalLabel" FontSize="13" FontAttributes="Bold" />
+                        </VerticalStackLayout>
+                    </Grid>
+                    <Button
+                        x:Name="DailyButton"
+                        HeightRequest="44"
+                        CornerRadius="12"
+                        FontAttributes="Bold"
+                        Clicked="OnDailyClicked" />
+                </VerticalStackLayout>
+            </Border>
 
             <!-- Տախտակը զինվորով -->
             <controls:PawnBoardView

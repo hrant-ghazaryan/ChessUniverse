@@ -1,4 +1,6 @@
 using ChessUniverse.Library.Enums;
+using ChessUniverse.Library.Progress;
+using ChessUniverse.Mobile.Progress;
 using ChessUniverse.Mobile.Controls;
 using ChessUniverse.Mobile.Localization;
 using ChessUniverse.Mobile.Settings;
@@ -153,6 +155,64 @@ public partial class SettingsView : ContentView, ITabView
         Preview.Show(currentTheme,
             _settings.PlayerSide == PlayerSidePreference.Black ? PieceColor.Black : PieceColor.White);
     }
+
+    // ---------------------------------------------------------------
+    // Պահուստ և ուղեցույց
+    // ---------------------------------------------------------------
+
+    // Ստեղծում է ֆայլը և բացում համակարգի «Կիսվել» պատուհանը. խաղացողը ընտրում է, թե որտեղ պահի
+    // (Google Drive, Files, նամակ, …)։
+    private async void OnBackupClicked(object? sender, EventArgs e)
+    {
+        LocalizationService loc = LocalizationService.Instance;
+        string path = await BackupService.CreateFileAsync();
+
+        await Share.Default.RequestAsync(new ShareFileRequest
+        {
+            Title = loc["Backup_Save"],
+            File = new ShareFile(path, "application/json"),
+        });
+    }
+
+    // Ընտրում է ֆայլը, ստուգում այն և հարցնում հաստատում, որովհետև ընթացիկ առաջընթացը կփոխարինվի։
+    private async void OnRestoreClicked(object? sender, EventArgs e)
+    {
+        LocalizationService loc = LocalizationService.Instance;
+        Page page = Shell.Current;
+
+        FileResult? file = await FilePicker.Default.PickAsync(new PickOptions { PickerTitle = loc["Backup_Restore"] });
+        if (file is null)
+            return;
+
+        await using Stream stream = await file.OpenReadAsync();
+        BackupService.BackupFile? backup = await BackupService.ReadAsync(stream);
+
+        if (backup is null)
+        {
+            await page.DisplayAlertAsync(loc["Backup_Restore"], loc["Backup_Invalid"], loc["Common_Ok"]);
+            return;
+        }
+
+        PawnJourney fromBackup = PawnJourney.Replay(backup.Events);
+        PawnJourney current = ProgressService.Instance.Journey;
+        string message = loc.Format("Backup_Confirm",
+            Position(current), Position(fromBackup), backup.CreatedUtc.ToLocalTime().ToString("d"));
+
+        if (!await page.DisplayAlertAsync(loc["Backup_Restore"], message, loc["Backup_RestoreYes"], loc["Common_Cancel"]))
+            return;
+
+        await BackupService.RestoreAsync(backup);
+        RefreshSelection();
+        await page.DisplayAlertAsync(loc["Backup_Restore"], loc.Format("Backup_Done", Position(fromBackup)), loc["Common_Ok"]);
+    }
+
+    private static string Position(PawnJourney journey) =>
+        UniverseMap.IsWorld(journey.World)
+            ? $"{UniverseMap.SquareOf(journey.World)} · {journey.SquareName}"
+            : journey.SquareName;
+
+    private async void OnGuideClicked(object? sender, EventArgs e) =>
+        await Shell.Current.Navigation.PushAsync(new Pages.OnboardingPage(fromSettings: true));
 
     private static void SetSelected(Border button, bool selected, AppPalette palette)
     {

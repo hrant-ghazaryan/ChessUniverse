@@ -163,6 +163,28 @@ public sealed class PawnJourneyTests
     }
 
     [Fact]
+    public void HintTaken_CountsEvenIfThePuzzleIsLeftUnsolved()
+    {
+        PawnJourney journey = PawnJourney.Replay([new HintTaken(1, PieceType.Knight, T)]);
+
+        Assert.Equal(1, journey.HintsOnFile);
+        Assert.DoesNotContain(PieceType.Queen, journey.AllowedPromotions);
+    }
+
+    [Fact]
+    public void SolvingAfterRecordedHint_DoesNotCountItTwice()
+    {
+        PawnJourney journey = PawnJourney.Replay(
+        [
+            new HintTaken(1, PieceType.Knight, T),
+            new PuzzleSolved(1, SolveGrade.Assisted, T, HintsUsed: 1),
+        ]);
+
+        Assert.Equal(1, journey.HintsOnFile);
+        Assert.Equal("A3", journey.SquareName);
+    }
+
+    [Fact]
     public void QueenSkip_UsesTheQueen()
     {
         PawnJourney journey = PawnJourney.Replay([new PuzzleSkipped(1, HintsUsed: 0, T)]);

@@ -1,9 +1,11 @@
 using ChessUniverse.Library;
+using ChessUniverse.Library.Daily;
 using ChessUniverse.Library.Enums;
 using ChessUniverse.Library.Progress;
 using ChessUniverse.Library.Timed;
 using ChessUniverse.Mobile.Timed;
 using ChessUniverse.Mobile.Controls;
+using ChessUniverse.Mobile.Daily;
 using ChessUniverse.Mobile.Localization;
 using ChessUniverse.Mobile.Pages;
 using ChessUniverse.Mobile.Progress;
@@ -24,6 +26,7 @@ public partial class HomeView : ContentView, ITabView
     private readonly ProgressService _progress = ProgressService.Instance;
     private readonly List<(PieceType Piece, Border View)> _promotionChoices = [];
     private bool _busy;
+    private ChessPuzzle? _dailyPuzzle;
 
     public HomeView()
     {
@@ -84,8 +87,66 @@ public partial class HomeView : ContentView, ITabView
         TimedIcon.BackgroundColor = theme.Palette.Accent.WithAlpha(0.3f);
         TimedIcon.Content = AppIcons.Clock(theme.Palette.Text, 24);
 
+        RefreshDaily(theme);
         await Board.ShowAsync(journey, theme);
     }
+
+    // Շարքի պիտակը և օրվա խնդրի քարտը։
+    //   այսօր դեռ չի խաղացել    → «Լուծել» (լցված կոճակ)
+    //   մտել է, բայց չի լուծել  → «Շարունակել»
+    //   լուծել է                → «Քո շարքը» (եզրագծով կոճակ), քարտի եզրը՝ կրակի գույնով
+    private void RefreshDaily(BoardTheme theme)
+    {
+        LocalizationService loc = LocalizationService.Instance;
+        AppPalette palette = theme.Palette;
+        DateOnly today = ProgressService.Today;
+        DailyStreak streak = _progress.Streak;
+        DailyResult? result = _progress.Daily.ResultOn(today);
+        bool solvedToday = result is DailyResult.Solved or DailyResult.Flawless;
+
+        // Կրակը «վառ» է, երբ շարք կա. 0-ի դեպքում՝ մարած (մոխրագույն, առանց միջուկի)։
+        bool lit = streak.Current > 0;
+        StreakChip.BackgroundColor = lit ? DailyStyle.ChipBackground : palette.Surface;
+        StreakFlame.Content = AppIcons.Flame(lit ? DailyStyle.Flame : palette.TextMuted, lit ? DailyStyle.FlameCore : null, 18);
+        StreakLabel.Text = streak.Current.ToString();
+        StreakLabel.TextColor = lit ? DailyStyle.Flame : palette.TextMuted;
+        StatsIcon.Content = AppIcons.Chart(palette.Text, 20);
+
+        _dailyPuzzle = _progress.DailyPuzzle(today);
+        DailyCard.IsVisible = _dailyPuzzle is not null;
+        if (_dailyPuzzle is null)
+            return;
+
+        DailyBoard.Drawable = MiniBoardView.Drawable(_dailyPuzzle, theme);
+        DailyBoard.Invalidate();
+        DailyDateLabel.Text = loc.Format("Daily_DateChapter",
+            DailyStyle.ShortDate(today), DailyPuzzles.ChapterFor(_progress.Journey.World));
+        DailyGoalLabel.Text = PuzzleTexts.Goal(_dailyPuzzle.Category);
+        DailyGoalLabel.TextColor = DailyStyle.Gold;
+
+        DailyCard.Stroke = solvedToday ? DailyStyle.Flame : theme.Highlight;
+        DailyButton.Text = loc[solvedToday ? "Daily_SeeStreak" : result is null ? "Daily_Solve" : "Daily_Continue"];
+        DailyButton.BackgroundColor = solvedToday ? Colors.Transparent : palette.Accent;
+        DailyButton.BorderColor = solvedToday ? DailyStyle.Flame : Colors.Transparent;
+        DailyButton.BorderWidth = solvedToday ? 1 : 0;
+        DailyButton.TextColor = solvedToday ? DailyStyle.Flame : Colors.White;
+    }
+
+    private async void OnDailyClicked(object? sender, EventArgs e)
+    {
+        DailyResult? result = _progress.Daily.ResultOn(ProgressService.Today);
+
+        if (result is DailyResult.Solved or DailyResult.Flawless)
+            await Shell.Current.Navigation.PushAsync(new DailyStreakPage());
+        else if (_dailyPuzzle is not null)
+            await Shell.Current.Navigation.PushAsync(new PuzzleBoardPage(_dailyPuzzle, ProgressService.Today));
+    }
+
+    private async void OnStreakTapped(object? sender, TappedEventArgs e) =>
+        await Shell.Current.Navigation.PushAsync(new DailyStreakPage());
+
+    private async void OnStatsTapped(object? sender, TappedEventArgs e) =>
+        await Shell.Current.Navigation.PushAsync(new StatsPage());
 
     private async void OnTimedClicked(object? sender, EventArgs e) =>
         await Shell.Current.Navigation.PushAsync(new TimedWorldsPage());
@@ -191,5 +252,5 @@ public partial class HomeView : ContentView, ITabView
 
     // Հին «տեսակ → բարդություն → ցուցակ» ճանապարհը մնում է հասանելի։
     private async void OnAllPuzzlesClicked(object? sender, EventArgs e) =>
-        await Shell.Current.Navigation.PushAsync(new MainPage());
+        await Shell.Current.Navigation.PushAsync(new WorldPuzzlesPage());
 }

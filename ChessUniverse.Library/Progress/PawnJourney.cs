@@ -29,6 +29,7 @@ public sealed class PawnJourney
     private readonly List<PieceType> _promotions = [];
     private readonly List<IReadOnlyList<PieceType>> _completedWorlds = [];
     private readonly HashSet<PieceType> _usedHintPieces = [];
+    private readonly Dictionary<int, int> _recordedHints = [];   // խնդիր → արդեն հաշված օգնություններ (HintTaken)
     private PieceType? _lastPromotion;
 
     public int World { get; private set; } = 1;
@@ -101,9 +102,23 @@ public sealed class PawnJourney
         PuzzleSolved solved => ApplySolved(solved),
         PuzzleSkipped skipped => ApplySkipped(skipped),
         PawnPromoted promoted => ApplyPromoted(promoted),
-        HintTaken hint => _usedHintPieces.Add(hint.Piece),   // false, եթե արդեն օգտագործված էր
+        HintTaken hint => ApplyHint(hint),
+        DailyPlayed => false,   // օրվա խնդիրը զինվորի ճանապարհից անկախ է
         _ => throw new ArgumentOutOfRangeException(nameof(progressEvent), progressEvent, null),
     };
+
+    // Օգնությունը հաշվվում է ՎԵՐՑՆԵԼՈՒ պահին. եթե խաղացողը հետո դուրս գա խնդրից առանց լուծելու,
+    // օգնությունը միևնույն է ազդում է փոխակերպման վրա։ Վերադարձնում է false, եթե օգնականն
+    // արդեն օգտագործված էր այս ֆայլում։
+    private bool ApplyHint(HintTaken hint)
+    {
+        if (!_usedHintPieces.Add(hint.Piece))
+            return false;
+
+        HintsOnFile++;
+        _recordedHints[hint.PuzzleId] = _recordedHints.GetValueOrDefault(hint.PuzzleId) + 1;
+        return true;
+    }
 
     private bool ApplySolved(PuzzleSolved solved)
     {
@@ -111,10 +126,15 @@ public sealed class PawnJourney
         if (!_solvedPuzzles.Add(solved.PuzzleId))
             return false;
 
-        // Օգնությամբ լուծված խնդիրը հաշվվում է առնվազն որպես մեկ օգնություն
-        // (հին ֆայլերում HintsUsed դաշտը չկար, բայց Grade-ը Assisted էր)։
+        // Լուծելիս ավելացնում ենք միայն այն օգնությունները, որոնք դեռ չեն գրանցվել HintTaken-ով։
+        // Հին ֆայլերում HintTaken չկար. այնտեղ օգնությամբ լուծվածը հաշվվում է առնվազն 1 օգնություն։
         if (solved.Grade == SolveGrade.Assisted)
-            HintsOnFile += Math.Max(solved.HintsUsed, 1);
+        {
+            int recorded = _recordedHints.GetValueOrDefault(solved.PuzzleId);
+            HintsOnFile += recorded > 0
+                ? Math.Max(solved.HintsUsed - recorded, 0)
+                : Math.Max(solved.HintsUsed, 1);
+        }
 
         bool doubleStep = Rank == StartRank && solved.Grade == SolveGrade.Brilliant;
         Advance(doubleStep ? 2 : 1);
@@ -127,7 +147,8 @@ public sealed class PawnJourney
         if (!_solvedPuzzles.Add(skipped.PuzzleId))
             return false;
 
-        HintsOnFile += skipped.HintsUsed + 1;
+        int recorded = _recordedHints.GetValueOrDefault(skipped.PuzzleId);
+        HintsOnFile += Math.Max(skipped.HintsUsed - recorded, 0) + 1;
         _usedHintPieces.Add(PieceType.Queen);
         Advance(1);
         return true;

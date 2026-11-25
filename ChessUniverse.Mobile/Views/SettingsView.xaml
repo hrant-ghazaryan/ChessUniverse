@@ -48,6 +48,26 @@
                 x:Name="Preview"
                 WidthRequest="240"
                 HorizontalOptions="Center" />
+
+            <!-- Առաջընթացի պահուստ և ուղեցույց -->
+            <Label Text="{loc:Translate Backup_Section}" Style="{StaticResource SectionTitle}" />
+            <Border Style="{StaticResource OptionGroup}" Padding="12">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{loc:Translate Backup_Text}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" />
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="8">
+                        <Button Text="{loc:Translate Backup_Save}" HeightRequest="44" CornerRadius="10"
+                                BackgroundColor="{DynamicResource AppAccent}" TextColor="White" FontAttributes="Bold"
+                                Clicked="OnBackupClicked" />
+                        <Button Grid.Column="1" Text="{loc:Translate Backup_Restore}" HeightRequest="44" CornerRadius="10"
+                                BackgroundColor="Transparent" BorderColor="{DynamicResource AppAccent}" BorderWidth="1"
+                                TextColor="{DynamicResource AppText}" Clicked="OnRestoreClicked" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Button Text="{loc:Translate Guide_Open}" HeightRequest="44" CornerRadius="10" Margin="0,14,0,0"
+                    BackgroundColor="{DynamicResource AppSurface}" TextColor="{DynamicResource AppText}"
+                    Clicked="OnGuideClicked" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentView>

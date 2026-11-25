@@ -15,7 +15,20 @@ namespace ChessUniverse.Library.Progress;
 [JsonDerivedType(typeof(PuzzleSkipped), "skipped")]
 [JsonDerivedType(typeof(PawnPromoted), "promoted")]
 [JsonDerivedType(typeof(HintTaken), "hint")]
+[JsonDerivedType(typeof(DailyPlayed), "daily")]
 public abstract record ProgressEvent(DateTime AtUtc);
+
+// Օրվա խնդիրը խաղացված է (Day-ը խաղացողի տեղական օրացույցով)։ Զինվորի ճանապարհի վրա չի ազդում.
+// սրանից հաշվվում է միայն շարքը (DailyLog, DailyStreak)։ Նույն օրվա համար կարող են լինել մի քանի
+// գրառում (օր. նախ Played, հետո Solved). հաշվվում է լավագույնը։
+public sealed record DailyPlayed(DateOnly Day, DailyResult Result, DateTime AtUtc) : ProgressEvent(AtUtc);
+
+public enum DailyResult
+{
+    Played,     // խաղացողը մտավ և քայլ արեց (օրը հաշվվում է շարքում)
+    Solved,     // լուծեց, բայց սխալներով
+    Flawless,   // լուծեց առանց սխալի (օրվա նվերը)
+}
 
 // Խաղացողը վերցրեց խաղաքար-օգնություն (ձի, փիղ կամ նավակ)։ Պահվում է հենց այդ պահին, ոչ թե
 // լուծելուց հետո. այդպես խնդրից դուրս գալն ու նորից մտնելը չի «վերականգնում» օգտագործված օգնականը։

@@ -100,6 +100,7 @@
                 </Border>
                 <!-- Նորից -->
                 <Border
+                    x:Name="RestartButton"
                     Grid.Column="1"
                     HeightRequest="48"
                     StrokeThickness="0"

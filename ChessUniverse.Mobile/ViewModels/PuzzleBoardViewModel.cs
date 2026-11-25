@@ -1,8 +1,9 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using ChessUniverse.Library;
 using ChessUniverse.Library.Enums;
 using ChessUniverse.Library.Progress;
+using ChessUniverse.Mobile.Daily;
 using ChessUniverse.Mobile.Localization;
 using ChessUniverse.Mobile.Progress;
 
@@ -49,11 +50,15 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
     private string _headerWorld = string.Empty;
     private int _pawnRank;
     private int _nextRank;
+    private readonly DateOnly? _dailyDay;   // օրվա խնդրի օրը, կամ null սովորական խնդրի համար
+    private bool _dailyMarked;
 
     // puzzle-ը արդեն պատրաստված է խաղացողի կողմի համար (տես PuzzleTransform.ForSide)։
-    public PuzzleBoardViewModel(ChessPuzzle puzzle)
+    // dailyDay != null → օրվա խնդիր. զինվորի ճանապարհին չի ազդում, լուծումը գրանցվում է շարքում։
+    public PuzzleBoardViewModel(ChessPuzzle puzzle, DateOnly? dailyDay = null)
     {
         _puzzle = puzzle;
+        _dailyDay = dailyDay;
         _session = new ChessPuzzleSession(puzzle);
         _statusMessage = _loc["Puzzle_SelectPiece"];
 
@@ -146,8 +151,9 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
     };
 
     // Ինչ փոխակերպումներ կմնան ֆայլի վերջում, եթե վերցնես ևս extraHints օգնություն։
+    // Այս խնդրում արդեն վերցված օգնություններն արդեն HintsOnFile-ի մեջ են (HintTaken-ը գրանցվում է անմիջապես)։
     public IReadOnlyList<PieceType> PromotionsWith(int extraHints) =>
-        PawnJourney.PromotionsFor(_progress.Journey.HintsOnFile + _hintsUsed + (IsPractice ? 0 : extraHints));
+        PawnJourney.PromotionsFor(_progress.Journey.HintsOnFile + (IsPractice ? 0 : extraHints));
 
     public SolveGrade Grade =>
         IsAssisted ? SolveGrade.Assisted : _mistakes == 0 ? SolveGrade.Brilliant : SolveGrade.Good;
@@ -181,7 +187,21 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
         private set => SetField(ref _headerWorld, value);
     }
 
-    public string HeaderTitle => $"{_headerWorld} · {FileLetter}";
+    public string HeaderTitle => _dailyDay is { } day
+        ? _loc.Format("Daily_Header", DailyStyle.ShortDate(day))
+        : $"{_headerWorld} · {FileLetter}";
+
+    public bool IsDaily => _dailyDay is not null;
+
+    // Օրվա խնդրում առաջին քայլը (ճիշտ թե սխալ) արդեն նշում է, որ խաղացողը այսօր մտել է խաղ։
+    public async Task MarkDailyPlayedAsync()
+    {
+        if (_dailyDay is not { } day || _dailyMarked)
+            return;
+
+        _dailyMarked = true;
+        await _progress.RecordDailyAsync(day, DailyResult.Played);
+    }
 
     public string FileLetter => ((char)('A' + _progress.Journey.File)).ToString();
 
@@ -349,6 +369,16 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
     // Գրանցում է լուծումը և վերադարձնում արդյունքի տեքստը (օր. «Զինվորը քայլեց A4 → A5»)։
     public async Task<string> RecordSolveAsync()
     {
+        // Օրվա խնդիր. «նվերը» միայն առանց սխալի (Flawless), իսկ սխալներով լուծածը միայն նշում է օրը։
+        if (_dailyDay is { } day)
+        {
+            bool flawless = _mistakes == 0;
+            await _progress.RecordDailyAsync(day, flawless ? DailyResult.Flawless : DailyResult.Solved);
+
+            string days = DailyStyle.Days(_progress.Streak.Current);
+            return _loc.Format(flawless ? "Daily_DoneFlawless" : "Daily_DoneSolved", days);
+        }
+
         string before = _progress.Journey.SquareName;
         bool alreadySolved = _progress.Journey.IsSolved(_puzzle.Id);
 
@@ -379,6 +409,13 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
         string current = journey.SquareName;
         HeaderWorld = UniverseMap.SquareOf(journey.World).ToString();
         PawnRank = journey.Rank;
+
+        if (IsDaily)
+        {
+            NextRank = journey.Rank;
+            PawnText = string.Empty;
+            return;
+        }
 
         if (journey.IsSolved(_puzzle.Id))
         {

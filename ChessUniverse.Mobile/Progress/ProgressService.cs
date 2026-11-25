@@ -1,4 +1,5 @@
 using ChessUniverse.Library;
+using ChessUniverse.Library.Daily;
 using ChessUniverse.Library.Enums;
 using ChessUniverse.Library.Lichess;
 using ChessUniverse.Library.Progress;
@@ -37,6 +38,52 @@ public sealed class ProgressService
         _events.Clear();
         _events.AddRange(events);
         Journey = PawnJourney.Replay(_events);
+        Daily = DailyLog.Replay(_events);
+    }
+
+    // Օրվա խնդիրների պատմությունը (շարքի համար)։ Զինվորի ճանապարհից անկախ է։
+    public DailyLog Daily { get; private set; } = new();
+
+    // «Այսօր»-ը խաղացողի տեղական օրացույցով. նոր օրը սկսվում է նրա կեսգիշերին։
+    public static DateOnly Today => DateOnly.FromDateTime(DateTime.Now);
+
+    public DailyStreak Streak => Daily.Streak(Today);
+
+    // Այսօրվա խնդիրը՝ խաղացողի ընթացիկ գլխից։
+    public ChessPuzzle? DailyPuzzle(DateOnly day) => DailyPuzzles.For(day, DailyPuzzles.ChapterFor(Journey.World));
+
+    public ProgressStats Stats() => ProgressStats.From(_events, Today);
+
+    // Պահում է միայն այն դեպքում, երբ արդյունքը լավացավ (օր. Played → Flawless)։
+    public async Task RecordDailyAsync(DateOnly day, DailyResult result)
+    {
+        await LoadAsync();
+
+        var daily = new DailyPlayed(day, result, DateTime.UtcNow);
+        if (!Daily.Apply(daily))
+            return;
+
+        _events.Add(daily);
+        await _store.SaveAsync(_events);
+
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    // Բոլոր իրադարձությունները (պահուստի ֆայլի համար)։
+    public IReadOnlyList<ProgressEvent> Events => _events;
+
+    // Պահուստից վերականգնելիս. փոխարինում է ամբողջ պատմությունը և նորից կառուցում Journey-ն։
+    public async Task ReplaceAsync(IEnumerable<ProgressEvent> events)
+    {
+        await LoadAsync();
+
+        _events.Clear();
+        _events.AddRange(events);
+        Journey = PawnJourney.Replay(_events);
+        Daily = DailyLog.Replay(_events);
+        await _store.SaveAsync(_events);
+
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     public Task RecordSolveAsync(int puzzleId, SolveGrade grade, int hintsUsed = 0) =>

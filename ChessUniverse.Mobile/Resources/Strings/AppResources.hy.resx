@@ -234,4 +234,54 @@
   <data name="World_H5" xml:space="preserve"><value>Զոհաբերություն</value></data>
   <data name="World_H6" xml:space="preserve"><value>Խառը վերջնախաղ</value></data>
   <data name="World_H7" xml:space="preserve"><value>Ամեն ինչ միասին</value></data>
+  <data name="Common_Ok" xml:space="preserve"><value>Լավ</value></data>
+  <data name="Common_Cancel" xml:space="preserve"><value>Չեղարկել</value></data>
+  <data name="Backup_Section" xml:space="preserve"><value>Առաջընթաց</value></data>
+  <data name="Backup_Text" xml:space="preserve"><value>Պահիր առաջընթացը, պահված խնդիրները, ռեկորդները և կարգավորումները ֆայլում (Drive, Files, նամակ) և վերականգնիր հետո կամ մեկ այլ հեռախոսում։</value></data>
+  <data name="Backup_Save" xml:space="preserve"><value>Պահել</value></data>
+  <data name="Backup_Restore" xml:space="preserve"><value>Վերականգնել</value></data>
+  <data name="Backup_RestoreYes" xml:space="preserve"><value>Վերականգնել</value></data>
+  <data name="Backup_Invalid" xml:space="preserve"><value>Այս ֆայլը Chess Universe-ի պահուստ չէ կամ վնասված է։</value></data>
+  <data name="Backup_Confirm" xml:space="preserve"><value>Ընթացիկ առաջընթացը ({0}) կփոխարինվի պահուստով ({1})՝ {2}-ից։ Շարունակե՞լ։</value></data>
+  <data name="Backup_Done" xml:space="preserve"><value>Առաջընթացը վերականգնված է՝ {0}</value></data>
+  <data name="AllPuzzles_Solved" xml:space="preserve"><value>Լուծված՝ {0} / {1}</value></data>
+  <data name="Guide_Open" xml:space="preserve"><value>Ինչպես խաղալ</value></data>
+  <data name="Guide_Skip" xml:space="preserve"><value>Բաց թողնել</value></data>
+  <data name="Guide_Next" xml:space="preserve"><value>Հաջորդը</value></data>
+  <data name="Guide_Start" xml:space="preserve"><value>Սկսել խաղը</value></data>
+  <data name="Guide_1_Title" xml:space="preserve"><value>56 աշխարհ մեկ տախտակի վրա</value></data>
+  <data name="Guide_1_Text" xml:space="preserve"><value>Տիեզերքի ամեն վանդակ մի աշխարհ է՝ 48 խնդրով։ Ութ գլուխ տանում են առաջին մատերից (A) մինչև գրոսմայստերական խնդիրներ (H)։</value></data>
+  <data name="Guide_2_Title" xml:space="preserve"><value>Քո զինվորը քայլում է</value></data>
+  <data name="Guide_2_Text" xml:space="preserve"><value>Ամեն լուծված խնդիր զինվորին մեկ վանդակ առաջ է տանում։ Առաջինն առանց սխալի լուծես՝ կցատկի երկու վանդակ։ 8-րդ շարքում այն փոխակերպվում է, և սկսվում է հաջորդ գիծը։</value></data>
+  <data name="Guide_3_Title" xml:space="preserve"><value>Օգնականներ, երբ դժվար է</value></data>
+  <data name="Guide_3_Text" xml:space="preserve"><value>Սեղմիր աստղադիտակը. ձին լուսավորում է գոտին, փիղը ցույց է տալիս խաղաքարը, նավակը՝ քայլը, իսկ թագուհին բաց է թողնում խնդիրը։ Ամեն օգնական մեկ գծում մեկ անգամ է, և ամեն օգնություն սահմանափակում է փոխակերպումը։</value></data>
+  <data name="Guide_4_Title" xml:space="preserve"><value>Ժամի դեմ</value></data>
+  <data name="Guide_4_Text" xml:space="preserve"><value>Վեց աշխարհ արագ խնդիրներով՝ բլից, սանդուղք, երկու և երեք րոպե, հանկարծակի մահ։ Լուծիր որքան կարող ես և գերազանցիր քո ռեկորդը։</value></data>
+  <data name="Daily_Title" xml:space="preserve"><value>Օրվա խնդիր</value></data>
+  <data name="Daily_Header" xml:space="preserve"><value>Օրվա խնդիր · {0}</value></data>
+  <data name="Daily_DateChapter" xml:space="preserve"><value>{0} · Գլուխ {1}</value></data>
+  <data name="Daily_Solve" xml:space="preserve"><value>Լուծել</value></data>
+  <data name="Daily_Continue" xml:space="preserve"><value>Շարունակել</value></data>
+  <data name="Daily_SeeStreak" xml:space="preserve"><value>Քո շարքը</value></data>
+  <data name="Daily_SolveToday" xml:space="preserve"><value>Լուծել այսօրվա խնդիրը</value></data>
+  <data name="Daily_DoneFlawless" xml:space="preserve"><value>Առանց սխալի։ Շարք՝ {0}</value></data>
+  <data name="Daily_DoneSolved" xml:space="preserve"><value>Լուծված է սխալներով։ Շարք՝ {0}</value></data>
+  <data name="Daily_OneDay" xml:space="preserve"><value>1 օր</value></data>
+  <data name="Daily_Days" xml:space="preserve"><value>{0} օր</value></data>
+  <data name="Daily_Best" xml:space="preserve"><value>Լավագույնը՝ {0}</value></data>
+  <data name="Daily_StreakTitle" xml:space="preserve"><value>Շարք</value></data>
+  <data name="Daily_FreezeReady" xml:space="preserve"><value>Սառեցումը պատրաստ է</value></data>
+  <data name="Daily_FreezeReadyText" xml:space="preserve"><value>Եթե այս շաբաթ մեկ օր բաց թողնես, շարքը չի կոտրվի։</value></data>
+  <data name="Daily_FreezeUsed" xml:space="preserve"><value>Սառեցումն օգտագործված է</value></data>
+  <data name="Daily_FreezeUsedText" xml:space="preserve"><value>Բաց թողած օրը ({0}) փրկվեց։ Հաջորդ սառեցումը՝ երկուշաբթի։</value></data>
+  <data name="Daily_FreezeNextMonday" xml:space="preserve"><value>Հաջորդ սառեցումը՝ երկուշաբթի։</value></data>
+  <data name="Daily_NextIn" xml:space="preserve"><value>Նոր խնդիր՝ {0} ժ {1} ր հետո</value></data>
+  <data name="Stats_Title" xml:space="preserve"><value>Վիճակագրություն</value></data>
+  <data name="Stats_Solved" xml:space="preserve"><value>Լուծված</value></data>
+  <data name="Stats_Brilliant" xml:space="preserve"><value>Փայլուն</value></data>
+  <data name="Stats_StreakNow" xml:space="preserve"><value>Ընթացիկ շարք</value></data>
+  <data name="Stats_Longest" xml:space="preserve"><value>Ամենաերկար շարք</value></data>
+  <data name="Stats_DailyDays" xml:space="preserve"><value>Օրվա խնդիրներ</value></data>
+  <data name="Stats_DailyFlawless" xml:space="preserve"><value>Առանց սխալի</value></data>
+  <data name="Stats_Timed" xml:space="preserve"><value>Ժամի դեմ · ռեկորդներ</value></data>
 </root>

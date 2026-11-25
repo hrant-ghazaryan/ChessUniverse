@@ -62,7 +62,61 @@ public static class AppIcons
     // Փոքր «աստիճան» (խնդիրները բարդանում են)
     private const string StepData = "M1,12 L5,12 L5,8.5 L9,8.5 L9,5 L13,5 L13,1.5 L15,1.5";
 
+    // Կրակ (օրվա շարք). լցված բոց և ներսում փոքր լեզվակ
+    private const string FlameData =
+        "M12,2 C12.8,5.6 16.4,7.8 18,11.6 C19.8,16 17,21.5 12,21.5 C7,21.5 4.4,17.6 5.4,13.4 " +
+        "C6,10.8 8,9.6 8.6,7 C10.2,8.6 10.9,10.4 10.6,12.6 C12.4,10.8 13,6.6 12,2 Z";
+    private const string FlameCoreData =
+        "M12,13 C13.6,14.6 14.6,16 14.2,17.8 C13.9,19.2 12.9,20 12,20 C10.6,20 9.6,18.8 9.9,17.3 C10.1,16.1 11.2,15.1 12,13 Z";
+
+    // Ձյան փաթիլ (սառեցում). երեք գիծ և ծայրերին փոքր ճյուղեր
+    private const string SnowflakeData =
+        "M12,2.5 L12,21.5 M3.8,7.2 L20.2,16.8 M3.8,16.8 L20.2,7.2 " +
+        "M9.6,4.2 L12,6.4 L14.4,4.2 M9.6,19.8 L12,17.6 L14.4,19.8 " +
+        "M4.3,10.4 L7.4,9.4 L6.7,6.2 M19.7,13.6 L16.6,14.6 L17.3,17.8 " +
+        "M4.3,13.6 L7.4,14.6 L6.7,17.8 M19.7,10.4 L16.6,9.4 L17.3,6.2";
+
+    // Վիճակագրություն. երեք սյուն և հիմք
+    private const string ChartData = "M3.5,20.5 L20.5,20.5 M7,17 L7,11 M12,17 L12,5 M17,17 L17,13.5";
+
     private static readonly string GearData = BuildGear();
+
+    // Կրակ. լցված բոց (color) և բաց միջուկ (core)։ Երկու մասը նկարվում են նույն GraphicsView-ում,
+    // որ Android-ում իրարից չշեղվեն (ինչպես սրտի դեպքում)։ core = null → առանց միջուկի (մարած կրակ)։
+    public static View Flame(Color color, Color? core, double size) => new GraphicsView
+    {
+        Drawable = new FlameDrawable(color, core),
+        WidthRequest = size,
+        HeightRequest = size,
+        BackgroundColor = Colors.Transparent,
+        InputTransparent = true,
+    };
+
+    private sealed class FlameDrawable(Color color, Color? core) : IDrawable
+    {
+        private static readonly PathF Outer = PathBuilder.Build(FlameData);
+        private static readonly PathF Inner = PathBuilder.Build(FlameCoreData);
+
+        public void Draw(ICanvas canvas, RectF dirtyRect)
+        {
+            canvas.SaveState();
+            canvas.Scale(dirtyRect.Width / 24f, dirtyRect.Height / 24f);
+            canvas.FillColor = color;
+            canvas.FillPath(Outer);
+
+            if (core is not null)
+            {
+                canvas.FillColor = core;
+                canvas.FillPath(Inner);
+            }
+
+            canvas.RestoreState();
+        }
+    }
+
+    public static Path Snowflake(Color color, double size) => Outline(SnowflakeData, color, size);
+
+    public static Path Chart(Color color, double size) => Outline(ChartData, color, size);
 
     public static Path Map(Color color, double size) => Outline(MapData, color, size);
 

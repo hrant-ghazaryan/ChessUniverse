@@ -20,12 +20,15 @@ public static class MiniBoardView
         InputTransparent = true,
         Content = new GraphicsView
         {
-            Drawable = new MiniBoardDrawable(puzzle, theme),
+            Drawable = Drawable(puzzle, theme),
             WidthRequest = size,
             HeightRequest = size,
             InputTransparent = true,
         },
     };
+
+    // Միայն նկարողը (ցանկերի համար, որտեղ GraphicsView-ը ստեղծվում է ցանկի ձևանմուշում)։
+    public static IDrawable Drawable(ChessPuzzle puzzle, BoardTheme theme) => new MiniBoardDrawable(puzzle, theme);
 
     private sealed class MiniBoardDrawable(ChessPuzzle puzzle, BoardTheme theme) : IDrawable
     {

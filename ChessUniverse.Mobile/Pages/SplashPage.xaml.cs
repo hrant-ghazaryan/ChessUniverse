@@ -131,6 +131,7 @@ public partial class SplashPage : ContentPage
 
         // Փոխարինում ենք պատուհանի ամբողջ էջը՝ դեպի հիմնական նավիգացիա (AppShell)։
         // Այդպես «հետ» կոճակով այլևս չենք վերադառնա մեկնարկային էջ։
-        Window.Page = new AppShell();
+        // Առաջին անգամ նախ ցույց ենք տալիս ուղեցույցը (այն ավարտելիս ինքը կբացի AppShell-ը)։
+        Window.Page = OnboardingPage.IsDone ? new AppShell() : new OnboardingPage();
     }
 }
