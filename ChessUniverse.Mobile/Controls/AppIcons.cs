@@ -41,6 +41,8 @@ public static class AppIcons
     // Անկյուններ ‹ › (ամիսների միջև անցնելու համար)
     private const string ChevronLeftData = "M15,5 L8,12 L15,19";
     private const string ChevronRightData = "M9,5 L16,12 L9,19";
+    private const string ChevronDownData = "M5,9 L12,16 L19,9";
+    private const string ChevronUpData = "M5,15 L12,8 L19,15";
 
     // «Նորից». գրեթե լրիվ շրջան (աղեղ) և սլաքի գլուխ վերևի ծայրին
     private const string RestartData = "M19.5,9 A8,8 0 1 0 20,13 M20,4 L19.5,9 L14.5,8.5";
@@ -130,6 +132,10 @@ public static class AppIcons
     public static Path ChevronLeft(Color color, double size) => Outline(ChevronLeftData, color, size);
 
     public static Path ChevronRight(Color color, double size) => Outline(ChevronRightData, color, size);
+
+    public static Path ChevronDown(Color color, double size) => Outline(ChevronDownData, color, size);
+
+    public static Path ChevronUp(Color color, double size) => Outline(ChevronUpData, color, size);
 
     public static Path Bolt(Color color, double size) => Outline(BoltData, color, size);
 

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="ChessUniverse.Mobile.Pages.PuzzleTypePage"
+    Shell.NavBarIsVisible="False"
+    BackgroundColor="{DynamicResource AppBackground}">
+
+    <!-- Մեկ տեսակի խնդիրները (օր. «Պատառաքաղ» կամ «Մատ 1 քայլում»)։ Ցանկը խմբավորված է ըստ աշխարհի.
+         մեկ աշխարհով տեսակում մեկ խումբ է, «Մատ 1 քայլում»-ում՝ յոթը (A2…A8)։
+         CollectionView-ը նկարում է միայն երևացող տողերը, դրա համար 336 խնդիրն էլ արագ է։ -->
+    <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="44,*,Auto" ColumnSpacing="6" Padding="8,22,16,8">
+            <ContentView x:Name="BackButton" WidthRequest="40" HeightRequest="40" VerticalOptions="Center">
+                <ContentView.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnBackTapped" />
+                </ContentView.GestureRecognizers>
+            </ContentView>
+            <Label x:Name="TitleLabel" Grid.Column="1" FontSize="19" FontAttributes="Bold"
+                   TextColor="{DynamicResource AppText}" VerticalOptions="Center" LineBreakMode="TailTruncation" />
+            <Label x:Name="CountLabel" Grid.Column="2" FontSize="14"
+                   TextColor="{DynamicResource AppTextMuted}" VerticalOptions="Center" />
+        </Grid>
+
+        <CollectionView x:Name="PuzzleList" Grid.Row="1" IsGrouped="True" SelectionMode="Single"
+                        SelectionChanged="OnPuzzleSelected" Margin="16,0" />
+    </Grid>
+</ContentPage>

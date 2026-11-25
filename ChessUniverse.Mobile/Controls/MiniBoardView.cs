@@ -30,6 +30,10 @@ public static class MiniBoardView
     // Միայն նկարողը (ցանկերի համար, որտեղ GraphicsView-ը ստեղծվում է ցանկի ձևանմուշում)։
     public static IDrawable Drawable(ChessPuzzle puzzle, BoardTheme theme) => new MiniBoardDrawable(puzzle, theme);
 
+    // Մեկ խաղաքար վանդակի մեջ՝ նույն ոճով (մոտիվների դիագրամներն էլ են օգտագործում)։
+    public static void DrawPiece(ICanvas canvas, PieceType type, PieceColor color, RectF square) =>
+        MiniBoardDrawable.DrawPiece(canvas, type, color, square);
+
     private sealed class MiniBoardDrawable(ChessPuzzle puzzle, BoardTheme theme) : IDrawable
     {
         public void Draw(ICanvas canvas, RectF rect)
@@ -49,34 +53,34 @@ public static class MiniBoardView
                     canvas.FillRectangle(square);
 
                     if (puzzle.InitialBoard[row, col] is Piece piece)
-                        DrawPiece(canvas, piece, square);
+                        DrawPiece(canvas, piece.Type, piece.Color, square);
                 }
             }
         }
 
         // Խաղաքարը նույն ձևով, ինչ PieceViews-ում. սևը՝ լցված նշան, սպիտակը՝ սպիտակ մարմին և
         // մուգ ուրվագիծ, իսկ զինվորը՝ պարզ ձևերով (♟ նշանը Android-ում էմոջի է և սև)։
-        private static void DrawPiece(ICanvas canvas, Piece piece, RectF square)
+        internal static void DrawPiece(ICanvas canvas, PieceType type, PieceColor color, RectF square)
         {
-            if (piece.Type == PieceType.Pawn)
+            if (type == PieceType.Pawn)
             {
-                DrawPawn(canvas, piece.Color, square);
+                DrawPawn(canvas, color, square);
                 return;
             }
 
             canvas.FontSize = square.Height * 0.78f;
 
-            if (piece.Color == PieceColor.Black)
+            if (color == PieceColor.Black)
             {
                 canvas.FontColor = PieceViews.Ink;
-                canvas.DrawString(Filled(piece.Type), square, HorizontalAlignment.Center, VerticalAlignment.Center);
+                canvas.DrawString(Filled(type), square, HorizontalAlignment.Center, VerticalAlignment.Center);
                 return;
             }
 
             canvas.FontColor = Colors.White;
-            canvas.DrawString(Filled(piece.Type), square, HorizontalAlignment.Center, VerticalAlignment.Center);
+            canvas.DrawString(Filled(type), square, HorizontalAlignment.Center, VerticalAlignment.Center);
             canvas.FontColor = PieceViews.Ink;
-            canvas.DrawString(Outline(piece.Type), square, HorizontalAlignment.Center, VerticalAlignment.Center);
+            canvas.DrawString(Outline(type), square, HorizontalAlignment.Center, VerticalAlignment.Center);
         }
 
         // Գլուխ (շրջան), մարմին (սեղան) և հիմք (ուղղանկյուն)՝ վանդակի համեմատական չափերով։

@@ -28,6 +28,7 @@ public partial class WorldsView : ContentView, ITabView
     private static readonly Color SavedGold = Color.FromArgb("#FAC775");
 
     private int? _sheetWorld;
+    private bool _showTypes;   // «Տեսակներ» ընտրված է (քարտեզի փոխարեն)
 
     // «Մտնել»-ից հետո. MainTabsPage-ը բացում է գլխավոր ներդիրը, որտեղ ընթացիկ աշխարհի տախտակն է։
     public event EventHandler? EnterWorldRequested;
@@ -41,6 +42,54 @@ public partial class WorldsView : ContentView, ITabView
             RatingScale.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
             RatingScale.Add(new BoxView { Color = ChapterColors.Background(file) }, file, 0);
         }
+    }
+
+    // «Քարտեզ | Տեսակներ» կոճակները. ընտրվածը՝ հիմնական գույնով։
+    private void UpdateModeSwitch()
+    {
+        AppPalette palette = SettingsService.Instance.BoardTheme.Palette;
+        LocalizationService loc = LocalizationService.Instance;
+
+        ModeSwitch.Children.Clear();
+        ModeSwitch.Add(ModeButton(loc["Universe_TabMap"], !_showTypes, palette, false), 0, 0);
+        ModeSwitch.Add(ModeButton(loc["Universe_TabTypes"], _showTypes, palette, true), 1, 0);
+
+        MapContent.IsVisible = !_showTypes;
+        TypesContent.IsVisible = _showTypes;
+    }
+
+    private Border ModeButton(string text, bool selected, AppPalette palette, bool types)
+    {
+        var button = new Border
+        {
+            BackgroundColor = selected ? palette.Accent : Colors.Transparent,
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 9 },
+            Padding = new Thickness(0, 8),
+            Content = new Label
+            {
+                Text = text,
+                FontSize = 14,
+                FontAttributes = selected ? FontAttributes.Bold : FontAttributes.None,
+                TextColor = selected ? Colors.White : palette.TextMuted,
+                HorizontalOptions = LayoutOptions.Center,
+            },
+        };
+
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += async (_, _) =>
+        {
+            if (_showTypes == types)
+                return;
+
+            _showTypes = types;
+            await HideSheetAsync();
+            if (types)
+                TypesContent.Refresh();
+            UpdateModeSwitch();
+        };
+        button.GestureRecognizers.Add(tap);
+        return button;
     }
 
     // Ընթացիկ գլխի քարտը.
@@ -138,6 +187,12 @@ public partial class WorldsView : ContentView, ITabView
 
         UpdateSaved();
         UpdateChapterCard(journey);
+        UpdateModeSwitch();
+
+        // Տեսակների ցանկը կախված է առաջընթացից. թարմացնում ենք, եթե այն է երևում։
+        if (_showTypes)
+            TypesContent.Refresh();
+
         await Board.ShowAsync(journey.World, SettingsService.Instance.BoardTheme);
     }
 

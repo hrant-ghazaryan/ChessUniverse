@@ -501,4 +501,49 @@
   <data name="Reminder_ExactText" xml:space="preserve">
     <value>Որ հիշեցումը գա ճիշտ {0}-ին, Android-ին պետք է քո թույլտվությունը։ Առանց դրա այն կարող է ուշանալ մինչև մեկ ժամ։</value>
   </data>
+  <data name="Universe_TabMap" xml:space="preserve">
+    <value>Քարտեզ</value>
+  </data>
+  <data name="Universe_TabTypes" xml:space="preserve">
+    <value>Տեսակներ</value>
+  </data>
+  <data name="Types_MatesByMoves" xml:space="preserve">
+    <value>Մատ ըստ քայլերի</value>
+  </data>
+  <data name="Types_MatePatterns" xml:space="preserve">
+    <value>Մատի ձևեր</value>
+  </data>
+  <data name="Types_Tactics" xml:space="preserve">
+    <value>Տակտիկա</value>
+  </data>
+  <data name="Types_Endgame" xml:space="preserve">
+    <value>Վերջնախաղ</value>
+  </data>
+  <data name="Types_Mate1" xml:space="preserve">
+    <value>Մատ 1 քայլում</value>
+  </data>
+  <data name="Types_Mate2" xml:space="preserve">
+    <value>Մատ 2 քայլում</value>
+  </data>
+  <data name="Types_Mate3" xml:space="preserve">
+    <value>Մատ 3 քայլում</value>
+  </data>
+  <data name="Types_Mate4" xml:space="preserve">
+    <value>Մատ 4+ քայլում</value>
+  </data>
+  <data name="Types_GroupInfo" xml:space="preserve">
+    <value>{0}–{1} · {2} թեմա</value>
+  </data>
+  <data name="Types_Puzzles" xml:space="preserve">
+    <value>{0} խնդիր</value>
+  </data>
+  <data name="Types_Next" xml:space="preserve">
+    <value>Հաջորդը</value>
+  </data>
+  <data name="Types_LockedText" xml:space="preserve">
+    <value>Այս խնդիրները կբացվեն, երբ զինվորը հասնի {0} աշխարհ։</value>
+  </data>
+  <data name="Types_LockedShort" xml:space="preserve">
+    <value>Կբացվի {0} աշխարհում</value>
+  </data>
 </root>

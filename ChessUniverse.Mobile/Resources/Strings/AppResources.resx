@@ -506,4 +506,49 @@
   <data name="Reminder_ExactText" xml:space="preserve">
     <value>To send the reminder exactly at {0}, Android needs your permission. Without it, it may arrive up to an hour later.</value>
   </data>
+  <data name="Universe_TabMap" xml:space="preserve">
+    <value>Map</value>
+  </data>
+  <data name="Universe_TabTypes" xml:space="preserve">
+    <value>Types</value>
+  </data>
+  <data name="Types_MatesByMoves" xml:space="preserve">
+    <value>Mate by moves</value>
+  </data>
+  <data name="Types_MatePatterns" xml:space="preserve">
+    <value>Mate patterns</value>
+  </data>
+  <data name="Types_Tactics" xml:space="preserve">
+    <value>Tactics</value>
+  </data>
+  <data name="Types_Endgame" xml:space="preserve">
+    <value>Endgame</value>
+  </data>
+  <data name="Types_Mate1" xml:space="preserve">
+    <value>Mate in 1</value>
+  </data>
+  <data name="Types_Mate2" xml:space="preserve">
+    <value>Mate in 2</value>
+  </data>
+  <data name="Types_Mate3" xml:space="preserve">
+    <value>Mate in 3</value>
+  </data>
+  <data name="Types_Mate4" xml:space="preserve">
+    <value>Mate in 4+</value>
+  </data>
+  <data name="Types_GroupInfo" xml:space="preserve">
+    <value>{0}–{1} · {2} themes</value>
+  </data>
+  <data name="Types_Puzzles" xml:space="preserve">
+    <value>{0} puzzles</value>
+  </data>
+  <data name="Types_Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="Types_LockedText" xml:space="preserve">
+    <value>These puzzles open when your pawn reaches world {0}.</value>
+  </data>
+  <data name="Types_LockedShort" xml:space="preserve">
+    <value>Opens at {0}</value>
+  </data>
 </root>
