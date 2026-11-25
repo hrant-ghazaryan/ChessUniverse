@@ -6,4 +6,6 @@
 	<!-- Օրվա խնդրի հիշեցում. ծանուցում (Android 13+) և վերագործարկումից հետո նորից պլանավորել -->
 	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 	<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+	<!-- Հիշեցումը ճիշտ ընտրված ժամին (Android 12+). 14+-ում խաղացողը միացնում է կարգավորումներում -->
+	<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 </manifest>

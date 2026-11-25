@@ -489,4 +489,16 @@
   <data name="Reward_Later" xml:space="preserve">
     <value>Հետո</value>
   </data>
+  <data name="Reminder_ExactNote" xml:space="preserve">
+    <value>Առանց ճշգրիտ ժամի Android-ը հիշեցումը կարող է ուշացնել մինչև մեկ ժամ։</value>
+  </data>
+  <data name="Reminder_ExactAllow" xml:space="preserve">
+    <value>Թույլ տալ ճշգրիտ ժամը</value>
+  </data>
+  <data name="Reminder_ExactTitle" xml:space="preserve">
+    <value>Հիշեցնե՞լ ճիշտ ժամին</value>
+  </data>
+  <data name="Reminder_ExactText" xml:space="preserve">
+    <value>Որ հիշեցումը գա ճիշտ {0}-ին, Android-ին պետք է քո թույլտվությունը։ Առանց դրա այն կարող է ուշանալ մինչև մեկ ժամ։</value>
+  </data>
 </root>

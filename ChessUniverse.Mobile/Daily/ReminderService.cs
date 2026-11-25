@@ -10,6 +10,10 @@ namespace ChessUniverse.Mobile.Daily;
 
 // Օրվա խնդրի հիշեցումը (տեղային ծանուցում, ինտերնետ պետք չէ)։
 //
+// Ծանուցումը գալիս է ճիշտ ընտրված ժամին, եթե Android-ը թույլ է տալիս ճշգրիտ զարթուցիչ (IsExact).
+// Android 12–13-ում այն լռելյայն թույլատրված է, իսկ 14+-ում խաղացողը պետք է ինքը միացնի
+// համակարգի կարգավորումներում։ Առանց դրա ծանուցումը կարող է ուշանալ մինչև մեկ ժամ։
+//
 // Միշտ պլանավորված է ՄԵԿ ծանուցում՝ հաջորդ «հիշեցման պահը».
 //   - եթե այսօր դեռ չի խաղացել, և ժամը դեռ չի եկել → այսօր, ընտրված ժամին;
 //   - այլապես → վաղը, նույն ժամին։
@@ -65,7 +69,24 @@ public sealed class ReminderService
         return RescheduleAsync();
     }
 
-    // Առաջին լուծված օրվա խնդրից հետո մեկ անգամ։
+    // Ճշգրիտ ժամ։ Առանց թույլտվության Android-ը ծանուցումը կարող է ուշացնել մինչև մեկ ժամ։
+    public bool IsExact => PlatformScheduler?.IsExact ?? true;
+
+    public void OpenExactSettings() => PlatformScheduler?.OpenExactSettings();
+
+    // Կարգավորումների էջը լսում է սա, որ «Թույլ տալ ճշգրիտ ժամը» տողը թարմանա։
+    public event EventHandler? StateChanged;
+
+    // Ծրագիրը նորից առջևում է (օր. խաղացողը վերադարձավ համակարգի կարգավորումներից, որտեղ
+    // թույլ տվեց ճշգրիտ ժամը)։ Նորից պլանավորում ենք, որ նոր թույլտվությունը անմիջապես կիրառվի։
+    public async Task OnResumedAsync()
+    {
+        await RescheduleAsync();
+        StateChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    // Առաջին լուծված օրվա խնդրից հետո մեկ անգամ. նախ ծանուցումների թույլտվությունը, հետո (եթե պետք է)
+    // բացատրում ենք, թե ինչու է պետք ճշգրիտ ժամը, և առաջարկում բացել համակարգի էկրանը։
     public async Task AskPermissionOnceAsync()
     {
         if (_preferences.Get(AskedKey, false) || !IsEnabled)
@@ -73,6 +94,27 @@ public sealed class ReminderService
 
         _preferences.Set(AskedKey, true);
         await RequestPermissionAsync();
+
+        if (IsExact || !await NotificationsAllowedAsync() || Shell.Current is not Page page)
+            return;
+
+        LocalizationService loc = LocalizationService.Instance;
+        string time = DateTime.Today.Add(Time).ToString("HH:mm");
+        if (await page.DisplayAlertAsync(loc["Reminder_ExactTitle"], loc.Format("Reminder_ExactText", time),
+                loc["Reminder_ExactAllow"], loc["Reward_Later"]))
+            OpenExactSettings();
+    }
+
+    private static async Task<bool> NotificationsAllowedAsync()
+    {
+        try
+        {
+            return await Permissions.CheckStatusAsync<Permissions.PostNotifications>() == PermissionStatus.Granted;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
     }
 
     public async Task RequestPermissionAsync()
@@ -163,4 +205,10 @@ public interface IReminderScheduler
     void Schedule(DateTime at, string title, string text, string? imagePath);
 
     void Cancel();
+
+    // Կարո՞ղ է ծանուցումը գալ ճիշտ նշված պահին (Android 12+-ում պետք է «ճշգրիտ զարթուցիչի» թույլտվություն)։
+    bool IsExact { get; }
+
+    // Բացում է համակարգի էկրանը, որտեղ խաղացողը տալիս է այդ թույլտվությունը։
+    void OpenExactSettings();
 }

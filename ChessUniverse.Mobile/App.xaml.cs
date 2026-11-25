@@ -19,7 +19,13 @@ namespace ChessUniverse.Mobile
         protected override Window CreateWindow(IActivationState? activationState)
         {
             // Առաջինը ցույց ենք տալիս մեկնարկային էջը. «Սկսել»-ից հետո այն փոխարինվում է AppShell-ով։
-            return new Window(new Pages.SplashPage());
+            var window = new Window(new Pages.SplashPage());
+
+            // Ծրագիրը նորից առջևում է (օր. վերադարձ համակարգի կարգավորումներից). հիշեցումը նորից
+            // պլանավորվում է, որ նոր թույլտվությունները (ճշգրիտ ժամ, ծանուցումներ) անմիջապես կիրառվեն։
+            window.Resumed += async (_, _) => await Daily.ReminderService.Instance.OnResumedAsync();
+
+            return window;
         }
     }
 }
