@@ -2,20 +2,23 @@
 using ChessUniverse.Library.Enums;
 using ChessUniverse.Library.Progress;
 using ChessUniverse.Mobile.Settings;
+using ChessUniverse.Mobile.Universe;
 using Microsoft.Maui.Controls.Shapes;
 
 namespace ChessUniverse.Mobile.Controls;
 
-// Տիեզերքի մեծ տախտակը. ամեն վանդակում իր կոորդինատն է (A2, C4...), իսկ վանդակը մի աշխարհ է։
-//   անցած   — ոսկեգույն շերտ;
+// Տիեզերքի մեծ տախտակը (8 × 7). ամեն վանդակ մի աշխարհ է՝ իր կոորդինատով (A2, C4...),
+// ներկված իր գլխի գույնով (ChapterColors), իսկ 8-րդ շարքում՝ ★ (գլխի եզրափակիչ)։
+//   անցած   — փոքր ✓ անկյունում;
 //   ընթացիկ — զինվորը կանգնած է այնտեղ;
 //   փակված  — կոորդինատը թույլ է երևում։
-// 1-ին շարքը աշխարհ չէ, դրա համար մուգ է և հպում չի ընդունում։
+// 1-ին շարքը աշխարհ չէ, դրա համար չի նկարվում։
 //
 // Control-ը ինքը ոչինչ չի բացում. հպման դեպքում հայտնում է WorldTapped-ով, իսկ էջը որոշում է, թե ինչ անել։
 public sealed class UniverseBoardView : ContentView
 {
     private const uint StepMs = 110;
+    private const int Rows = 7;              // շարքեր 8…2 (UniverseMap-ի Row 0…6)
     private const int MaxAnimatedSteps = 14;   // երկար ճանապարհի դեպքում անիմացիայով ցույց ենք տալիս միայն վերջին քայլերը
 
     private readonly Grid _squares = new() { RowSpacing = 0, ColumnSpacing = 0 };
@@ -36,7 +39,7 @@ public sealed class UniverseBoardView : ContentView
     };
 
     // Ամեն աշխարհի համար պահում ենք այն երկու View-ն, որոնք փոխվում են վիճակի հետ։
-    private readonly Dictionary<int, (BoxView Done, Label Coordinate)> _worlds = [];
+    private readonly Dictionary<int, (View Done, Label Coordinate)> _worlds = [];
     private readonly Dictionary<int, View> _ribbons = [];
 
     // Աշխարհներ, որտեղ պահված խնդիր կա. դրանց վանդակի անկյունում ոսկեգույն ժապավեն է։
@@ -54,11 +57,11 @@ public sealed class UniverseBoardView : ContentView
 
     public UniverseBoardView()
     {
+        // 8 սյունակ (գլուխներ A…H) և 7 շարք (8…2). 1-ին շարքը աշխարհ չէ, դրա համար չենք նկարում։
         for (int i = 0; i < 8; i++)
-        {
-            _squares.RowDefinitions.Add(new RowDefinition(GridLength.Star));
             _squares.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-        }
+        for (int i = 0; i < Rows; i++)
+            _squares.RowDefinitions.Add(new RowDefinition(GridLength.Star));
 
         // Երեք շերտ իրար վրա. վանդակներ, ընտրության շրջանակ, զինվոր։
         _board = new Grid { Children = { _squares, _selection, _pawn } };
@@ -152,7 +155,8 @@ public sealed class UniverseBoardView : ContentView
         PiecePosition square = UniverseMap.SquareOf(world);
         double boardSize = _frame.Width;
         double cell = boardSize / 8;
-        double startCenter = boardSize / 2;
+        double startCenterX = boardSize / 2;
+        double startCenterY = _frame.Height / 2;      // տախտակը 8 × 7 է, ոչ քառակուսի
         double targetX = (square.Col + 0.5) * cell;   // վանդակի կենտրոնը
         double targetY = (square.Row + 0.5) * cell;
 
@@ -160,8 +164,8 @@ public sealed class UniverseBoardView : ContentView
         var zoom = new Animation(v =>
         {
             double move = 1 - Math.Pow(1 - v, 3);
-            double centerX = startCenter + move * (targetX - startCenter);
-            double centerY = startCenter + move * (targetY - startCenter);
+            double centerX = startCenterX + move * (targetX - startCenterX);
+            double centerY = startCenterY + move * (targetY - startCenterY);
 
             double size = boardSize * Math.Pow(cell / boardSize, v);
             double scale = boardSize / size;
@@ -207,8 +211,9 @@ public sealed class UniverseBoardView : ContentView
     {
         base.OnSizeAllocated(width, height);
 
-        if (width > 0 && Math.Abs(HeightRequest - width) > 0.5)
-            HeightRequest = width;
+        // Վանդակները քառակուսի են. 8 սյունակ × 7 շարք։
+        if (width > 0 && Math.Abs(HeightRequest - width * Rows / 8) > 0.5)
+            HeightRequest = width * Rows / 8;
 
         if (width <= 0)
             return;
@@ -244,7 +249,7 @@ public sealed class UniverseBoardView : ContentView
             _worlds.Clear();
             _ribbons.Clear();
 
-            for (int row = 0; row < 8; row++)
+            for (int row = 0; row < Rows; row++)
             {
                 for (int col = 0; col < 8; col++)
                     _squares.Add(Square(new PiecePosition(row, col)), col, row);
@@ -270,35 +275,48 @@ public sealed class UniverseBoardView : ContentView
         _shownWorld = _current;
     }
 
+    // Վանդակի գույնը գլխինն է (ֆայլ A…H), ոչ թե շախմատային. բացից մուգ՝ վարկանիշի աճով։
+    // 8-րդ շարքը (գլխի եզրափակիչը) կոորդինատի փոխարեն ★ ունի։
     private View Square(PiecePosition position)
     {
-        bool light = (position.Row + position.Col) % 2 == 0;
-        Color background = light ? _theme.Light : _theme.Dark;
+        if (UniverseMap.WorldAt(position) is not int world)
+            return new Grid();
 
-        var square = new Grid { BackgroundColor = background };
+        Color ink = ChapterColors.Ink(position.Col);
+        bool final = position.Row == 0;
+
+        var square = new Border
+        {
+            BackgroundColor = ChapterColors.Background(position.Col),
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 4 },
+            // Վանդակների միջև փոքր բաց. Margin-ով, ոչ թե Grid-ի spacing-ով, որ զինվորի և ընտրության
+            // դիրքը նախկինի պես լինի col · cell, row · cell։
+            Margin = new Thickness(1),
+        };
+        var content = new Grid();
+        square.Content = content;
 
         var coordinate = new Label
         {
-            Text = position.ToString(),
-            TextColor = light ? _theme.Dark : _theme.Light,
-            FontSize = Math.Max(_cell * 0.26, 9),
+            Text = final ? "★" : position.ToString(),
+            TextColor = ink,
+            FontSize = Math.Max(_cell * (final ? 0.3 : 0.24), 9),
             FontAttributes = FontAttributes.Bold,
             HorizontalOptions = LayoutOptions.Center,
             VerticalOptions = LayoutOptions.Center,
             InputTransparent = true,
         };
 
-        if (UniverseMap.WorldAt(position) is not int world)
-        {
-            // 1-ին շարքը. աշխարհ չէ։
-            square.Opacity = 0.45;
-            square.Add(coordinate);
-            return square;
-        }
+        // Անցած աշխարհ. փոքր ✓ ձախ վերևի անկյունում (կիսաթափանցիկ շերտ չենք դնում.
+        // Android-ում այն ճիշտ չի խառնվում տակի գույնի հետ)։
+        View done = AppIcons.Check(ink, Math.Max(_cell * 0.26, 9));
+        done.HorizontalOptions = LayoutOptions.Start;
+        done.VerticalOptions = LayoutOptions.Start;
+        done.Margin = new Thickness(_cell * 0.06, _cell * 0.04, 0, 0);
 
-        var done = new BoxView { Color = _theme.Highlight.WithAlpha(0.42f), InputTransparent = true };
-        square.Add(done);
-        square.Add(coordinate);
+        content.Add(coordinate);
+        content.Add(done);
         _worlds[world] = (done, coordinate);
 
         View ribbon = AppIcons.Ribbon(Color.FromArgb("#FAC775"), Math.Max(_cell * 0.2, 7));
@@ -306,7 +324,7 @@ public sealed class UniverseBoardView : ContentView
         ribbon.VerticalOptions = LayoutOptions.Start;
         ribbon.Margin = new Thickness(0, 0, _cell * 0.08, 0);
         ribbon.IsVisible = _savedWorlds.Contains(world);
-        square.Add(ribbon);
+        content.Add(ribbon);
         _ribbons[world] = ribbon;
 
         var tap = new TapGestureRecognizer();

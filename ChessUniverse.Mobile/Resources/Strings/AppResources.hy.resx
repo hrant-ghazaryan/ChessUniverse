@@ -128,6 +128,10 @@
   <data name="Hint_OnlyPiece" xml:space="preserve"><value>Այս գծում քո օգնականը՝ {0} (նախորդ փոխակերպումից)</value></data>
   <data name="Hint_Locked" xml:space="preserve"><value>Փակ է</value></data>
   <data name="Hint_Used" xml:space="preserve"><value>Օգտագործված</value></data>
+  <data name="Universe_ChapterOf" xml:space="preserve"><value>Գլուխ {0}՝ {1}-ից · {2}–{3}</value></data>
+  <data name="Universe_WorldsWord" xml:space="preserve"><value>աշխարհ</value></data>
+  <data name="Universe_RatingScale" xml:space="preserve"><value>Վարկանիշ</value></data>
+  <data name="Universe_FinalNote" xml:space="preserve"><value>★ 8-րդ շարքը գլխի եզրափակիչն է</value></data>
   <data name="Saved_Title" xml:space="preserve"><value>Պահված խնդիրներ</value></data>
   <data name="Saved_InWorld" xml:space="preserve"><value>Պահված խնդիրներ · {0}</value></data>
   <data name="Saved_Empty" xml:space="preserve"><value>Դեռ պահված խնդիր չկա։ Խնդրի էջում սեղմիր էջանիշը, որ պահես։</value></data>

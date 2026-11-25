@@ -35,6 +35,88 @@ public partial class WorldsView : ContentView, ITabView
     public WorldsView()
     {
         InitializeComponent();
+
+        for (int file = 0; file < ChapterColors.Count; file++)
+        {
+            RatingScale.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+            RatingScale.Add(new BoxView { Color = ChapterColors.Background(file) }, file, 0);
+        }
+    }
+
+    // Ընթացիկ գլխի քարտը.
+    //   [A]  Առաջին մատեր                     1/7
+    //        Գլուխ 1՝ 8-ից · 600–800        աշխարհ
+    //        ━━━━━━━──────────────
+    // Առաջընթացը՝ գլխի 7 աշխարհից անցածները + ընթացիկ աշխարհի լուծած խնդիրների մասը։
+    private void UpdateChapterCard(PawnJourney journey)
+    {
+        AppPalette palette = SettingsService.Instance.BoardTheme.Palette;
+        LocalizationService loc = LocalizationService.Instance;
+
+        int world = Math.Clamp(journey.World, 1, UniverseMap.WorldCount);
+        WorldPlan plan = UniversePlan.ForWorld(world);
+        int file = plan.Square.Col;
+        int doneInChapter = (world - 1) % UniverseMap.WorldsPerFile;
+        double progress = (doneInChapter + (double)UniverseMap.PuzzlesDone(journey) / UniverseMap.PuzzlesPerWorld)
+                          / UniverseMap.WorldsPerFile;
+
+        WorldPlan first = UniversePlan.ForWorld(file * UniverseMap.WorldsPerFile + 1);
+        WorldPlan last = UniversePlan.ForWorld((file + 1) * UniverseMap.WorldsPerFile);
+
+        var letter = new Border
+        {
+            WidthRequest = 44,
+            HeightRequest = 44,
+            BackgroundColor = ChapterColors.Background(file),
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 11 },
+            VerticalOptions = LayoutOptions.Center,
+            Content = new Label
+            {
+                Text = plan.Chapter.ToString(),
+                FontSize = 20,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = ChapterColors.Ink(file),
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center,
+            },
+        };
+
+        var info = new VerticalStackLayout
+        {
+            Spacing = 2,
+            VerticalOptions = LayoutOptions.Center,
+            Children =
+            {
+                new Label { Text = loc[$"Chapter_{plan.Chapter}"], FontSize = 15, FontAttributes = FontAttributes.Bold, TextColor = palette.Text },
+                new Label { Text = loc.Format("Universe_ChapterOf", file + 1, ChapterColors.Count, first.RatingFrom, last.RatingTo), FontSize = 12, TextColor = palette.TextMuted },
+                ProgressBar(progress, palette, ChapterColors.Background(Math.Min(file + 2, 4))),
+            },
+        };
+
+        var count = new VerticalStackLayout
+        {
+            VerticalOptions = LayoutOptions.Center,
+            Children =
+            {
+                new Label { Text = $"{doneInChapter + 1}/{UniverseMap.WorldsPerFile}", FontSize = 13, FontAttributes = FontAttributes.Bold, TextColor = palette.Text, HorizontalTextAlignment = TextAlignment.End },
+                new Label { Text = loc["Universe_WorldsWord"], FontSize = 11, TextColor = palette.TextMuted, HorizontalTextAlignment = TextAlignment.End },
+            },
+        };
+
+        var row = new Grid { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)], ColumnSpacing = 12 };
+        row.Add(letter, 0, 0);
+        row.Add(info, 1, 0);
+        row.Add(count, 2, 0);
+
+        ChapterCard.Content = new Border
+        {
+            BackgroundColor = palette.Surface,
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 12 },
+            Padding = new Thickness(10),
+            Content = row,
+        };
     }
 
     public async Task ShowAsync()
@@ -55,6 +137,7 @@ public partial class WorldsView : ContentView, ITabView
             : journey.SquareName;
 
         UpdateSaved();
+        UpdateChapterCard(journey);
         await Board.ShowAsync(journey.World, SettingsService.Instance.BoardTheme);
     }
 
@@ -315,7 +398,7 @@ public partial class WorldsView : ContentView, ITabView
     }
 
     // Առաջընթացի գիծ. երկու սյունակ՝ «արված» և «մնացած», աստղային (Star) կշիռներով։
-    private static View ProgressBar(double value, AppPalette palette)
+    private static View ProgressBar(double value, AppPalette palette, Color? fill = null)
     {
         value = Math.Clamp(value, 0, 1);
 
@@ -329,7 +412,7 @@ public partial class WorldsView : ContentView, ITabView
                 new ColumnDefinition(new GridLength(Math.Max(1 - value, 0.001), GridUnitType.Star)),
             ],
         };
-        bar.Add(new BoxView { Color = palette.Accent }, 0, 0);
+        bar.Add(new BoxView { Color = fill ?? palette.Accent }, 0, 0);
 
         return new Border
         {

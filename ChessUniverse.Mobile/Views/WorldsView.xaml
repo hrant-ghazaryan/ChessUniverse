@@ -34,9 +34,21 @@
                         </Border>
                     </Grid>
                 </Grid>
-                <Label Text="{loc:Translate Universe_Subtitle}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" Margin="0,0,0,10" />
+                <!-- Ընթացիկ գլխի քարտը (գույնով տառ, անուն, վարկանիշ, առաջընթաց) — լցվում է կոդում -->
+                <ContentView x:Name="ChapterCard" Margin="0,12,0,12" />
 
                 <controls:UniverseBoardView x:Name="Board" WorldTapped="OnWorldTapped" />
+
+                <!-- Վարկանիշի սանդղակ. գլուխների գույները 600-ից 2500 -->
+                <Border StrokeThickness="0" StrokeShape="RoundRectangle 3" HeightRequest="6" Margin="0,10,0,0">
+                    <Grid x:Name="RatingScale" ColumnSpacing="0" />
+                </Border>
+                <Grid ColumnDefinitions="*,*,*" Margin="0,2,0,0">
+                    <Label Text="600" FontSize="11" TextColor="{DynamicResource AppTextMuted}" />
+                    <Label Grid.Column="1" Text="{loc:Translate Universe_RatingScale}" FontSize="11" TextColor="{DynamicResource AppTextMuted}" HorizontalTextAlignment="Center" />
+                    <Label Grid.Column="2" Text="2500" FontSize="11" TextColor="{DynamicResource AppTextMuted}" HorizontalTextAlignment="End" />
+                </Grid>
+                <Label Text="{loc:Translate Universe_FinalNote}" FontSize="11" TextColor="{DynamicResource AppTextMuted}" HorizontalTextAlignment="Center" Margin="0,8,0,0" />
             </VerticalStackLayout>
         </ScrollView>
 
