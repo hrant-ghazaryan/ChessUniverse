@@ -48,8 +48,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<!-- App Icon -->
-		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4" />
+		<!-- App Icon. appicon.svg-ը միագույն ֆոն է (նկարի եզրի մուգ գույնով), appiconfg.png-ը՝ զինվորի նկարը։
+		     Android-ը պատկերակը կտրում է իր ձևով (շրջան, կլորացված քառակուսի), դրա համար ForegroundScale-ով
+		     նկարը մի քիչ փոքրացնում ենք, որ զինվորի գլուխը չկտրվի։ -->
+		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.png" ForegroundScale="0.8" Color="#13142A" />
 
 		<!-- Splash Screen -->
 		<MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#14122B" BaseSize="128,128" />
