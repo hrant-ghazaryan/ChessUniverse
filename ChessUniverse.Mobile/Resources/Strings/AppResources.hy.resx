@@ -54,29 +54,11 @@
   <data name="Universe_Locked" xml:space="preserve"><value>Բացվում է նախորդ աշխարհից հետո</value></data>
   <data name="Universe_Enter" xml:space="preserve"><value>Մտնել</value></data>
 
-  <data name="WorldTheme_MixedMates" xml:space="preserve"><value>Մատերի խառնուրդ</value></data>
-  <data name="WorldTheme_MixedMatesText" xml:space="preserve"><value>Պատահական մատեր՝ տարբեր երկարությամբ։</value></data>
-  <data name="WorldTheme_BestMove" xml:space="preserve"><value>Լավագույն քայլ</value></data>
-  <data name="WorldTheme_BestMoveText" xml:space="preserve"><value>Մատ չկա․ պետք է գտնել դիրքի ամենաուժեղ քայլը։</value></data>
-  <data name="WorldTheme_Italian" xml:space="preserve"><value>Իտալական խաղ</value></data>
-  <data name="WorldTheme_ItalianText" xml:space="preserve"><value>Իտալական խաղից ծնված թակարդներ և կոմբինացիաներ։</value></data>
-  <data name="WorldTheme_French" xml:space="preserve"><value>Ֆրանսիական պաշտպանություն</value></data>
-  <data name="WorldTheme_FrenchText" xml:space="preserve"><value>Ֆրանսիականի բնորոշ դիրքեր և հարվածներ։</value></data>
-  <data name="WorldTheme_Tactics" xml:space="preserve"><value>Տակտիկական հարվածներ</value></data>
-  <data name="WorldTheme_TacticsText" xml:space="preserve"><value>Կրկնակի հարձակումներ, կապեր և բացված շախեր։</value></data>
-  <data name="WorldTheme_BackRank" xml:space="preserve"><value>Վերջին շարքի մատ</value></data>
-  <data name="WorldTheme_BackRankText" xml:space="preserve"><value>Թագավորը փակված է իր զինվորների հետևում։</value></data>
-  <data name="WorldTheme_Sicilian" xml:space="preserve"><value>Սիցիլիական պաշտպանություն</value></data>
-  <data name="WorldTheme_SicilianText" xml:space="preserve"><value>Սուր դիրքեր և զոհաբերություններ Սիցիլիականից։</value></data>
-  <data name="WorldTheme_Endgame" xml:space="preserve"><value>Վերջնախաղ</value></data>
-  <data name="WorldTheme_EndgameText" xml:space="preserve"><value>Քիչ խաղաքարեր, ճշգրիտ հաշվարկ։</value></data>
-  <data name="WorldTheme_Smothered" xml:space="preserve"><value>Խեղդված մատ</value></data>
-  <data name="WorldTheme_SmotheredText" xml:space="preserve"><value>Ձին մատ է տալիս սեփական խաղաքարերով շրջապատված թագավորին։</value></data>
 
   <data name="Kind_MateInOne" xml:space="preserve"><value>Մատ մեկ քայլից</value></data>
   <data name="Kind_MateInTwo" xml:space="preserve"><value>Մատ երկու քայլից</value></data>
   <data name="Kind_MateInThree" xml:space="preserve"><value>Մատ երեք քայլից</value></data>
-  <data name="Kind_BestMove" xml:space="preserve"><value>Նյութ շահող քայլ</value></data>
+  <data name="Kind_BestMove" xml:space="preserve"><value>Գտիր լավագույն քայլը</value></data>
   <data name="Kind_OnlyMove" xml:space="preserve"><value>Միակ փրկող քայլ</value></data>
   <data name="Kind_Sacrifice" xml:space="preserve"><value>Զոհաբերություն</value></data>
   <data name="Kind_F7Attack" xml:space="preserve"><value>Հարձակում f7-ի վրա</value></data>
@@ -180,4 +162,72 @@
   <data name="Theme_Universe" xml:space="preserve"><value>Տիեզերք</value></data>
   <data name="Theme_Wood" xml:space="preserve"><value>Դասական փայտ</value></data>
   <data name="Theme_Green" xml:space="preserve"><value>Մրցաշարային կանաչ</value></data>
+  <data name="Category_MateInThree" xml:space="preserve"><value>Մատ 3 քայլում</value></data>
+  <data name="Category_BestMove" xml:space="preserve"><value>Լավագույն քայլ</value></data>
+  <data name="Puzzle_GoalBestMove" xml:space="preserve"><value>Գտիր լավագույն քայլը</value></data>
+  <data name="World_Final" xml:space="preserve"><value>Եզրափակիչ · {0}</value></data>
+  <data name="Chapter_A" xml:space="preserve"><value>Առաջին մատեր</value></data>
+  <data name="Chapter_A_Text" xml:space="preserve"><value>Մատ մեկ քայլում՝ բոլոր խաղաքարերով։</value></data>
+  <data name="Chapter_B" xml:space="preserve"><value>Նյութ շահել</value></data>
+  <data name="Chapter_B_Text" xml:space="preserve"><value>Գտիր նյութ շահող քայլը՝ պատառաքաղ, կապ, շամփուր։</value></data>
+  <data name="Chapter_C" xml:space="preserve"><value>Մատ 2 քայլում</value></data>
+  <data name="Chapter_C_Text" xml:space="preserve"><value>Մատ երկու քայլում և դասական մատային պատկերներ։</value></data>
+  <data name="Chapter_D" xml:space="preserve"><value>Տակտիկա</value></data>
+  <data name="Chapter_D_Text" xml:space="preserve"><value>Շեղիր, հրապուրիր և ծանրաբեռնիր պաշտպանին։</value></data>
+  <data name="Chapter_E" xml:space="preserve"><value>Վերջնախաղեր</value></data>
+  <data name="Chapter_E_Text" xml:space="preserve"><value>Քիչ խաղաքարեր, ճշգրիտ հաշվարկ։</value></data>
+  <data name="Chapter_F" xml:space="preserve"><value>Մատ 3 քայլում</value></data>
+  <data name="Chapter_F_Text" xml:space="preserve"><value>Ավելի երկար մատային հարձակումներ, հաճախ զոհով։</value></data>
+  <data name="Chapter_G" xml:space="preserve"><value>Վարպետի քայլեր</value></data>
+  <data name="Chapter_G_Text" xml:space="preserve"><value>Լուռ, միջանկյալ և պաշտպանական քայլեր։</value></data>
+  <data name="Chapter_H" xml:space="preserve"><value>Գրոսմայստեր</value></data>
+  <data name="Chapter_H_Text" xml:space="preserve"><value>Երկար կոմբինացիաներ և ամեն ինչ միասին։</value></data>
+  <data name="World_A2" xml:space="preserve"><value>Թագուհով մատ</value></data>
+  <data name="World_A3" xml:space="preserve"><value>Նավակով մատ</value></data>
+  <data name="World_A4" xml:space="preserve"><value>Վերջին շարքի մատ</value></data>
+  <data name="World_A5" xml:space="preserve"><value>Թեթև խաղաքարերով մատ</value></data>
+  <data name="World_A6" xml:space="preserve"><value>Արքա և թագուհի</value></data>
+  <data name="World_A7" xml:space="preserve"><value>Մատ մեկ քայլում՝ խառը</value></data>
+  <data name="World_B2" xml:space="preserve"><value>Անպաշտպան խաղաքար</value></data>
+  <data name="World_B3" xml:space="preserve"><value>Պատառաքաղ</value></data>
+  <data name="World_B4" xml:space="preserve"><value>Կապ</value></data>
+  <data name="World_B5" xml:space="preserve"><value>Շամփուր</value></data>
+  <data name="World_B6" xml:space="preserve"><value>Բացված հարձակում</value></data>
+  <data name="World_B7" xml:space="preserve"><value>Կրկնակի շախ</value></data>
+  <data name="World_C2" xml:space="preserve"><value>Թագուհու զոհ</value></data>
+  <data name="World_C3" xml:space="preserve"><value>Վերջին շարք՝ 2 քայլում</value></data>
+  <data name="World_C4" xml:space="preserve"><value>Խեղդված մատ</value></data>
+  <data name="World_C5" xml:space="preserve"><value>Անաստասիայի մատ</value></data>
+  <data name="World_C6" xml:space="preserve"><value>Արաբական մատ</value></data>
+  <data name="World_C7" xml:space="preserve"><value>Մատ 2 քայլում՝ խառը</value></data>
+  <data name="World_D2" xml:space="preserve"><value>Շեղում</value></data>
+  <data name="World_D3" xml:space="preserve"><value>Հրապուրում</value></data>
+  <data name="World_D4" xml:space="preserve"><value>Միջամտություն</value></data>
+  <data name="World_D5" xml:space="preserve"><value>Գծի ազատում</value></data>
+  <data name="World_D6" xml:space="preserve"><value>Ռենտգեն</value></data>
+  <data name="World_D7" xml:space="preserve"><value>Ծանրաբեռնում</value></data>
+  <data name="World_E2" xml:space="preserve"><value>Զինվորային վերջնախաղ</value></data>
+  <data name="World_E3" xml:space="preserve"><value>Փոխակերպում</value></data>
+  <data name="World_E4" xml:space="preserve"><value>Նավակային վերջնախաղ</value></data>
+  <data name="World_E5" xml:space="preserve"><value>Թագուհու վերջնախաղ</value></data>
+  <data name="World_E6" xml:space="preserve"><value>Ցուգցվանգ</value></data>
+  <data name="World_E7" xml:space="preserve"><value>Թույլ փոխակերպում</value></data>
+  <data name="World_F2" xml:space="preserve"><value>Մատ 3 քայլում</value></data>
+  <data name="World_F3" xml:space="preserve"><value>Բոդենի մատ</value></data>
+  <data name="World_F4" xml:space="preserve"><value>«Կեռ» մատ</value></data>
+  <data name="World_F5" xml:space="preserve"><value>Երկու փղով մատ</value></data>
+  <data name="World_F6" xml:space="preserve"><value>Կրկնակի շախով մատ</value></data>
+  <data name="World_F7" xml:space="preserve"><value>Զոհ և մատ</value></data>
+  <data name="World_G2" xml:space="preserve"><value>Լուռ քայլ</value></data>
+  <data name="World_G3" xml:space="preserve"><value>Միջանկյալ քայլ</value></data>
+  <data name="World_G4" xml:space="preserve"><value>Պաշտպանական քայլ</value></data>
+  <data name="World_G5" xml:space="preserve"><value>Թակարդված խաղաքար</value></data>
+  <data name="World_G6" xml:space="preserve"><value>Հարձակում f7-ի վրա</value></data>
+  <data name="World_G7" xml:space="preserve"><value>Երկար կոմբինացիա</value></data>
+  <data name="World_H2" xml:space="preserve"><value>Շատ երկար կոմբինացիա</value></data>
+  <data name="World_H3" xml:space="preserve"><value>Մատ 4+ քայլում</value></data>
+  <data name="World_H4" xml:space="preserve"><value>Ջախջախիչ քայլ</value></data>
+  <data name="World_H5" xml:space="preserve"><value>Զոհաբերություն</value></data>
+  <data name="World_H6" xml:space="preserve"><value>Խառը վերջնախաղ</value></data>
+  <data name="World_H7" xml:space="preserve"><value>Ամեն ինչ միասին</value></data>
 </root>

@@ -66,7 +66,8 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
         {
             PuzzleCategory.MateInOne => 1,
             PuzzleCategory.MateInTwo => 2,
-            _ => null,
+            PuzzleCategory.MateInThree => 3,
+            _ => null,   // «Գտիր լավագույն քայլը». ամբողջ տեքստը մեջտեղում, առանց թվի
         };
         GoalLabel = mateIn is null ? GoalText : _loc["Puzzle_GoalMateLabel"];
         GoalNumber = mateIn?.ToString() ?? string.Empty;

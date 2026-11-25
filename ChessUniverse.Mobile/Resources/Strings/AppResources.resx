@@ -59,29 +59,11 @@
   <data name="Universe_Locked" xml:space="preserve"><value>Opens after the previous world</value></data>
   <data name="Universe_Enter" xml:space="preserve"><value>Enter</value></data>
 
-  <data name="WorldTheme_MixedMates" xml:space="preserve"><value>Mixed mates</value></data>
-  <data name="WorldTheme_MixedMatesText" xml:space="preserve"><value>Random checkmates of different lengths.</value></data>
-  <data name="WorldTheme_BestMove" xml:space="preserve"><value>Best move</value></data>
-  <data name="WorldTheme_BestMoveText" xml:space="preserve"><value>No mate here. Find the strongest move in the position.</value></data>
-  <data name="WorldTheme_Italian" xml:space="preserve"><value>Italian Game</value></data>
-  <data name="WorldTheme_ItalianText" xml:space="preserve"><value>Traps and combinations from the Italian Game.</value></data>
-  <data name="WorldTheme_French" xml:space="preserve"><value>French Defense</value></data>
-  <data name="WorldTheme_FrenchText" xml:space="preserve"><value>Typical French Defense positions and blows.</value></data>
-  <data name="WorldTheme_Tactics" xml:space="preserve"><value>Tactical blows</value></data>
-  <data name="WorldTheme_TacticsText" xml:space="preserve"><value>Double attacks, pins and discovered checks.</value></data>
-  <data name="WorldTheme_BackRank" xml:space="preserve"><value>Back rank mate</value></data>
-  <data name="WorldTheme_BackRankText" xml:space="preserve"><value>The king is trapped behind its own pawns.</value></data>
-  <data name="WorldTheme_Sicilian" xml:space="preserve"><value>Sicilian Defense</value></data>
-  <data name="WorldTheme_SicilianText" xml:space="preserve"><value>Sharp positions and sacrifices from the Sicilian.</value></data>
-  <data name="WorldTheme_Endgame" xml:space="preserve"><value>Endgame</value></data>
-  <data name="WorldTheme_EndgameText" xml:space="preserve"><value>Few pieces, precise calculation.</value></data>
-  <data name="WorldTheme_Smothered" xml:space="preserve"><value>Smothered mate</value></data>
-  <data name="WorldTheme_SmotheredText" xml:space="preserve"><value>A knight mates a king boxed in by its own pieces.</value></data>
 
   <data name="Kind_MateInOne" xml:space="preserve"><value>Mate in one</value></data>
   <data name="Kind_MateInTwo" xml:space="preserve"><value>Mate in two</value></data>
   <data name="Kind_MateInThree" xml:space="preserve"><value>Mate in three</value></data>
-  <data name="Kind_BestMove" xml:space="preserve"><value>Win material</value></data>
+  <data name="Kind_BestMove" xml:space="preserve"><value>Find the best move</value></data>
   <data name="Kind_OnlyMove" xml:space="preserve"><value>The only saving move</value></data>
   <data name="Kind_Sacrifice" xml:space="preserve"><value>Sacrifice</value></data>
   <data name="Kind_F7Attack" xml:space="preserve"><value>Attack on f7</value></data>
@@ -185,4 +167,72 @@
   <data name="Theme_Universe" xml:space="preserve"><value>Universe</value></data>
   <data name="Theme_Wood" xml:space="preserve"><value>Classic wood</value></data>
   <data name="Theme_Green" xml:space="preserve"><value>Tournament green</value></data>
+  <data name="Category_MateInThree" xml:space="preserve"><value>Mate in 3</value></data>
+  <data name="Category_BestMove" xml:space="preserve"><value>Best move</value></data>
+  <data name="Puzzle_GoalBestMove" xml:space="preserve"><value>Find the best move</value></data>
+  <data name="World_Final" xml:space="preserve"><value>Final · {0}</value></data>
+  <data name="Chapter_A" xml:space="preserve"><value>First mates</value></data>
+  <data name="Chapter_A_Text" xml:space="preserve"><value>Checkmate in one move with every piece.</value></data>
+  <data name="Chapter_B" xml:space="preserve"><value>Win material</value></data>
+  <data name="Chapter_B_Text" xml:space="preserve"><value>Find the move that wins material: forks, pins, skewers.</value></data>
+  <data name="Chapter_C" xml:space="preserve"><value>Mate in 2</value></data>
+  <data name="Chapter_C_Text" xml:space="preserve"><value>Two-move mates and the classic mating patterns.</value></data>
+  <data name="Chapter_D" xml:space="preserve"><value>Tactics</value></data>
+  <data name="Chapter_D_Text" xml:space="preserve"><value>Deflect, decoy and overload the defender.</value></data>
+  <data name="Chapter_E" xml:space="preserve"><value>Endgames</value></data>
+  <data name="Chapter_E_Text" xml:space="preserve"><value>Few pieces, exact calculation.</value></data>
+  <data name="Chapter_F" xml:space="preserve"><value>Mate in 3</value></data>
+  <data name="Chapter_F_Text" xml:space="preserve"><value>Longer mating attacks, often with a sacrifice.</value></data>
+  <data name="Chapter_G" xml:space="preserve"><value>Master moves</value></data>
+  <data name="Chapter_G_Text" xml:space="preserve"><value>Quiet, in-between and defensive moves.</value></data>
+  <data name="Chapter_H" xml:space="preserve"><value>Grandmaster</value></data>
+  <data name="Chapter_H_Text" xml:space="preserve"><value>Long combinations and everything mixed.</value></data>
+  <data name="World_A2" xml:space="preserve"><value>Queen mate</value></data>
+  <data name="World_A3" xml:space="preserve"><value>Rook mate</value></data>
+  <data name="World_A4" xml:space="preserve"><value>Back-rank mate</value></data>
+  <data name="World_A5" xml:space="preserve"><value>Minor-piece mate</value></data>
+  <data name="World_A6" xml:space="preserve"><value>King and queen</value></data>
+  <data name="World_A7" xml:space="preserve"><value>Mixed mate in 1</value></data>
+  <data name="World_B2" xml:space="preserve"><value>Hanging piece</value></data>
+  <data name="World_B3" xml:space="preserve"><value>Fork</value></data>
+  <data name="World_B4" xml:space="preserve"><value>Pin</value></data>
+  <data name="World_B5" xml:space="preserve"><value>Skewer</value></data>
+  <data name="World_B6" xml:space="preserve"><value>Discovered attack</value></data>
+  <data name="World_B7" xml:space="preserve"><value>Double check</value></data>
+  <data name="World_C2" xml:space="preserve"><value>Queen sacrifice</value></data>
+  <data name="World_C3" xml:space="preserve"><value>Back rank in 2</value></data>
+  <data name="World_C4" xml:space="preserve"><value>Smothered mate</value></data>
+  <data name="World_C5" xml:space="preserve"><value>Anastasia&apos;s mate</value></data>
+  <data name="World_C6" xml:space="preserve"><value>Arabian mate</value></data>
+  <data name="World_C7" xml:space="preserve"><value>Mixed mate in 2</value></data>
+  <data name="World_D2" xml:space="preserve"><value>Deflection</value></data>
+  <data name="World_D3" xml:space="preserve"><value>Attraction</value></data>
+  <data name="World_D4" xml:space="preserve"><value>Interference</value></data>
+  <data name="World_D5" xml:space="preserve"><value>Clearance</value></data>
+  <data name="World_D6" xml:space="preserve"><value>X-ray attack</value></data>
+  <data name="World_D7" xml:space="preserve"><value>Overloading</value></data>
+  <data name="World_E2" xml:space="preserve"><value>Pawn endgame</value></data>
+  <data name="World_E3" xml:space="preserve"><value>Promotion</value></data>
+  <data name="World_E4" xml:space="preserve"><value>Rook endgame</value></data>
+  <data name="World_E5" xml:space="preserve"><value>Queen endgame</value></data>
+  <data name="World_E6" xml:space="preserve"><value>Zugzwang</value></data>
+  <data name="World_E7" xml:space="preserve"><value>Underpromotion</value></data>
+  <data name="World_F2" xml:space="preserve"><value>Mate in 3</value></data>
+  <data name="World_F3" xml:space="preserve"><value>Boden&apos;s mate</value></data>
+  <data name="World_F4" xml:space="preserve"><value>Hook mate</value></data>
+  <data name="World_F5" xml:space="preserve"><value>Two bishops mate</value></data>
+  <data name="World_F6" xml:space="preserve"><value>Double-check mate</value></data>
+  <data name="World_F7" xml:space="preserve"><value>Sacrifice and mate</value></data>
+  <data name="World_G2" xml:space="preserve"><value>Quiet move</value></data>
+  <data name="World_G3" xml:space="preserve"><value>In-between move</value></data>
+  <data name="World_G4" xml:space="preserve"><value>Defensive move</value></data>
+  <data name="World_G5" xml:space="preserve"><value>Trapped piece</value></data>
+  <data name="World_G6" xml:space="preserve"><value>Attack on f7</value></data>
+  <data name="World_G7" xml:space="preserve"><value>Long combination</value></data>
+  <data name="World_H2" xml:space="preserve"><value>Very long combination</value></data>
+  <data name="World_H3" xml:space="preserve"><value>Mate in 4+</value></data>
+  <data name="World_H4" xml:space="preserve"><value>Crushing move</value></data>
+  <data name="World_H5" xml:space="preserve"><value>Sacrifice</value></data>
+  <data name="World_H6" xml:space="preserve"><value>Mixed endgame</value></data>
+  <data name="World_H7" xml:space="preserve"><value>Everything mixed</value></data>
 </root>

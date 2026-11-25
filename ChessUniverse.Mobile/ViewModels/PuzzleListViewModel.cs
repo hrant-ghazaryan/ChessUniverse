@@ -38,8 +38,8 @@ public sealed class PuzzleListViewModel
         => category switch
         {
             PuzzleCategory.MateInOne => "mate_in_one.png",
-            PuzzleCategory.MateInTwo => "mate_in_two.png",
-            _ => throw new ArgumentOutOfRangeException(nameof(category))
+            // Մատ 3 քայլում և «լավագույն քայլ» խնդիրների համար դեռ առանձին նկար չունենք։
+            _ => "mate_in_two.png",
         };
 }
 

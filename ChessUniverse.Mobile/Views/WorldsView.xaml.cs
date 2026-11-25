@@ -137,7 +137,7 @@ public partial class WorldsView : ContentView, ITabView
             Children =
             {
                 new Label { Text = loc.Format("Universe_WorldNumber", world, UniverseMap.WorldCount), FontSize = 12, TextColor = palette.TextMuted },
-                new Label { Text = loc[worldTheme.NameKey], FontSize = 18, FontAttributes = FontAttributes.Bold, TextColor = palette.Text },
+                new Label { Text = worldTheme.Name, FontSize = 18, FontAttributes = FontAttributes.Bold, TextColor = palette.Text },
             },
         }, 0, 0);
 

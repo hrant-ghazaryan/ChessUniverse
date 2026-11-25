@@ -12,6 +12,8 @@ public static class PuzzleTexts
     {
         PuzzleCategory.MateInOne => "Category_MateInOne",
         PuzzleCategory.MateInTwo => "Category_MateInTwo",
+        PuzzleCategory.MateInThree => "Category_MateInThree",
+        PuzzleCategory.BestMove => "Category_BestMove",
         _ => "Category_Puzzles",
     }];
 
@@ -34,6 +36,8 @@ public static class PuzzleTexts
     {
         PuzzleCategory.MateInOne => Loc.Format("Puzzle_GoalMateIn", 1),
         PuzzleCategory.MateInTwo => Loc.Format("Puzzle_GoalMateIn", 2),
+        PuzzleCategory.MateInThree => Loc.Format("Puzzle_GoalMateIn", 3),
+        PuzzleCategory.BestMove => Loc["Puzzle_GoalBestMove"],
         _ => Loc["Category_Puzzles"],
     };
 
