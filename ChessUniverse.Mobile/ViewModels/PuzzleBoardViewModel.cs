@@ -92,6 +92,11 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
 
     public int PuzzleId => _puzzle.Id;
 
+    // Հակառակորդի վերջին քայլը, որը «ստեղծեց» խնդիրը (Lichess-ի խնդիրներում միշտ կա)։
+    // Էջը այն ընդգծում է տախտակի վրա, որ պարզ լինի, թե ինչ է նոր կատարվել։
+    public (PiecePosition From, PiecePosition To)? PreviousMove =>
+        _puzzle.PreviousMove is { Start: { } from, Target: { } to } ? (from, to) : null;
+
     public PieceColor PlayerColor => _session.PlayerColor;
 
     public ChessBoard Board => _session.Board;

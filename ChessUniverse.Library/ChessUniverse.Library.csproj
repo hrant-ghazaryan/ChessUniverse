@@ -6,4 +6,9 @@
     <Nullable>enable</Nullable>
     <LangVersion>preview</LangVersion>
   </PropertyGroup>
+
+  <!-- Տիեզերքի խնդիրները (ստեղծում է tools/PuzzleImporter-ը)։ Ներդրված են գրադարանի մեջ. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Lichess\Data\universe_puzzles.json" Condition="Exists('Lichess\Data\universe_puzzles.json')" />
+  </ItemGroup>
 </Project>

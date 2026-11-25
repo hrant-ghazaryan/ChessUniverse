@@ -1,5 +1,6 @@
 using ChessUniverse.Library;
 using ChessUniverse.Library.Enums;
+using ChessUniverse.Library.Lichess;
 using ChessUniverse.Library.Progress;
 
 namespace ChessUniverse.Mobile.Progress;
@@ -61,11 +62,17 @@ public sealed class ProgressService
         return preview;
     }
 
-    // Հաջորդ չլուծված խնդիրը՝ կատալոգի հերթականությամբ։ null, եթե բոլորը լուծված են։
-    public ChessPuzzle? NextPuzzle() =>
-        PuzzleCatalog.Worlds
+    // Հաջորդ չլուծված խնդիրը. ընթացիկ աշխարհի իրական խնդիրներից (Lichess, հեշտից դժվար)։
+    // Եթե խնդիրների ֆայլը չկա (օր. թեստերում), մնում է նախնական կատալոգը։
+    public ChessPuzzle? NextPuzzle()
+    {
+        if (UniversePuzzles.IsAvailable)
+            return UniversePuzzles.ForWorld(Journey.World).FirstOrDefault(puzzle => !Journey.IsSolved(puzzle.Id));
+
+        return PuzzleCatalog.Worlds
             .SelectMany(world => world.Puzzles)
             .FirstOrDefault(puzzle => !Journey.IsSolved(puzzle.Id));
+    }
 
     private async Task<bool> AppendAsync(ProgressEvent progressEvent)
     {

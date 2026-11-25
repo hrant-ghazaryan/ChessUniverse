@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Ներմուծող գործիք. Lichess-ի խնդիրների բազայից ընտրում է Տիեզերքի 56 աշխարհի խնդիրները
+       և գրում ChessUniverse.Library/Lichess/Data/universe_puzzles.json։ Հավելվածի մաս չէ։ -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- .zst (Zstandard) ֆայլը հոսքով բացելու համար -->
+    <PackageReference Include="ZstdSharp.Port" Version="0.8.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\ChessUniverse.Library\ChessUniverse.Library.csproj" />
+  </ItemGroup>
+</Project>

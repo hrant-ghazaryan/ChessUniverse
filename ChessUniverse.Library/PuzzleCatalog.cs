@@ -14,10 +14,12 @@ public static class PuzzleCatalog
     public static ChessWorld? GetWorld(int worldId)
         => Worlds.FirstOrDefault(world => world.Id == worldId);
 
+    // Նախ Տիեզերքի իրական խնդիրները (Lichess), հետո նախնական կատալոգը։
     public static ChessPuzzle? GetPuzzle(int puzzleId)
-         => Worlds
-            .SelectMany(world => world.Puzzles)
-            .FirstOrDefault(puzzle => puzzle.Id == puzzleId);
+         => Lichess.UniversePuzzles.Find(puzzleId)
+            ?? Worlds
+                .SelectMany(world => world.Puzzles)
+                .FirstOrDefault(puzzle => puzzle.Id == puzzleId);
 
     private static IReadOnlyList<ChessWorld> CreateWorlds()
     {

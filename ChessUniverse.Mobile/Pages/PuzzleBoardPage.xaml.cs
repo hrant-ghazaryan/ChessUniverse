@@ -138,7 +138,7 @@ public partial class PuzzleBoardPage : ContentPage
         BindingContext = _viewModel;
 
         _selected = null;
-        _lastMove = null;
+        _lastMove = _viewModel.PreviousMove;
         // Ցուցատախտակի ձախ մասը. քայլող կողմի զինվորը բաց ֆոնի վրա (սև զինվորը լավ երևա)։
         TurnCell.BackgroundColor = _theme.Light;
         TurnCell.Content = PieceViews.Create(PieceType.Pawn, playerColor, 44);
@@ -146,7 +146,7 @@ public partial class PuzzleBoardPage : ContentPage
         // Խաղացողի կողմը միշտ ներքևում է. սևերի դեպքում տախտակը շրջված է։
         Board.Configure(_theme, flipped: playerColor == PieceColor.Black);
         Board.SetPieces(_viewModel.Board);
-        Board.SetMarks(BoardMarks.None);
+        Board.SetMarks(BaseMarks());
 
         // Օգնության քարտերը այստեղ չենք կառուցում. դրանք կառուցվում են աստղադիտակը սեղմելիս
         // (ShowHintMenuAsync), որ էջը ավելի արագ բացվի։
@@ -345,7 +345,7 @@ public partial class PuzzleBoardPage : ContentPage
 
         if (restarted)
         {
-            _lastMove = null;
+            _lastMove = _viewModel.PreviousMove;   // սկզբնական դիրքում՝ հակառակորդի վերջին քայլը
             Board.SetPieces(_viewModel.Board);
         }
 
@@ -774,7 +774,7 @@ public partial class PuzzleBoardPage : ContentPage
 
         _viewModel.Restart();
         _selected = null;
-        _lastMove = null;
+        _lastMove = _viewModel.PreviousMove;   // սկզբնական դիրքում՝ հակառակորդի վերջին քայլը
         Board.SetPieces(_viewModel.Board);
         Board.SetMarks(BaseMarks());
     }
