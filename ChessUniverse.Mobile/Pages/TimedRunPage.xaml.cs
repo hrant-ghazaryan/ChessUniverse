@@ -23,6 +23,7 @@ public partial class TimedRunPage : ContentPage
     private const int CorrectHoldMs = 300;
     private const int WrongHoldMs = 450;
     private const int CountdownStepMs = 650;
+    private const int ReplyDelayMs = 300;
     private const double LowTimeSeconds = 10;
 
     private static readonly Color CorrectColor = Color.FromArgb("#5DCAA5");
@@ -39,6 +40,7 @@ public partial class TimedRunPage : ContentPage
     private ChessPuzzle _puzzle = null!;          // ընթացիկ խնդիրը՝ արդեն խաղացողի կողմի համար
     private PieceColor _playerColor;
     private PiecePosition? _selected;
+    private (PiecePosition From, PiecePosition To)? _lastMove;
     private IDispatcherTimer? _timer;
     private bool _busy;
     private bool _finished;
@@ -86,7 +88,7 @@ public partial class TimedRunPage : ContentPage
 
     private async Task StartRunAsync()
     {
-        _run = new TimedRun(TimedPuzzles.All, Random.Shared.Next(), _mode);
+        _run = new TimedRun(TimedPuzzles.ForMode(_mode), Random.Shared.Next(), _mode);
         _log.Clear();
         _finished = false;
         _busy = true;
@@ -170,13 +172,16 @@ public partial class TimedRunPage : ContentPage
         _session = new ChessPuzzleSession(_puzzle);
         _selected = null;
 
+        // Հակառակորդի վերջին քայլը, որը «ստեղծեց» խնդիրը (Lichess-ի խնդիրներում)։
+        _lastMove = _puzzle.PreviousMove is { Start: { } start, Target: { } target } ? (start, target) : null;
+
         Board.Configure(_theme, flipped: _playerColor == PieceColor.Black);
         Board.SetPieces(_session.Board);
-        Board.SetMarks(BoardMarks.None);
+        Board.SetMarks(new BoardMarks { LastMove = _lastMove });
 
         LocalizationService loc = LocalizationService.Instance;
         string turn = loc[_playerColor == PieceColor.White ? "Puzzle_WhiteToMove" : "Puzzle_BlackToMove"];
-        GoalLabel.Text = $"{turn} · {loc["Kind_MateInOne"]}";
+        GoalLabel.Text = $"{turn} · {PuzzleTexts.Goal(_puzzle.Category)}";
     }
 
     private bool IsOwnPiece(PiecePosition square) => _session.Board[square]?.Color == _playerColor;
@@ -216,7 +221,7 @@ public partial class TimedRunPage : ContentPage
     private void Select(PiecePosition square)
     {
         _selected = square;
-        Board.SetMarks(new BoardMarks { Selected = square, Targets = _session.GetLegalMoves(square) });
+        Board.SetMarks(new BoardMarks { LastMove = _lastMove, Selected = square, Targets = _session.GetLegalMoves(square) });
     }
 
     private async Task PlayAsync(PiecePosition from, PiecePosition to)
@@ -229,18 +234,32 @@ public partial class TimedRunPage : ContentPage
             {
                 await Board.SlideBackAsync(from);
                 _selected = null;
-                Board.SetMarks(BoardMarks.None);
+                Board.SetMarks(new BoardMarks { LastMove = _lastMove });
                 return;
             }
 
             await Board.SlideAsync(from, to);
 
+            int step = _session.CurrentStep;
             PuzzleMoveResult result = _session.TryMove(new MoveInfo(from, to));
+
+            // Փոխակերպում. արագ ռեժիմում ընտրության պատուհան չենք բացում, վերցնում ենք լուծման խաղաքարը
+            // (սովորաբար թագուհի)։
             if (result.Status == PuzzleMoveStatus.PromotionRequired)
-                result = _session.PromotePawn(PieceType.Queen);
+                result = _session.PromotePawn(_puzzle.SolutionMoves[step].PromotionType ?? PieceType.Queen);
 
             MoveInfo solution = _puzzle.SolutionMoves[0];
             string solutionText = $"{solution.Start}–{solution.Target}".ToLowerInvariant();
+
+            // Մի քանի քայլանոց խնդիր. քայլը ճիշտ է, բայց խնդիրը դեռ չի ավարտվել.
+            // հակառակորդը պատասխանում է, և սպասում ենք հաջորդ քայլին (ժամանակը շարունակում է գնալ)։
+            if (result.Status == PuzzleMoveStatus.CorrectMove)
+            {
+                await ShowStepAsync(from, to, step, result);
+                if (_run.CheckTime())
+                    await FinishAsync();
+                return;
+            }
 
             if (result.Status == PuzzleMoveStatus.Completed)
             {
@@ -263,6 +282,25 @@ public partial class TimedRunPage : ContentPage
         finally
         {
             _busy = false;
+        }
+    }
+
+    // Ճիշտ միջանկյալ քայլ. վանդակը կանաչում է, հետո սահում է հակառակորդի պատասխանը։
+    private async Task ShowStepAsync(PiecePosition from, PiecePosition to, int step, PuzzleMoveResult result)
+    {
+        _selected = null;
+        Board.SetPieces(result.GameMoveResult?.Board ?? _session.Board);
+        Board.SetMarks(new BoardMarks { LastMove = (from, to), Correct = to });
+
+        for (int i = 0; i < result.AutomaticMoveResults.Count; i++)
+        {
+            MoveInfo reply = _puzzle.SolutionMoves[step + 1 + i];
+            await Task.Delay(ReplyDelayMs);
+            await Board.SlideAsync(reply.Start!, reply.Target!);
+
+            _lastMove = (reply.Start!, reply.Target!);
+            Board.SetPieces(result.AutomaticMoveResults[i].Board);
+            Board.SetMarks(new BoardMarks { LastMove = _lastMove });
         }
     }
 

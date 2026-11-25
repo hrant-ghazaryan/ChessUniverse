@@ -187,12 +187,21 @@ public sealed class TimedRunTests
     }
 
     [Fact]
-    public void EveryTimedPuzzle_IsSolvedByItsMove()
+    public void TimedPuzzles_AreShort_AndPlayable()
     {
+        Assert.True(TimedPuzzles.All.Count > 500);
+
         foreach (ChessPuzzle puzzle in TimedPuzzles.All)
         {
-            var session = new ChessPuzzleSession(puzzle);
-            Assert.Equal(PuzzleMoveStatus.Completed, session.TryMove(puzzle.SolutionMoves[0]).Status);
+            Assert.InRange(puzzle.SolutionMoves.Count, 1, TimedPuzzles.MaxSolutionLength);
+            Assert.True(ChessUniverse.Library.Lichess.LichessPuzzleConverter.IsPlayable(puzzle));
         }
+    }
+
+    [Fact]
+    public void CalmModes_GetNoHardPuzzles_LadderGetsAll()
+    {
+        Assert.DoesNotContain(TimedPuzzles.ForMode(TimedModes.Blitz), p => p.Difficulty == PuzzleDifficulty.Hard);
+        Assert.Contains(TimedPuzzles.ForMode(TimedModes.Ladder), p => p.Difficulty == PuzzleDifficulty.Hard);
     }
 }
