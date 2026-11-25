@@ -76,9 +76,6 @@ public static class AppIcons
         "M4.3,10.4 L7.4,9.4 L6.7,6.2 M19.7,13.6 L16.6,14.6 L17.3,17.8 " +
         "M4.3,13.6 L7.4,14.6 L6.7,17.8 M19.7,10.4 L16.6,9.4 L17.3,6.2";
 
-    // Վիճակագրություն. երեք սյուն և հիմք
-    private const string ChartData = "M3.5,20.5 L20.5,20.5 M7,17 L7,11 M12,17 L12,5 M17,17 L17,13.5";
-
     private static readonly string GearData = BuildGear();
 
     // Կրակ. լցված բոց (color) և բաց միջուկ (core)։ Երկու մասը նկարվում են նույն GraphicsView-ում,
@@ -115,8 +112,6 @@ public static class AppIcons
     }
 
     public static Path Snowflake(Color color, double size) => Outline(SnowflakeData, color, size);
-
-    public static Path Chart(Color color, double size) => Outline(ChartData, color, size);
 
     public static Path Map(Color color, double size) => Outline(MapData, color, size);
 

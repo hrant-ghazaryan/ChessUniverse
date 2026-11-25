@@ -10,11 +10,13 @@ using ChessUniverse.Mobile.Localization;
 using ChessUniverse.Mobile.Pages;
 using ChessUniverse.Mobile.Progress;
 using ChessUniverse.Mobile.Settings;
+using ChessUniverse.Mobile.Universe;
 
 namespace ChessUniverse.Mobile.Views;
 
-// Գլխավոր ներդիր. կենտրոնում խաղացողի զինվորն է տախտակի վրա, իսկ վերևում՝ նրա դիրքը
-// («Աշխարհ 1 · A2»), որը նաև խաղացողի մակարդակն է։
+// Գլխավոր ներդիր. կենտրոնում խաղացողի զինվորն է առաջընթացի օղակի մեջ (օղակը լցվում է
+// փոխակերպմանը մոտենալուն զուգընթաց), տակը՝ դիրքը («A3 · A2») և «Շարունակել»-ը,
+// ներքևում՝ օրվա խնդրի և «Ժամի դեմ»-ի սալիկները։ Վիճակագրությունը բացվում է շարքի էջից։
 //
 // Սա ContentView է, ոչ թե էջ. այն ապրում է MainTabsPage-ի մեջ։ ContentView-ն չունի OnAppearing,
 // դրա համար MainTabsPage-ը ինքն է կանչում ShowAsync()-ը, երբ ներդիրը երևում է։
@@ -80,59 +82,93 @@ public partial class HomeView : ContentView, ITabView
         SpinButton.IsVisible = awaitingPromotion && random;
         SpinButton.IsEnabled = true;
 
-        // «Ժամի դեմ» քարտը. քանի աշխարհ կա։ Ռեկորդները ամեն աշխարհի համար առանձին են,
-        // դրանք երևում են աշխարհների էջում (TimedWorldsPage)։
-        TimedRulesLabel.Text = loc.Format("Timed_WorldsCount", TimedModes.All.Count);
-        TimedBestBox.IsVisible = false;
-        TimedIcon.BackgroundColor = theme.Palette.Accent.WithAlpha(0.3f);
-        TimedIcon.Content = AppIcons.Clock(theme.Palette.Text, 24);
+        // Վերևի տողը. «Աշխարհ A3 · Rook mate»
+        WorldLabel.Text = UniverseMap.IsWorld(journey.World)
+            ? loc.Format("Home_WorldLine", UniverseMap.SquareOf(journey.World), WorldThemes.ForWorld(journey.World).Name)
+            : string.Empty;
 
+        RefreshPawn(journey, theme);
+        RefreshStreak(theme.Palette);
         RefreshDaily(theme);
-        await Board.ShowAsync(journey, theme);
+        RefreshTimed(theme);
+
+        // Օղակը լցվում է անիմացիայով (օր. խնդիր լուծելուց հետո վերադառնալիս աղեղը մի քայլ երկարում է)։
+        await Ring.AnimateToAsync(RingProgress(journey));
     }
 
-    // Շարքի պիտակը և օրվա խնդրի քարտը։
-    //   այսօր դեռ չի խաղացել    → «Լուծել» (լցված կոճակ)
-    //   մտել է, բայց չի լուծել  → «Շարունակել»
-    //   լուծել է                → «Քո շարքը» (եզրագծով կոճակ), քարտի եզրը՝ կրակի գույնով
-    private void RefreshDaily(BoardTheme theme)
-    {
-        LocalizationService loc = LocalizationService.Instance;
-        AppPalette palette = theme.Palette;
-        DateOnly today = ProgressService.Today;
-        DailyStreak streak = _progress.Streak;
-        DailyResult? result = _progress.Daily.ResultOn(today);
-        bool solvedToday = result is DailyResult.Solved or DailyResult.Flawless;
+    // 2-րդ շարք → 0, 8-րդ շարք → 1 (6 քայլ)։
+    private static double RingProgress(PawnJourney journey) =>
+        (double)(journey.Rank - PawnJourney.StartRank) / (PawnJourney.PromotionRank - PawnJourney.StartRank);
 
-        // Կրակը «վառ» է, երբ շարք կա. 0-ի դեպքում՝ մարած (մոխրագույն, առանց միջուկի)։
+    // Զինվորը բաց շրջանի մեջ (թեմայի բաց վանդակի գույնով), օղակը՝ թեմայի մուգ գույնով ուղու վրա։
+    // 8-րդ շարքում օղակը ոսկեգույն է. փոխակերպումը պատրաստ է։
+    private void RefreshPawn(PawnJourney journey, BoardTheme theme)
+    {
+        PawnDisc.BackgroundColor = theme.Light;
+        PawnView.Content ??= PieceViews.Create(PieceType.Pawn, PieceColor.White, 96);
+        Ring.SetColors(theme.Palette.Surface, journey.IsAwaitingPromotion ? DailyStyle.Gold : theme.Palette.Accent);
+    }
+
+    // Շարքի պիտակը։ Կրակը «վառ» է, երբ շարք կա. 0-ի դեպքում՝ մարած (մոխրագույն, առանց միջուկի)։
+    private void RefreshStreak(AppPalette palette)
+    {
+        DailyStreak streak = _progress.Streak;
         bool lit = streak.Current > 0;
+
         StreakChip.BackgroundColor = lit ? DailyStyle.ChipBackground : palette.Surface;
         StreakFlame.Content = AppIcons.Flame(lit ? DailyStyle.Flame : palette.TextMuted, lit ? DailyStyle.FlameCore : null, 18);
         StreakLabel.Text = streak.Current.ToString();
         StreakLabel.TextColor = lit ? DailyStyle.Flame : palette.TextMuted;
-        StatsIcon.Content = AppIcons.Chart(palette.Text, 20);
+    }
 
-        _dailyPuzzle = _progress.DailyPuzzle(today);
-        DailyCard.IsVisible = _dailyPuzzle is not null;
+    // Օրվա խնդրի սալիկը. տակի տողը՝
+    //   դեռ չի խաղացել          → նպատակը («Մատ 1 քայլից»), ոսկեգույն
+    //   մտել է, բայց չի լուծել  → «Շարունակել»
+    //   լուծել է                → «Լուծված !!» / «Լուծված», կրակի գույնով
+    private void RefreshDaily(BoardTheme theme)
+    {
+        LocalizationService loc = LocalizationService.Instance;
+        DailyResult? result = _progress.Daily.ResultOn(ProgressService.Today);
+
+        _dailyPuzzle = _progress.DailyPuzzle(ProgressService.Today);
+        DailyTile.IsVisible = _dailyPuzzle is not null;
         if (_dailyPuzzle is null)
             return;
 
         DailyBoard.Drawable = MiniBoardView.Drawable(_dailyPuzzle, theme);
         DailyBoard.Invalidate();
-        DailyDateLabel.Text = loc.Format("Daily_DateChapter",
-            DailyStyle.ShortDate(today), DailyPuzzles.ChapterFor(_progress.Journey.World));
-        DailyGoalLabel.Text = PuzzleTexts.Goal(_dailyPuzzle.Category);
-        DailyGoalLabel.TextColor = DailyStyle.Gold;
 
-        DailyCard.Stroke = solvedToday ? DailyStyle.Flame : theme.Highlight;
-        DailyButton.Text = loc[solvedToday ? "Daily_SeeStreak" : result is null ? "Daily_Solve" : "Daily_Continue"];
-        DailyButton.BackgroundColor = solvedToday ? Colors.Transparent : palette.Accent;
-        DailyButton.BorderColor = solvedToday ? DailyStyle.Flame : Colors.Transparent;
-        DailyButton.BorderWidth = solvedToday ? 1 : 0;
-        DailyButton.TextColor = solvedToday ? DailyStyle.Flame : Colors.White;
+        (DailyStatusLabel.Text, DailyStatusLabel.TextColor) = result switch
+        {
+            DailyResult.Flawless => (loc["Home_DailySolvedFlawless"], DailyStyle.Flame),
+            DailyResult.Solved => (loc["Home_DailySolved"], DailyStyle.Flame),
+            DailyResult.Played => (loc["Daily_Continue"], theme.Palette.TextMuted),
+            _ => (PuzzleTexts.Goal(_dailyPuzzle.Category), DailyStyle.Gold),
+        };
     }
 
-    private async void OnDailyClicked(object? sender, EventArgs e)
+    // «Ժամի դեմ» սալիկը. լավագույն ռեկորդը բոլոր աշխարհներից, կամ աշխարհների քանակը, եթե ռեկորդ դեռ չկա։
+    private void RefreshTimed(BoardTheme theme)
+    {
+        LocalizationService loc = LocalizationService.Instance;
+        int? best = TimedModes.All.Select(TimedRecordStore.Best).Max();
+
+        TimedIcon.BackgroundColor = theme.Palette.Accent.WithAlpha(0.3f);
+        TimedIcon.Content = new ContentView
+        {
+            Content = AppIcons.Clock(theme.Palette.Text, 18),
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center,
+        };
+        TimedStatusLabel.Text = best is int score
+            ? loc.Format("Home_TimedBest", score)
+            : loc.Format("Timed_WorldsCount", TimedModes.All.Count);
+    }
+
+    private async void OnTimedTapped(object? sender, TappedEventArgs e) =>
+        await Shell.Current.Navigation.PushAsync(new TimedWorldsPage());
+
+    private async void OnDailyTapped(object? sender, TappedEventArgs e)
     {
         DailyResult? result = _progress.Daily.ResultOn(ProgressService.Today);
 
@@ -144,12 +180,6 @@ public partial class HomeView : ContentView, ITabView
 
     private async void OnStreakTapped(object? sender, TappedEventArgs e) =>
         await Shell.Current.Navigation.PushAsync(new DailyStreakPage());
-
-    private async void OnStatsTapped(object? sender, TappedEventArgs e) =>
-        await Shell.Current.Navigation.PushAsync(new StatsPage());
-
-    private async void OnTimedClicked(object? sender, EventArgs e) =>
-        await Shell.Current.Navigation.PushAsync(new TimedWorldsPage());
 
     private void BuildPromotionChoices()
     {

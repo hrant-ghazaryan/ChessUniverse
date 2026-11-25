@@ -284,4 +284,8 @@
   <data name="Stats_DailyDays" xml:space="preserve"><value>Օրվա խնդիրներ</value></data>
   <data name="Stats_DailyFlawless" xml:space="preserve"><value>Առանց սխալի</value></data>
   <data name="Stats_Timed" xml:space="preserve"><value>Ժամի դեմ · ռեկորդներ</value></data>
+  <data name="Home_WorldLine" xml:space="preserve"><value>Աշխարհ {0} · {1}</value></data>
+  <data name="Home_DailySolved" xml:space="preserve"><value>Լուծված</value></data>
+  <data name="Home_DailySolvedFlawless" xml:space="preserve"><value>Լուծված !!</value></data>
+  <data name="Home_TimedBest" xml:space="preserve"><value>Ռեկորդ՝ {0}</value></data>
 </root>

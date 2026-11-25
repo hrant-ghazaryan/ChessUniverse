@@ -6,81 +6,78 @@
     xmlns:controls="clr-namespace:ChessUniverse.Mobile.Controls"
     x:Class="ChessUniverse.Mobile.Views.HomeView">
 
-    <!-- Գլխավոր ներդիրը։ Գույները DynamicResource են (տես Settings/ThemeResources.cs)։ -->
+    <!-- Գլխավոր ներդիրը (տարբերակ E).
+           Աշխարհ A3 · թեմա                       [🔥 1]
+                     ( օղակ՝ զինվորը մեջտեղում )
+                          A3 · A2
+                     6 քայլ մինչև փոխակերպում
+                        [ Շարունակել ]
+           [ Օրվա խնդիր ]            [ Ժամի դեմ ]
+                        Բոլոր խնդիրները
+         Գույները DynamicResource են (տես Settings/ThemeResources.cs)։ -->
     <ScrollView>
         <VerticalStackLayout
             Padding="20,24,20,32"
-            Spacing="16"
+            Spacing="0"
             MaximumWidthRequest="480">
 
-            <!-- Դիրքը ձախում, աջում՝ շարքը (կրակ + թիվ) և վիճակագրության կոճակը -->
-            <Grid ColumnDefinitions="*,Auto">
-                <VerticalStackLayout Spacing="2">
-                    <Label Text="{loc:Translate Home_YourPosition}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" />
-                    <Label x:Name="PositionLabel" FontSize="24" FontAttributes="Bold" TextColor="{DynamicResource AppText}" />
-                    <Label x:Name="StepsLabel" FontSize="13" TextColor="{DynamicResource AppTextMuted}" />
-                </VerticalStackLayout>
-                <HorizontalStackLayout Grid.Column="1" Spacing="10" VerticalOptions="Start" Margin="0,4,0,0">
-                    <Border
-                        x:Name="StreakChip"
-                        StrokeThickness="0"
-                        StrokeShape="RoundRectangle 16"
-                        Padding="10,5,12,5"
-                        HeightRequest="34">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnStreakTapped" />
-                        </Border.GestureRecognizers>
-                        <HorizontalStackLayout Spacing="5">
-                            <ContentView x:Name="StreakFlame" VerticalOptions="Center" />
-                            <Label x:Name="StreakLabel" FontSize="15" FontAttributes="Bold" VerticalOptions="Center" />
-                        </HorizontalStackLayout>
-                    </Border>
-                    <Border
-                        x:Name="StatsButton"
-                        StrokeThickness="0"
-                        StrokeShape="RoundRectangle 12"
-                        BackgroundColor="{DynamicResource AppSurface}"
-                        WidthRequest="34"
-                        HeightRequest="34">
-                        <Border.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnStatsTapped" />
-                        </Border.GestureRecognizers>
-                        <ContentView x:Name="StatsIcon" HorizontalOptions="Center" VerticalOptions="Center" />
-                    </Border>
-                </HorizontalStackLayout>
+            <!-- Վերևի տող. աշխարհը և թեման ձախում, շարքի պիտակը աջում -->
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <Label
+                    x:Name="WorldLabel"
+                    FontSize="13"
+                    TextColor="{DynamicResource AppTextMuted}"
+                    VerticalOptions="Center"
+                    LineBreakMode="TailTruncation" />
+                <Border
+                    x:Name="StreakChip"
+                    Grid.Column="1"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="10,5,12,5"
+                    HeightRequest="34">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnStreakTapped" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="5">
+                        <ContentView x:Name="StreakFlame" VerticalOptions="Center" />
+                        <Label x:Name="StreakLabel" FontSize="15" FontAttributes="Bold" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
             </Grid>
 
-            <!-- Օրվա խնդիրը. [մինի-տախտակ] [Օրվա խնդիր / ամսաթիվ · գլուխ / նպատակ] և կոճակ -->
-            <Border
-                x:Name="DailyCard"
-                BackgroundColor="{DynamicResource AppSurface}"
-                StrokeThickness="1"
-                StrokeShape="RoundRectangle 14"
-                Padding="12">
-                <VerticalStackLayout Spacing="12">
-                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
-                        <Border StrokeThickness="0" StrokeShape="RoundRectangle 4">
-                            <GraphicsView x:Name="DailyBoard" WidthRequest="76" HeightRequest="76" InputTransparent="True" />
-                        </Border>
-                        <VerticalStackLayout Grid.Column="1" Spacing="3" VerticalOptions="Center">
-                            <Label Text="{loc:Translate Daily_Title}" FontSize="16" FontAttributes="Bold" TextColor="{DynamicResource AppText}" />
-                            <Label x:Name="DailyDateLabel" FontSize="12" TextColor="{DynamicResource AppTextMuted}" />
-                            <Label x:Name="DailyGoalLabel" FontSize="13" FontAttributes="Bold" />
-                        </VerticalStackLayout>
-                    </Grid>
-                    <Button
-                        x:Name="DailyButton"
-                        HeightRequest="44"
-                        CornerRadius="12"
-                        FontAttributes="Bold"
-                        Clicked="OnDailyClicked" />
-                </VerticalStackLayout>
-            </Border>
+            <!-- Օղակը և զինվորը. օղակը լցվում է 2-րդ շարքից (դատարկ) մինչև 8-րդ (լրիվ) -->
+            <Grid
+                WidthRequest="200"
+                HeightRequest="200"
+                HorizontalOptions="Center"
+                Margin="0,28,0,0">
+                <controls:ProgressRingView x:Name="Ring" />
+                <Border
+                    x:Name="PawnDisc"
+                    WidthRequest="132"
+                    HeightRequest="132"
+                    StrokeThickness="0"
+                    StrokeShape="Ellipse"
+                    HorizontalOptions="Center"
+                    VerticalOptions="Center">
+                    <ContentView x:Name="PawnView" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+            </Grid>
 
-            <!-- Տախտակը զինվորով -->
-            <controls:PawnBoardView
-                x:Name="Board"
-                MaximumWidthRequest="360" />
+            <Label
+                x:Name="PositionLabel"
+                FontSize="28"
+                FontAttributes="Bold"
+                TextColor="{DynamicResource AppText}"
+                HorizontalTextAlignment="Center"
+                Margin="0,16,0,0" />
+            <Label
+                x:Name="StepsLabel"
+                FontSize="13"
+                TextColor="{DynamicResource AppTextMuted}"
+                HorizontalTextAlignment="Center"
+                Margin="0,2,0,0" />
 
             <!-- Սովորական վիճակ. հաջորդ խնդիրը -->
             <Button
@@ -89,12 +86,13 @@
                 FontSize="18"
                 FontAttributes="Bold"
                 HeightRequest="52"
-                MinimumWidthRequest="200"
+                MinimumWidthRequest="220"
                 Padding="24,0"
                 CornerRadius="14"
                 BackgroundColor="{DynamicResource AppAccent}"
                 TextColor="White"
                 HorizontalOptions="Center"
+                Margin="0,20,0,0"
                 Clicked="OnContinueClicked" />
 
             <Label
@@ -103,10 +101,11 @@
                 FontSize="14"
                 TextColor="{DynamicResource AppTextMuted}"
                 HorizontalTextAlignment="Center"
+                Margin="0,20,0,0"
                 IsVisible="False" />
 
             <!-- Զինվորը 8-րդ շարքում է. փոխակերպման ընտրություն (կոճակները ստեղծվում են կոդում) -->
-            <VerticalStackLayout x:Name="PromotionPanel" Spacing="12" IsVisible="False">
+            <VerticalStackLayout x:Name="PromotionPanel" Spacing="12" Margin="0,20,0,0" IsVisible="False">
                 <Label
                     Text="{loc:Translate Home_ChoosePromotion}"
                     FontSize="15"
@@ -136,40 +135,55 @@
                     Clicked="OnSpinClicked" />
             </VerticalStackLayout>
 
-            <!-- «Ժամի դեմ» ռեժիմի քարտը -->
-            <Border
-                BackgroundColor="{DynamicResource AppSurface}"
-                StrokeThickness="0"
-                StrokeShape="RoundRectangle 14"
-                Padding="16"
-                Margin="0,8,0,0">
-                <VerticalStackLayout Spacing="12">
-                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
-                        <Border
-                            x:Name="TimedIcon"
-                            WidthRequest="46"
-                            HeightRequest="46"
-                            StrokeThickness="0"
-                            StrokeShape="RoundRectangle 12" />
-                        <VerticalStackLayout Grid.Column="1" VerticalOptions="Center">
-                            <Label Text="{loc:Translate Timed_Title}" FontSize="16" FontAttributes="Bold" TextColor="{DynamicResource AppText}" />
-                            <Label x:Name="TimedRulesLabel" FontSize="12" TextColor="{DynamicResource AppTextMuted}" />
-                        </VerticalStackLayout>
-                        <VerticalStackLayout x:Name="TimedBestBox" Grid.Column="2" VerticalOptions="Center">
-                            <Label Text="{loc:Translate Timed_Best}" FontSize="11" TextColor="{DynamicResource AppTextMuted}" HorizontalTextAlignment="End" />
-                            <Label x:Name="TimedBestLabel" FontSize="20" FontAttributes="Bold" TextColor="{DynamicResource AppAccent}" HorizontalTextAlignment="End" />
-                        </VerticalStackLayout>
-                    </Grid>
-                    <Button
-                        Text="{loc:Translate Timed_Start}"
-                        HeightRequest="46"
-                        CornerRadius="12"
-                        FontAttributes="Bold"
-                        BackgroundColor="{DynamicResource AppAccent}"
-                        TextColor="White"
-                        Clicked="OnTimedClicked" />
-                </VerticalStackLayout>
-            </Border>
+            <!-- Երկու սալիկ. օրվա խնդիրը և «Ժամի դեմ»-ը -->
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,28,0,0">
+                <Border
+                    x:Name="DailyTile"
+                    BackgroundColor="{DynamicResource AppSurface}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 14"
+                    Padding="12">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnDailyTapped" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="8">
+                        <HorizontalStackLayout Spacing="8">
+                            <Border StrokeThickness="0" StrokeShape="RoundRectangle 3" VerticalOptions="Center">
+                                <GraphicsView x:Name="DailyBoard" WidthRequest="30" HeightRequest="30" InputTransparent="True" />
+                            </Border>
+                            <Label Text="{loc:Translate Daily_Title}" FontSize="14" FontAttributes="Bold"
+                                   TextColor="{DynamicResource AppText}" VerticalOptions="Center" />
+                        </HorizontalStackLayout>
+                        <Label x:Name="DailyStatusLabel" FontSize="12" FontAttributes="Bold" />
+                    </VerticalStackLayout>
+                </Border>
+
+                <Border
+                    Grid.Column="1"
+                    BackgroundColor="{DynamicResource AppSurface}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 14"
+                    Padding="12">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnTimedTapped" />
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="8">
+                        <HorizontalStackLayout Spacing="8">
+                            <Border
+                                x:Name="TimedIcon"
+                                WidthRequest="30"
+                                HeightRequest="30"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 8"
+                                VerticalOptions="Center" />
+                            <Label Text="{loc:Translate Timed_Title}" FontSize="14" FontAttributes="Bold"
+                                   TextColor="{DynamicResource AppText}" VerticalOptions="Center"
+                                   LineBreakMode="TailTruncation" />
+                        </HorizontalStackLayout>
+                        <Label x:Name="TimedStatusLabel" FontSize="12" TextColor="{DynamicResource AppTextMuted}" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
 
             <Button
                 Text="{loc:Translate Home_AllPuzzles}"
@@ -177,6 +191,7 @@
                 TextColor="{DynamicResource AppTextMuted}"
                 BackgroundColor="Transparent"
                 HorizontalOptions="Center"
+                Margin="0,12,0,0"
                 Clicked="OnAllPuzzlesClicked" />
         </VerticalStackLayout>
     </ScrollView>

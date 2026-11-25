@@ -289,4 +289,8 @@
   <data name="Stats_DailyDays" xml:space="preserve"><value>Daily puzzles</value></data>
   <data name="Stats_DailyFlawless" xml:space="preserve"><value>Without mistakes</value></data>
   <data name="Stats_Timed" xml:space="preserve"><value>Against the clock · records</value></data>
+  <data name="Home_WorldLine" xml:space="preserve"><value>World {0} · {1}</value></data>
+  <data name="Home_DailySolved" xml:space="preserve"><value>Solved</value></data>
+  <data name="Home_DailySolvedFlawless" xml:space="preserve"><value>Solved !!</value></data>
+  <data name="Home_TimedBest" xml:space="preserve"><value>Best {0}</value></data>
 </root>
