@@ -5,26 +5,28 @@ using Microsoft.Maui.Controls.Shapes;
 
 namespace ChessUniverse.Mobile.Controls;
 
-// Ծրագրի ներքևի գոտին. երեք ներդիր, որոնցից կենտրոնականը (գլխավորը) բարձրացված կլոր կոճակ է
-// զինվորի պատկերով։ Գոտին ինքը էջեր չի փոխում. միայն հայտնում է TabSelected-ով, թե որն է ընտրվել,
+// Ծրագրի ներքևի գոտին. հինգ ներդիր, որոնցից կենտրոնականը (գլխավորը) բարձրացված կլոր կոճակ է
+// զինվորի պատկերով.
+//   Խանութ · Տիեզերք · [Գլխավոր] · Ուսուցում · Կարգավորումներ
+// Գոտին ինքը էջեր չի փոխում. միայն հայտնում է TabSelected-ով, թե որն է ընտրվել,
 // իսկ էջը (MainTabsPage) որոշում է, թե ինչ ցույց տալ։
 public sealed class BottomTabBar : ContentView
 {
-    public const int WorldsTab = 0;
-    public const int HomeTab = 1;
-    public const int SettingsTab = 2;
+    public const int ShopTab = 0;
+    public const int WorldsTab = 1;
+    public const int HomeTab = 2;
+    public const int StudyTab = 3;
+    public const int SettingsTab = 4;
 
     private const double BarHeight = 64;
     private const double CenterSize = 58;
     private const double IconSize = 24;
-    private const double SideItemWidth = 96;     // կողային ներդիրների լայնությունը
-    private const double CenterItemWidth = 92;   // կենտրոնական ներդիրի լայնությունը
+    private const double CenterItemWidth = 72;    // կենտրոնական ներդիրի լայնությունը (կոճակը 58 է)
+    private const double MaxBarWidth = 520;       // լայն էկրանին ներդիրները իրարից չեն հեռանում
 
-    private readonly ContentView _worldsIcon = new();
-    private readonly ContentView _settingsIcon = new();
-    private readonly Label _worldsLabel = TabLabel("Tab_Worlds");
+    // Կողային ներդիրները. պատկերակը նորից է ստեղծվում գույնը փոխելիս (UpdateColors)։
+    private readonly (int Tab, ContentView Icon, Label Label, Func<Color, double, View> Create)[] _sideItems;
     private readonly Label _homeLabel = TabLabel("Tab_Home");
-    private readonly Label _settingsLabel = TabLabel("Settings_Title");
     private readonly Border _centerButton;
 
     private int _selected = HomeTab;
@@ -33,6 +35,14 @@ public sealed class BottomTabBar : ContentView
 
     public BottomTabBar()
     {
+        _sideItems =
+        [
+            (ShopTab, new ContentView(), TabLabel("Tab_Shop"), (color, size) => AppIcons.Cart(color, size)),
+            (WorldsTab, new ContentView(), TabLabel("Tab_Worlds"), (color, size) => AppIcons.Map(color, size)),
+            (StudyTab, new ContentView(), TabLabel("Tab_Study"), (color, size) => AppIcons.Study(color, size)),
+            (SettingsTab, new ContentView(), TabLabel("Tab_Settings"), (color, size) => AppIcons.Gear(color, size)),
+        ];
+
         _centerButton = new Border
         {
             WidthRequest = CenterSize,
@@ -45,21 +55,26 @@ public sealed class BottomTabBar : ContentView
             TranslationY = -CenterSize / 2 + 6,
         };
 
-        // Ներդիրները ֆիքսված լայնությամբ են և կենտրոնում, որ լայն էկրանին իրարից չհեռանան։
+        // Կողային չորս ներդիրը կիսում են մնացած լայնությունը հավասար (Star), կենտրոնականը ֆիքսված է։
         var items = new Grid
         {
-            HorizontalOptions = LayoutOptions.Center,
+            HorizontalOptions = LayoutOptions.Fill,
+            MaximumWidthRequest = MaxBarWidth,
             ColumnDefinitions =
             [
-                new ColumnDefinition(new GridLength(SideItemWidth)),
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Star),
                 new ColumnDefinition(new GridLength(CenterItemWidth)),
-                new ColumnDefinition(new GridLength(SideItemWidth)),
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Star),
             ],
         };
 
-        items.Add(SideItem(_worldsIcon, _worldsLabel, WorldsTab), 0, 0);
-        items.Add(CenterItem(), 1, 0);
-        items.Add(SideItem(_settingsIcon, _settingsLabel, SettingsTab), 2, 0);
+        items.Add(SideItem(_sideItems[0]), 0, 0);
+        items.Add(SideItem(_sideItems[1]), 1, 0);
+        items.Add(CenterItem(), 2, 0);
+        items.Add(SideItem(_sideItems[2]), 3, 0);
+        items.Add(SideItem(_sideItems[3]), 4, 0);
 
         // Ֆոնը ամբողջ լայնությամբ է, իսկ ներդիրները՝ դրա մեջտեղում։
         var bar = new Grid { HeightRequest = BarHeight, Children = { items } };
@@ -80,7 +95,7 @@ public sealed class BottomTabBar : ContentView
         UpdateColors();
     }
 
-    private View SideItem(ContentView icon, Label label, int tab)
+    private View SideItem((int Tab, ContentView Icon, Label Label, Func<Color, double, View> Create) side)
     {
         var item = new VerticalStackLayout
         {
@@ -88,11 +103,11 @@ public sealed class BottomTabBar : ContentView
             VerticalOptions = LayoutOptions.Center,
             HorizontalOptions = LayoutOptions.Fill,
             BackgroundColor = Colors.Transparent,   // որ ամբողջ տարածքը ընդունի հպումը
-            Children = { icon, label },
+            Children = { side.Icon, side.Label },
         };
-        icon.HorizontalOptions = LayoutOptions.Center;
+        side.Icon.HorizontalOptions = LayoutOptions.Center;
 
-        AddTap(item, tab);
+        AddTap(item, side.Tab);
         return item;
     }
 
@@ -130,22 +145,25 @@ public sealed class BottomTabBar : ContentView
 
         Color ColorFor(int tab) => tab == _selected ? palette.Text : palette.TextMuted;
 
-        _worldsIcon.Content = AppIcons.Map(ColorFor(WorldsTab), IconSize);
-        _settingsIcon.Content = AppIcons.Gear(ColorFor(SettingsTab), IconSize);
+        foreach (var (tab, icon, label, create) in _sideItems)
+        {
+            icon.Content = create(ColorFor(tab), IconSize);
+            label.TextColor = ColorFor(tab);
+        }
 
-        _worldsLabel.TextColor = ColorFor(WorldsTab);
         _homeLabel.TextColor = ColorFor(HomeTab);
-        _settingsLabel.TextColor = ColorFor(SettingsTab);
-
         _centerButton.BackgroundColor = _selected == HomeTab ? palette.Accent : palette.Accent.WithAlpha(0.45f);
         _centerButton.Stroke = palette.Background;   // «օղակ» ֆոնի գույնով, որ կոճակը կարծես կտրի գոտին
     }
 
+    // Հինգ ներդիրով երկար անունները (օր. «Կարգավորումներ») չպետք է անցնեն երկու տողի։
     private static Label TabLabel(string key)
     {
         var label = new Label
         {
-            FontSize = 11,
+            FontSize = 10,
+            MaxLines = 1,
+            LineBreakMode = LineBreakMode.TailTruncation,
             HorizontalTextAlignment = TextAlignment.Center,
             HorizontalOptions = LayoutOptions.Center,
         };

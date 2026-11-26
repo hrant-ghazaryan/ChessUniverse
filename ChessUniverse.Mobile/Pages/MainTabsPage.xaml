@@ -12,10 +12,11 @@
          Երեք ներդիրն էլ միշտ կան էջի մեջ, միայն մեկն է տեսանելի (IsVisible). այդպես ներդիր փոխելիս
          դրանք չեն վերաստեղծվում և պահպանում են իրենց վիճակը (օր. ոլորման դիրքը)։ -->
     <Grid RowDefinitions="*,Auto">
-        <Grid Grid.Row="0">
+        <Grid x:Name="TabHost" Grid.Row="0">
             <views:WorldsView x:Name="WorldsTab" IsVisible="False" EnterWorldRequested="OnEnterWorld" />
             <views:HomeView x:Name="HomeTab" />
             <views:SettingsView x:Name="SettingsTab" IsVisible="False" />
+            <!-- Խանութը և Ուսուցումը ավելացվում են կոդում (առայժմ՝ «Շուտով» էջեր) -->
         </Grid>
 
         <controls:BottomTabBar

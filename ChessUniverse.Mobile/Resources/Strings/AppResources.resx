@@ -557,4 +557,19 @@
   <data name="Types_LockedAll" xml:space="preserve">
     <value>Puzzle types will open soon.</value>
   </data>
+  <data name="Tab_Shop" xml:space="preserve">
+    <value>Shop</value>
+  </data>
+  <data name="Tab_Study" xml:space="preserve">
+    <value>Study</value>
+  </data>
+  <data name="Shop_Soon" xml:space="preserve">
+    <value>Coming soon.</value>
+  </data>
+  <data name="Study_Soon" xml:space="preserve">
+    <value>Coming soon.</value>
+  </data>
+  <data name="Tab_Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
 </root>

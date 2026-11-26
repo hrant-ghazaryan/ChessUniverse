@@ -38,6 +38,18 @@ public static class AppIcons
     // Հետ սլաք ←
     private const string BackData = "M19,12 L5,12 M11,6 L5,12 L11,18";
 
+    // Սայլակ (Խանութ). բռնակ, զամբյուղ և երկու անիվ (շրջանները՝ երկու կիսաշրջանով)
+    private const string CartData =
+        "M3,4 L5.2,4 L7.5,14.5 L17.5,14.5 L20,8 L6.3,8 " +
+        "M10.9,19 A1.4,1.4 0 1 0 8.1,19 A1.4,1.4 0 1 0 10.9,19 Z " +
+        "M17.9,19 A1.4,1.4 0 1 0 15.1,19 A1.4,1.4 0 1 0 17.9,19 Z";
+
+    // Ավարտական գլխարկ (Ուսուցում). վերևի շեղանկյուն, տակը գլխարկի մարմինը և ժապավենը
+    private const string StudyData =
+        "M2.5,9 L12,4.5 L21.5,9 L12,13.5 Z " +
+        "M6.5,11 L6.5,16 C6.5,17.6 9,19 12,19 C15,19 17.5,17.6 17.5,16 L17.5,11 " +
+        "M21.5,9 L21.5,14";
+
     // Անկյուններ ‹ › (ամիսների միջև անցնելու համար)
     private const string ChevronLeftData = "M15,5 L8,12 L15,19";
     private const string ChevronRightData = "M9,5 L16,12 L9,19";
@@ -128,6 +140,10 @@ public static class AppIcons
     public static Path Telescope(Color color, double size) => Outline(TelescopeData, color, size);
 
     public static Path Back(Color color, double size) => Outline(BackData, color, size);
+
+    public static Path Cart(Color color, double size) => Outline(CartData, color, size);
+
+    public static Path Study(Color color, double size) => Outline(StudyData, color, size);
 
     public static Path ChevronLeft(Color color, double size) => Outline(ChevronLeftData, color, size);
 

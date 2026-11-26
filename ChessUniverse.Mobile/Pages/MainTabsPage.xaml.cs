@@ -3,7 +3,7 @@ using ChessUniverse.Mobile.Views;
 
 namespace ChessUniverse.Mobile.Pages;
 
-// Ծրագրի հիմնական էջը «Սկսել»-ից հետո. երեք ներդիր և ներքևի գոտի։
+// Ծրագրի հիմնական էջը «Սկսել»-ից հետո. հինգ ներդիր և ներքևի գոտի։
 //
 // Ներդիրները ContentView-ներ են (WorldsView, HomeView, SettingsView), որոնք իրականացնում են
 // ITabView ինտերֆեյսը։ Այս էջը միայն որոշում է, թե որն է տեսանելի, և կանչում ShowAsync()-ը,
@@ -16,8 +16,14 @@ public partial class MainTabsPage : ContentPage
     {
         InitializeComponent();
 
-        // Հերթականությունը համապատասխանում է BottomTabBar-ի ինդեքսներին (0, 1, 2)։
-        _tabs = [WorldsTab, HomeTab, SettingsTab];
+        var shopTab = new ComingSoonView((color, size) => AppIcons.Cart(color, size), "Tab_Shop", "Shop_Soon") { IsVisible = false };
+        var studyTab = new ComingSoonView((color, size) => AppIcons.Study(color, size), "Tab_Study", "Study_Soon") { IsVisible = false };
+        TabHost.Add(shopTab);
+        TabHost.Add(studyTab);
+
+        // Հերթականությունը համապատասխանում է BottomTabBar-ի ինդեքսներին.
+        // 0 Խանութ, 1 Տիեզերք, 2 Գլխավոր, 3 Ուսուցում, 4 Կարգավորումներ։
+        _tabs = [shopTab, WorldsTab, HomeTab, studyTab, SettingsTab];
     }
 
     // Էջը երևում է առաջին անգամ կամ նորից (օր. խնդրից վերադառնալիս). թարմացնում ենք ընթացիկ ներդիրը,

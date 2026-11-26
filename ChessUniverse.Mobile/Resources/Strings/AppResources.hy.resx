@@ -552,4 +552,19 @@
   <data name="Types_LockedAll" xml:space="preserve">
     <value>Տեսակների խնդիրները շուտով կբացվեն։</value>
   </data>
+  <data name="Tab_Shop" xml:space="preserve">
+    <value>Խանութ</value>
+  </data>
+  <data name="Tab_Study" xml:space="preserve">
+    <value>Ուսուցում</value>
+  </data>
+  <data name="Shop_Soon" xml:space="preserve">
+    <value>Շուտով։</value>
+  </data>
+  <data name="Study_Soon" xml:space="preserve">
+    <value>Շուտով։</value>
+  </data>
+  <data name="Tab_Settings" xml:space="preserve">
+    <value>Կարգավորում</value>
+  </data>
 </root>
