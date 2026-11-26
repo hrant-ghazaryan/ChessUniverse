@@ -551,4 +551,10 @@
   <data name="Types_LockedShort" xml:space="preserve">
     <value>Opens at {0}</value>
   </data>
+  <data name="Puzzle_PracticeOtherWorld" xml:space="preserve">
+    <value>Practice: the pawn stays in its world.</value>
+  </data>
+  <data name="Types_LockedAll" xml:space="preserve">
+    <value>Puzzle types will open soon.</value>
+  </data>
 </root>

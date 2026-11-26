@@ -9,13 +9,14 @@ namespace ChessUniverse.Library.Progress;
 //
 // [JsonPolymorphic]-ը թույլ է տալիս JSON-ում պահել տարբեր տիպեր նույն ցուցակում.
 // ամեն գրառում ստանում է "type" դաշտ ("solved", "skipped" կամ "promoted"), որով կարդալիս
-// System.Text.Json-ը գիտի, թե որ դասը ստեղծել։
+// System.Text.Json-ը գիտի, թե որ դասը ստեղծել։ 
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]
 [JsonDerivedType(typeof(PuzzleSolved), "solved")]
 [JsonDerivedType(typeof(PuzzleSkipped), "skipped")]
 [JsonDerivedType(typeof(PawnPromoted), "promoted")]
 [JsonDerivedType(typeof(HintTaken), "hint")]
 [JsonDerivedType(typeof(DailyPlayed), "daily")]
+[JsonDerivedType(typeof(PracticeSolved), "practice")]
 public abstract record ProgressEvent(DateTime AtUtc);
 
 // Օրվա խնդիրը խաղացված է (Day-ը խաղացողի տեղական օրացույցով)։ Զինվորի ճանապարհի վրա չի ազդում.
@@ -23,6 +24,11 @@ public abstract record ProgressEvent(DateTime AtUtc);
 // գրառում (օր. նախ Played, հետո Solved). հաշվվում է լավագույնը։
 // PuzzleId-ն ավելացվեց հետո (արխիվից «Նորից խաղալ»-ի համար). հին գրառումներում այն չկա, և JSON-ից
 // կարդալիս ստանում է լռելյայն null արժեքը, դրա համար հին ֆայլերը շարունակում են աշխատել։
+// Վարժություն. խնդիր, որը լուծվել է զինվորի ընթացիկ աշխարհից դուրս (օր. «Բոլոր խնդիրները»-ից կամ
+// «Տեսակներ»-ից)։ Զինվորի ճանապարհի վրա ԵՐԲԵՔ չի ազդում (PawnJourney-ն այն անտեսում է), պահվում է միայն
+// տեսակների էջի առաջընթացի և «!!», «!» նշանների համար (PuzzleResults)։
+public sealed record PracticeSolved(int PuzzleId, SolveGrade Grade, DateTime AtUtc) : ProgressEvent(AtUtc);
+
 public sealed record DailyPlayed(DateOnly Day, DailyResult Result, DateTime AtUtc, int? PuzzleId = null) : ProgressEvent(AtUtc);
 
 public enum DailyResult

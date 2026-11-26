@@ -29,6 +29,7 @@ public sealed class PuzzleTypesView : ContentView
     // Բացված խմբերը («բաժին:գլուխ»). մնում են բաց, մինչև ծրագիրը փակվի։
     private readonly HashSet<string> _expanded = [];
     private bool _expandedDefault;
+    private PuzzleResults _results = PuzzleResults.Replay([]);   // !!/! և վարժությունները (Refresh-ում)
 
     private static LocalizationService Loc => LocalizationService.Instance;
 
@@ -36,6 +37,7 @@ public sealed class PuzzleTypesView : ContentView
     {
         BoardTheme theme = SettingsService.Instance.BoardTheme;
         PawnJourney journey = ProgressService.Instance.Journey;
+        _results = PuzzleResults.Replay(ProgressService.Instance.Events);
 
         // Առաջին անգամ բացում ենք զինվորի ընթացիկ գլխի խումբը։
         if (!_expandedDefault)
@@ -212,16 +214,7 @@ public sealed class PuzzleTypesView : ContentView
         bool complete = done == total;
 
         View right = locked
-            ? new HorizontalStackLayout
-            {
-                Spacing = 3,
-                VerticalOptions = LayoutOptions.Center,
-                Children =
-                {
-                    AppIcons.Lock(palette.TextMuted, 12),
-                    new Label { Text = UniverseMap.SquareOf(type.Worlds[0]).ToString(), FontSize = 11, TextColor = palette.TextMuted },
-                },
-            }
+            ? new ContentView { Content = AppIcons.Lock(palette.TextMuted, 14), VerticalOptions = LayoutOptions.Center }
             : new Label
             {
                 Text = complete ? $"✓ {total}" : $"{done}/{total}",
@@ -260,17 +253,18 @@ public sealed class PuzzleTypesView : ContentView
     public static string TypeName(PuzzleType type) =>
         type.Key.StartsWith("Mate", StringComparison.Ordinal) ? Loc[$"Types_{type.Key}"] : Loc[$"World_{type.Key}"];
 
-    // Ամբողջ տեսակը փակ է, եթե զինվորը դեռ չի հասել նրա առաջին աշխարհին։
-    public static bool IsLocked(PuzzleType type, PawnJourney journey) => type.Worlds.Min() > journey.World;
+    // Առայժմ «Տեսակներ»-ի բոլոր խնդիրները փակ են. թե որ մակարդակները ինչպես բացել, կորոշենք հետո։
+    // (Բացելիս այստեղ կլինի կանոնը, օր. «զինվորը հասել է առաջին աշխարհին»՝ type.Worlds.Min() <= journey.World)։
+    public static bool IsLocked(PuzzleType type, PawnJourney journey) => true;
 
-    private static (int Done, int Total) Count(PuzzleType type, PawnJourney journey)
+    private (int Done, int Total) Count(PuzzleType type, PawnJourney journey)
     {
         int done = 0, total = 0;
         foreach (int world in type.Worlds)
         {
             IReadOnlyList<Library.ChessPuzzle> puzzles = UniversePuzzles.ForWorld(world);
             total += puzzles.Count;
-            done += puzzles.Count(puzzle => journey.IsSolved(puzzle.Id));
+            done += puzzles.Count(puzzle => journey.IsSolved(puzzle.Id) || _results.IsDone(puzzle.Id));
         }
 
         return (done, Math.Max(total, 1));
@@ -280,8 +274,7 @@ public sealed class PuzzleTypesView : ContentView
     {
         if (IsLocked(type, journey))
         {
-            await Shell.Current.DisplayAlertAsync(TypeName(type),
-                Loc.Format("Types_LockedText", UniverseMap.SquareOf(type.Worlds.Min())), Loc["Common_Ok"]);
+            await Shell.Current.DisplayAlertAsync(TypeName(type), Loc["Types_LockedAll"], Loc["Common_Ok"]);
             return;
         }
 

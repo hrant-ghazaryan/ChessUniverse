@@ -1,3 +1,4 @@
+using ChessUniverse.Library.Lichess;
 using ChessUniverse.Library.Progress;
 
 namespace ChessTests;
@@ -78,5 +79,49 @@ public sealed class PuzzleTypesTests
         Assert.False(results.IsSkipped(3));
         Assert.Equal(SolveGrade.Good, results.GradeOf(3));
         Assert.False(results.IsDone(4));
+    }
+
+    [Fact]
+    public void Practice_NeverMovesThePawn()
+    {
+        var journey = new PawnJourney();
+        int rank = journey.Rank;
+
+        bool changed = journey.Apply(new PracticeSolved(UniversePuzzles.IdFor(30, 1), SolveGrade.Brilliant, T));
+
+        Assert.False(changed);
+        Assert.Equal(rank, journey.Rank);
+        Assert.Equal(1, journey.World);
+        Assert.False(journey.IsSolved(UniversePuzzles.IdFor(30, 1)));
+    }
+
+    [Fact]
+    public void Practice_CountsInResults_AndBestGradeWins()
+    {
+        PuzzleResults results = PuzzleResults.Replay(
+        [
+            new PuzzleSolved(1, SolveGrade.Good, T),
+            new PracticeSolved(1, SolveGrade.Brilliant, T),
+            new PracticeSolved(2, SolveGrade.Good, T),
+            new PracticeSolved(2, SolveGrade.Assisted, T),
+        ]);
+
+        Assert.Equal(SolveGrade.Good, results.GradeOf(1));
+        Assert.Equal(SolveGrade.Brilliant, results.BestGradeOf(1));
+        Assert.Equal(SolveGrade.Good, results.PracticeGradeOf(2));
+        Assert.True(results.IsDone(2));
+        Assert.Null(results.GradeOf(2));
+    }
+
+    [Fact]
+    public void Practice_SurvivesJsonRoundTrip()
+    {
+        ProgressEvent original = new PracticeSolved(7, SolveGrade.Brilliant, T);
+
+        string json = System.Text.Json.JsonSerializer.Serialize(original);
+        var back = System.Text.Json.JsonSerializer.Deserialize<ProgressEvent>(json);
+
+        Assert.Contains("\"practice\"", json);
+        Assert.Equal(original, back);
     }
 }

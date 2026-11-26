@@ -104,6 +104,7 @@ public sealed class PawnJourney
         PawnPromoted promoted => ApplyPromoted(promoted),
         HintTaken hint => ApplyHint(hint),
         DailyPlayed => false,   // օրվա խնդիրը զինվորի ճանապարհից անկախ է
+        PracticeSolved => false,   // վարժությունը զինվորին չի քայլեցնում
         _ => throw new ArgumentOutOfRangeException(nameof(progressEvent), progressEvent, null),
     };
 

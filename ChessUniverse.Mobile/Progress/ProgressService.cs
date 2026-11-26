@@ -104,6 +104,21 @@ public sealed class ProgressService
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
+    // Վարժություն (ընթացիկ աշխարհից դուրս). Journey-ն չի փոխվում։ Պահում ենք միայն եթե գնահատականը
+    // լավացավ, որ նույն խնդիրը կրկին լուծելիս ֆայլը չաճի։
+    public async Task RecordPracticeAsync(int puzzleId, SolveGrade grade)
+    {
+        await LoadAsync();
+
+        if (PuzzleResults.Replay(_events).PracticeGradeOf(puzzleId) is { } best && best >= grade)
+            return;
+
+        _events.Add(new PracticeSolved(puzzleId, grade, DateTime.UtcNow));
+        await _store.SaveAsync(_events);
+
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
     public Task RecordSolveAsync(int puzzleId, SolveGrade grade, int hintsUsed = 0) =>
         AppendAsync(new PuzzleSolved(puzzleId, grade, DateTime.UtcNow, hintsUsed));
 

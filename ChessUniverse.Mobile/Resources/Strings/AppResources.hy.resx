@@ -546,4 +546,10 @@
   <data name="Types_LockedShort" xml:space="preserve">
     <value>Կբացվի {0} աշխարհում</value>
   </data>
+  <data name="Puzzle_PracticeOtherWorld" xml:space="preserve">
+    <value>Մարզում. զինվորը չի քայլում։</value>
+  </data>
+  <data name="Types_LockedAll" xml:space="preserve">
+    <value>Տեսակների խնդիրները շուտով կբացվեն։</value>
+  </data>
 </root>

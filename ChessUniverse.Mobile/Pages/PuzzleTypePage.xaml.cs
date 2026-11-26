@@ -107,7 +107,7 @@ public partial class PuzzleTypePage : ContentPage
 
             foreach (ChessPuzzle puzzle in puzzles)
             {
-                bool isDone = journey.IsSolved(puzzle.Id);
+                bool isDone = journey.IsSolved(puzzle.Id) || results.IsDone(puzzle.Id);
                 bool isNext = !locked && !isDone && next is null;
 
                 if (isDone)
@@ -156,7 +156,7 @@ public partial class PuzzleTypePage : ContentPage
         if (locked)
             return (string.Empty, Colors.Transparent);
 
-        return results.GradeOf(puzzle.Id) switch
+        return results.BestGradeOf(puzzle.Id) switch
         {
             SolveGrade.Brilliant => ("!!", Gold),
             SolveGrade.Good => ("!", Flame),

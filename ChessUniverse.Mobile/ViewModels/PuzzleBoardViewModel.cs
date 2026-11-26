@@ -2,6 +2,7 @@
 using System.Runtime.CompilerServices;
 using ChessUniverse.Library;
 using ChessUniverse.Library.Enums;
+using ChessUniverse.Library.Lichess;
 using ChessUniverse.Library.Progress;
 using ChessUniverse.Mobile.Daily;
 using ChessUniverse.Mobile.Localization;
@@ -132,8 +133,17 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
     public (PiecePosition From, PiecePosition To)? HintArrow =>
         _solutionShown && ExpectedMove is { Start: { } from, Target: { } to } ? (from, to) : null;
 
-    // Արդեն լուծված խնդիրը «վարժություն» է. այնտեղ օգնությունը փոխակերպման վրա չի ազդում։
-    public bool IsPractice => _progress.Journey.IsSolved(_puzzle.Id);
+    // Վարժություն է.
+    //   - արդեն լուծված խնդիրը;
+    //   - Տիեզերքի խնդիրը ՈՉ զինվորի ընթացիկ աշխարհից (օր. անցած աշխարհից «Բոլոր խնդիրները»-ում)։
+    //     Առանց սրա այդպիսի խնդիրը լուծելը կքայլեցներ զինվորին (PawnJourney-ն աշխարհը չի ստուգում)։
+    // Վարժությունում օգնությունը չի ծախսվում, թագուհին չի քայլեցնում, լուծումը գրվում է PracticeSolved-ով։
+    public bool IsPractice => _progress.Journey.IsSolved(_puzzle.Id) || IsOtherWorld;
+
+    private bool IsOtherWorld =>
+        _dailyDay is null
+        && _puzzle.Id >= UniversePuzzles.FirstId
+        && _puzzle.WorldId != _progress.Journey.World;
 
     // Այս ֆայլում հասանելի օգնականը՝ նախորդ փոխակերպման խաղաքարը (մինչև առաջին փոխակերպումը՝ բոլորը),
     // եթե այն այս ֆայլում դեռ չի օգտագործվել։
@@ -393,14 +403,17 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
             return _loc.Format(flawless ? "Daily_DoneFlawless" : "Daily_DoneSolved", days);
         }
 
-        string before = _progress.Journey.SquareName;
-        bool alreadySolved = _progress.Journey.IsSolved(_puzzle.Id);
+        // Վարժություն. զինվորը չի շարժվում, պահվում է միայն արդյունքը (տեսակների էջի համար)։
+        if (IsPractice)
+        {
+            bool solvedOnPath = _progress.Journey.IsSolved(_puzzle.Id);
+            await _progress.RecordPracticeAsync(_puzzle.Id, Grade);
+            return _loc[solvedOnPath ? "Puzzle_Practice" : "Puzzle_PracticeOtherWorld"];
+        }
 
+        string before = _progress.Journey.SquareName;
         await _progress.RecordSolveAsync(_puzzle.Id, Grade, _hintsUsed);
         string after = _progress.Journey.SquareName;
-
-        if (alreadySolved)
-            return _loc["Puzzle_Practice"];
 
         return before == after
             ? _loc.Format("Puzzle_PawnStayed", before)
@@ -431,10 +444,10 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
             return;
         }
 
-        if (journey.IsSolved(_puzzle.Id))
+        if (IsPractice)
         {
             NextRank = journey.Rank;
-            PawnText = _loc["Puzzle_Practice"];
+            PawnText = _loc[journey.IsSolved(_puzzle.Id) ? "Puzzle_Practice" : "Puzzle_PracticeOtherWorld"];
             return;
         }
 
