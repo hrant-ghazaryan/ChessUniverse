@@ -19,7 +19,17 @@ public partial class PuzzleBoardPage : ContentPage
 {
     private const int WrongHoldMs = 280;
     private const int ReplyDelayMs = 450;
-    private const int DonePanelDelayMs = 500;
+    // Լուծման պահի ժամանակները (տես FinishAsync)։
+    private const uint MateFadeMs = 220;
+    private const uint ActionsFadeMs = 180;
+    private const int MateHoldMs = 300;
+    private const uint PanelSlideMs = 340;
+    private const int FrameMs = 16;
+    private const int PawnStartDelayMs = 80;
+    private const uint PawnHopMs = 520;          // մեկ քայլ
+    private const uint PawnDoubleHopMs = 380;    // կրկնակի քայլի ամեն ցատկը (երկուսն իրար հետևից)
+    private const int NextSquareDelayMs = 90;
+    private const int PanelAfterPawnMs = 260;
 
     private const double LockedCardOpacity = 0.4;
 
@@ -32,10 +42,12 @@ public partial class PuzzleBoardPage : ContentPage
     // readonly չէ. թագուհուց հետո նույն էջում բեռնվում է հաջորդ խնդիրը (LoadPuzzle)։
     private PuzzleBoardViewModel _viewModel = null!;
     private PiecePosition? _selected;
+    private IReadOnlyList<PiecePosition> _selectedTargets = [];
     private (PiecePosition From, PiecePosition To)? _lastMove;
     private TaskCompletionSource<PieceType?>? _promotionChoice;
     private bool _busy;
     private bool _entered;   // մուտքի անիմացիան արդեն եղել է
+    private bool _doneShown; // լուծման վահանակն արդեն բարձրացել է
     private readonly DateOnly? _dailyDay;
     private readonly bool _archive;
 
@@ -58,6 +70,7 @@ public partial class PuzzleBoardPage : ContentPage
         BackButton.Content = AppIcons.Back(_theme.Palette.Text, 24);
 
         LoadPuzzle(puzzle);
+        PrepareDonePanel();
 
         // Մուտքի անիմացիա (OnAppearing). պարունակությունը սկզբում թափանցիկ է և մի քիչ ներքև։
         PageRoot.Opacity = 0;
@@ -81,53 +94,106 @@ public partial class PuzzleBoardPage : ContentPage
 
     private async void OnBackTapped(object? sender, TappedEventArgs e) => await Navigation.PopAsync();
 
+    // Վահանակը պահում ենք ամբողջությամբ էկրանից ներքև՝ իր իսկական բարձրությամբ (մեծ տառաչափի
+    // դեպքում այն կարող է XAML-ի 400-ից բարձր լինել և «ցցվել» ներքևից)։
+    private void PrepareDonePanel()
+    {
+        DonePanel.SizeChanged += (_, _) =>
+        {
+            if (!_doneShown && DonePanel.Height > 0)
+                DonePanel.TranslationY = DonePanel.Height + 24;
+        };
+    }
+
     // Վերնագրի ուղին. ընթացիկ ֆայլի 2…8 շարքերը.
     //   անցած շարքերը — մուգ, թույլ թվով;
     //   զինվորի շարքը — բաց վանդակ՝ զինվորի նկարով;
     //   ուր կհասնի լուծելու դեպքում — տախտակի մուգ գույնով (կրկնակի քայլի դեպքում՝ երկու վանդակ);
     //   առջևում մնացածը — մակերեսի գույնով, թույլ թվով։
-    private void UpdateTrack()
-    {
-        const double size = 26;
-        AppPalette palette = _theme.Palette;
-        int pawnRank = _viewModel.PawnRank, nextRank = _viewModel.NextRank;
+    //
+    // Վանդակները ստեղծվում են մեկ անգամ, իսկ վիճակը (գույն, որ թիվն է երևում, զինվորի դիրք) փոխվում է
+    // միայն ֆոնի գույնով, թափանցիկությամբ և TranslationX-ով։ Այդպես լուծելիս զինվորի «ցատկը»
+    // (AnimatePawnStepAsync) կատարվում է առանց նոր View-երի և առանց layout-ի։
+    // Ամեն վանդակում երկու թիվ կա. սովորական (թույլ) և հաջորդ վանդակի (սպիտակ, թավ). երևում է մեկը։
+    private const double TrackSquare = 26;
+    private const double TrackSpacing = 5;
+    private readonly Dictionary<int, TrackCell> _trackCells = [];
 
-        Track.Children.Clear();
+    private sealed record TrackCell(Border Square, Label Number, Label NextNumber);
+
+    private void UpdateTrack() => ApplyTrackState(_viewModel.PawnRank, _viewModel.NextRank);
+
+    private void ApplyTrackState(int pawnRank, int nextRank)
+    {
+        EnsureTrackCells();
 
         for (int rank = PawnJourney.StartRank; rank <= PawnJourney.PromotionRank; rank++)
         {
+            TrackCell cell = _trackCells[rank];
+            bool next = rank > pawnRank && rank <= nextRank;
+
+            cell.Square.BackgroundColor = TrackColor(rank, pawnRank, nextRank);
+            cell.Square.Scale = 1;
+            cell.Number.Opacity = rank == pawnRank || next ? 0 : 1;
+            cell.Number.Scale = 1;
+            cell.NextNumber.Opacity = next ? 1 : 0;
+        }
+
+        TrackPawn.TranslationX = TrackX(pawnRank);
+        TrackPawn.TranslationY = 0;
+        TrackPawn.ScaleX = TrackPawn.ScaleY = 1;
+    }
+
+    private Color TrackColor(int rank, int pawnRank, int nextRank) =>
+        rank < pawnRank ? PassedColor
+        : rank == pawnRank ? _theme.Light
+        : rank <= nextRank ? _theme.Dark
+        : _theme.Palette.Surface;
+
+    private Color PassedColor => _theme.Dark.WithAlpha(0.45f);
+
+    private static double TrackX(int rank) => (rank - PawnJourney.StartRank) * (TrackSquare + TrackSpacing);
+
+    private void EnsureTrackCells()
+    {
+        if (_trackCells.Count > 0)
+            return;
+
+        AppPalette palette = _theme.Palette;
+
+        for (int rank = PawnJourney.StartRank; rank <= PawnJourney.PromotionRank; rank++)
+        {
+            var number = new Label
+            {
+                Text = rank.ToString(),
+                FontSize = 11,
+                TextColor = palette.TextMuted,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center,
+            };
+            var nextNumber = new Label
+            {
+                Text = rank.ToString(),
+                FontSize = 11,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = Colors.White,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center,
+            };
             var square = new Border
             {
-                WidthRequest = size,
-                HeightRequest = size,
+                WidthRequest = TrackSquare,
+                HeightRequest = TrackSquare,
                 StrokeThickness = 0,
                 StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 6 },
+                Content = new Grid { Children = { number, nextNumber } },
             };
 
-            if (rank == pawnRank)
-            {
-                square.BackgroundColor = _theme.Light;
-                square.Content = PieceViews.Create(PieceType.Pawn, PieceColor.White, size);
-            }
-            else
-            {
-                bool passed = rank < pawnRank;
-                bool next = rank > pawnRank && rank <= nextRank;
-
-                square.BackgroundColor = passed ? _theme.Dark.WithAlpha(0.45f) : next ? _theme.Dark : palette.Surface;
-                square.Content = new Label
-                {
-                    Text = rank.ToString(),
-                    FontSize = 11,
-                    FontAttributes = next ? FontAttributes.Bold : FontAttributes.None,
-                    TextColor = next ? Colors.White : palette.TextMuted,
-                    HorizontalOptions = LayoutOptions.Center,
-                    VerticalOptions = LayoutOptions.Center,
-                };
-            }
-
             Track.Add(square);
+            _trackCells[rank] = new TrackCell(square, number, nextNumber);
         }
+
+        TrackPawn.Content = PieceViews.Create(PieceType.Pawn, PieceColor.White, TrackSquare);
     }
 
     // Ամեն ինչ, ինչը կախված է կոնկրետ խնդրից. ViewModel, տախտակ, քարտեր։
@@ -163,6 +229,7 @@ public partial class PuzzleBoardPage : ContentPage
         // (ShowHintMenuAsync), որ էջը ավելի արագ բացվի։
         BuildPromotionChoices();
         UpdateGradeColor();
+        ResetGoalFlip();
         UpdateTrack();
         UpdateHintButton();
         UpdateSaveButton();
@@ -171,7 +238,7 @@ public partial class PuzzleBoardPage : ContentPage
     // Օրվա խնդիր. ուղին և աստղադիտակը չկան, «Նորից»-ը և «Պահել»-ը կիսում են տողը երկու մասի։
     private void ConfigureDaily()
     {
-        Track.IsVisible = false;
+        TrackHost.IsVisible = false;
         HintButton.IsVisible = false;
         ActionRow.ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)];
         Grid.SetColumn(RestartButton, 0);
@@ -288,13 +355,19 @@ public partial class PuzzleBoardPage : ContentPage
     private void Select(PiecePosition square)
     {
         _selected = square;
+        _selectedTargets = _viewModel.GetLegalTargets(square);
         Board.SetMarks(BaseMarks() with
         {
             Selected = square,
-            Targets = _viewModel.GetLegalTargets(square),
+            Targets = _selectedTargets,
         });
         _viewModel.ShowSelectTarget();
     }
+
+    // Ընտրության ժամանակ արդեն հաշված հնարավոր քայլերը (կետերի համար)։ Քայլ անելիս դրանք նորից
+    // չենք հաշվում, որ սահելու անիմացիան սկսվի անմիջապես, առանց UI թելում քայլերի գեներացիայի։
+    private IReadOnlyList<PiecePosition> TargetsOf(PiecePosition from) =>
+        from.Equals(_selected) ? _selectedTargets : _viewModel.GetLegalTargets(from);
 
     private void Deselect()
     {
@@ -320,7 +393,7 @@ public partial class PuzzleBoardPage : ContentPage
         _busy = true;
         try
         {
-            if (!_viewModel.GetLegalTargets(from).Contains(to))
+            if (!TargetsOf(from).Contains(to))
             {
                 await Board.SlideBackAsync(from);
                 Deselect();
@@ -340,8 +413,11 @@ public partial class PuzzleBoardPage : ContentPage
                 }
             }
 
-            await Board.SlideAsync(from, to);
-            MoveAttempt attempt = _viewModel.Attempt(from, to, promotion);
+            // Սահելը և քայլի ստուգումը միաժամանակ. ստուգումը ֆոնային թելում է (AttemptAsync)։
+            Task slide = Board.SlideAsync(from, to);
+            Task<MoveAttempt> check = _viewModel.AttemptAsync(from, to, promotion);
+            await slide;
+            MoveAttempt attempt = await check;
             await _viewModel.MarkDailyPlayedAsync();   // սովորական խնդրում ոչինչ չի անում
 
             switch (attempt.Status)
@@ -388,7 +464,12 @@ public partial class PuzzleBoardPage : ContentPage
         _selected = null;
         _lastMove = (from, to);
         Board.SetPieces(attempt.BoardAfterPlayer!);
-        Board.SetMarks(BaseMarks());
+
+        // Մատի քայլից հետո նշումները անմիջապես փոխարինում է FinishAsync-ը (մատի վանդակով). այստեղ
+        // նույնը երկու անգամ նկարելը ավելորդ աշխատանք էր հենց ամենազգայուն պահին։
+        bool finalMove = attempt.Status == PuzzleMoveStatus.Completed && attempt.Replies is not { Count: > 0 };
+        if (!finalMove)
+            Board.SetMarks(BaseMarks());
 
         // Հակառակորդի պատասխանը՝ կարճ դադարից հետո, որ հասկանալի լինի, թե ինչ կատարվեց։
         foreach (var (move, boardAfter) in attempt.Replies ?? [])
@@ -401,35 +482,236 @@ public partial class PuzzleBoardPage : ContentPage
         }
 
         if (attempt.Status == PuzzleMoveStatus.Completed)
-            await FinishAsync();
+            await FinishAsync(attempt.IsMate);
         else if (attempt.Replies is { Count: > 0 })
             _viewModel.ShowKeepGoing();
     }
 
-    private async Task FinishAsync()
+    // Լուծման պահը։ Ամեն ինչ ընթանում է անընդհատ շարժումով, առանց «մեռած» դադարի.
+    //   1. թագավորի կարմիր վանդակը մեղմ վառվում է (միայն իսկական մատի դեպքում), կոճակների տողը մարում է,
+    //      ցուցատախտակի թիվը թերթվում և դառնում է «#», իսկ լուծումը պահվում է (ֆոնային թելում);
+    //   2. գնահատականի վրայով փայլ է անցնում, իսկ վերևի ուղու վրա զինվորը ցատկում է իր նոր վանդակ.
+    //      թողած վանդակը ստանում է իր թիվը, իսկ հաջորդ հասանելիք վանդակը՝ իր մուգ գույնը;
+    //   3. վահանակը բարձրանում է ներքևից (այն նախապես դասավորված է, տես PrepareDonePanel)։
+    // Բոլոր անիմացիաները միայն transform-ներ, թափանցիկություն և գույն են. layout չեն պահանջում։
+    private async Task FinishAsync(bool isMate)
     {
-        PiecePosition? matedKing = FindKing(_viewModel.Board, ChessRules.Opposite(_viewModel.PlayerColor));
-        Board.SetMarks(new BoardMarks { LastMove = _lastMove, Mate = matedKing });
+        PiecePosition? matedKing = isMate
+            ? FindKing(_viewModel.Board, ChessRules.Opposite(_viewModel.PlayerColor))
+            : null;
 
-        string pawnText = await _viewModel.RecordSolveAsync();
+        // Զինվորը շարժվում է միայն ուղու սովորական խնդրում (ոչ օրվա խնդիր, ոչ վարժություն)։ Սա պետք է
+        // որոշել ՄԻՆՉԵՎ լուծումը պահելը. դրանից հետո խնդիրն արդեն «լուծված» է, և IsPractice-ը true կդառնա։
+        bool pawnMayMove = !_viewModel.IsDaily && !_viewModel.IsPractice && TrackHost.IsVisible;
+        PawnJourney before = ProgressService.Instance.Journey;
+        int fromFile = before.File, fromRank = _viewModel.PawnRank;
+
+        // IsVisible = false չենք անում. տողը կհաներ իր տեղը, և դասավորությունը կփոխվեր։
+        // Թափանցիկ ու «անզգա» տողը պահում է տեղը, դրա համար տախտակը մնում է նույն դիրքում։
+        ActionRow.InputTransparent = true;
+
+        Task<string> record = _viewModel.RecordSolveAsync();
+        await Task.WhenAll(
+            Board.ShowMateAsync(new BoardMarks { LastMove = _lastMove, Mate = matedKing }, MateFadeMs),
+            ActionRow.FadeToAsync(0, ActionsFadeMs, Easing.CubicOut),
+            FlipGoalAsync(),
+            record);
+
+        _ = ShineGradeAsync();
+
+        string pawnText = await record;
+        ChessPuzzle? next = ProgressService.Instance.NextPuzzle();
+        PawnJourney after = ProgressService.Instance.Journey;
+
+        if (pawnMayMove && after.File == fromFile && after.Rank > fromRank)
+        {
+            await Task.Delay(PawnStartDelayMs);
+            await AnimatePawnStepAsync(fromRank, after.Rank, NextRankAfter(after, next));
+        }
+        else
+        {
+            await Task.Delay(MateHoldMs);   // մատը պետք է մի պահ երևա, նախքան վահանակը կծածկի ուշադրությունը
+        }
 
         DoneGradeLabel.Text = _viewModel.GradeText;
         DoneGradeLabel.TextColor = GradeAccent();
         DonePawnLabel.Text = pawnText;
-        NextButton.IsVisible = _viewModel.IsDaily || ProgressService.Instance.NextPuzzle() is not null;
-        // IsVisible = false չենք անում. տողը կհաներ իր տեղը, և դասավորությունը կփոխվեր։
-        // Թափանցիկ ու «անզգա» տողը պահում է տեղը, դրա համար տախտակը մնում է նույն դիրքում։
-        ActionRow.Opacity = 0;
-        ActionRow.InputTransparent = true;
+        NextButton.IsVisible = _viewModel.IsDaily || next is not null;
 
-        await Task.Delay(DonePanelDelayMs);
-        DonePanel.IsVisible = true;
-        await DonePanel.TranslateTo(0, 0, 350, Easing.CubicOut);
+        // Տեքստերի փոփոխությունը վահանակի դասավորությունն է թարմացնում. թողնում ենք, որ դա կատարվի
+        // հաջորդ կադրում, նախքան շարժումը կսկսվի, այլապես անիմացիայի առաջին կադրը կուշանար։
+        await Task.Delay(FrameMs);
+
+        _doneShown = true;
+        DonePanel.InputTransparent = false;
+        await DonePanel.TranslateToAsync(0, 0, PanelSlideMs, Easing.CubicOut);
 
         // Ծանուցման թույլտվությունը խնդրում ենք այստեղ (առաջին լուծված օրվա խնդրից հետո), ոչ թե
         // ծրագիրը բացելիս. այս պահին խաղացողը հասկանում է, թե ինչի համար է հիշեցումը։
         if (_viewModel.IsDaily && !_viewModel.IsArchive)
             await Daily.ReminderService.Instance.AskPermissionOnceAsync();
+    }
+
+    // Հաջորդ խնդրի «ուր կհասնի զինվորը» (ինչպես այն կերևա հաջորդ էջի ուղու վրա)՝ լավագույն գնահատականով։
+    private static int NextRankAfter(PawnJourney journey, ChessPuzzle? next)
+    {
+        if (next is null)
+            return journey.Rank;
+
+        PawnJourney preview = ProgressService.Instance.PreviewSolve(next.Id, SolveGrade.Brilliant);
+        return preview.File == journey.File ? preview.Rank : journey.Rank;
+    }
+
+    // ---------------------------------------------------------------
+    // Լուծման անիմացիաներ. ցուցատախտակ և զինվորի քայլը ուղու վրա
+    // ---------------------------------------------------------------
+
+    private void ResetGoalFlip()
+    {
+        GoalNumberLabel.Opacity = 1;
+        GoalNumberLabel.RotationX = 0;
+        GoalHashLabel.Opacity = 0;
+        GoalHashLabel.RotationX = -90;
+        GoalTextLabel.Opacity = 1;
+        GoalDoneLabel.Opacity = 0;
+        GoalSuffixLabel.Opacity = 1;
+        GoalLabelCell.TranslationX = GoalNumberCell.TranslationX = 0;
+
+        // «#»-ը կարմիր է. բաց թեմայում՝ մուգ կարմիր, մուգ թեմայում՝ բաց, որ լավ ընթեռնելի լինի։
+        bool lightTheme = _theme.Palette.Background.GetLuminosity() > 0.5f;
+        GoalHashLabel.TextColor = Color.FromArgb(lightTheme ? "#A32D2D" : "#F09595");
+    }
+
+    // «Մատ 1 քայլում» → «Մատ #»։ Թիվը թերթվում է (պտտվում է X առանցքով մինչև «կողքով» կանգնելը), և նրա
+    // տեղում բացվում է «#»-ը՝ մի փոքր անցնելով 0°-ից և վերադառնալով, ինչպես թերթվող ցուցատախտակում։
+    // Միաժամանակ «քայլում»-ը մարում է, «Mate in»-ը փոխարինվում է «Mate»-ով, և խումբը տեղաշարժվում է,
+    // որ մնա կենտրոնում։ Տեղաշարժը հաշվում ենք արդեն դասավորված տարրերի լայնություններից։
+    private async Task FlipGoalAsync()
+    {
+        if (!_viewModel.IsMateGoal)
+            return;
+
+        // Աջից ազատվող տեղը (քայլում + բացատ) և ձախից ազատվողը («Mate in» → «Mate»)։ Խումբը շարժում ենք
+        // դրանց տարբերության կեսով, որ տեսանելի մասը մնա նույն կենտրոնում։
+        double rightGap = GoalSuffixLabel.IsVisible ? GoalSuffixLabel.Width + 6 : 0;
+        double leftGap = Math.Max(0, GoalTextLabel.Width - GoalDoneLabel.Width);
+        double shift = (rightGap - leftGap) / 2;
+
+        // «Mate in»-ը նախ մարում է, և միայն դրանից հետո է հայտնվում «Mate»-ը. միաժամանակ երկուսը
+        // իրար վրա կերևային («MaMate»), որովհետև աջ եզրով են հավասարեցված։
+        _ = GoalSuffixLabel.FadeToAsync(0, 150, Easing.CubicIn);
+        _ = GoalTextLabel.FadeToAsync(0, 110, Easing.CubicIn);
+        _ = ShowDoneLabelAsync();
+        await GoalNumberLabel.RotateXToAsync(90, 150, Easing.CubicIn);
+
+        GoalNumberLabel.Opacity = 0;
+        GoalHashLabel.Opacity = 1;
+        _ = GoalLabelCell.TranslateToAsync(shift, 0, 260, Easing.CubicOut);
+        _ = GoalNumberCell.TranslateToAsync(shift, 0, 260, Easing.CubicOut);
+        await GoalHashLabel.RotateXToAsync(8, 195, Easing.CubicOut);
+        await GoalHashLabel.RotateXToAsync(0, 65, Easing.CubicIn);
+
+        async Task ShowDoneLabelAsync()
+        {
+            await Task.Delay(110);
+            await GoalDoneLabel.FadeToAsync(1, 180, Easing.CubicOut);
+        }
+    }
+
+    // Գնահատականի վրայով անցնող փայլ և թեթև «շնչում»։
+    private async Task ShineGradeAsync()
+    {
+        GradeShine.TranslationX = -24;
+        GradeShine.Opacity = 1;
+        _ = PulseAsync(GradeCell, 1.07, 460);
+        await GradeShine.TranslateToAsync(56, 0, 460, Easing.CubicInOut);
+        GradeShine.Opacity = 0;
+    }
+
+    private static async Task PulseAsync(VisualElement view, double peak, uint durationMs)
+    {
+        await view.ScaleToAsync(peak, (uint)(durationMs * 0.4), Easing.CubicOut);
+        await view.ScaleToAsync(1, (uint)(durationMs * 0.6), Easing.CubicInOut);
+    }
+
+    // Զինվորը ցատկում է fromRank-ից toRank (կրկնակի քայլի դեպքում՝ երկու իրար հաջորդող ցատկ), հետո
+    // հաջորդ հասանելիք վանդակ(ներ)ը «շնչելով» ստանում են իրենց մուգ գույնը։
+    private async Task AnimatePawnStepAsync(int fromRank, int toRank, int nextRank)
+    {
+        bool single = toRank - fromRank == 1;
+        for (int rank = fromRank; rank < toRank; rank++)
+            await HopAsync(rank, rank + 1, single ? PawnHopMs : PawnDoubleHopMs);
+
+        await Task.Delay(NextSquareDelayMs);
+
+        for (int rank = toRank + 1; rank <= nextRank && rank <= PawnJourney.PromotionRank; rank++)
+        {
+            TrackCell cell = _trackCells[rank];
+            AnimateColor(cell.Square, cell.Square.BackgroundColor, _theme.Dark, "TrackNext" + rank, 380);
+            _ = cell.Number.FadeToAsync(0, 160);
+            _ = cell.NextNumber.FadeToAsync(1, 220);
+            _ = PulseAsync(cell.Square, 1.16, 380);
+        }
+
+        await Task.Delay(PanelAfterPawnMs);
+    }
+
+    // Մեկ ցատկ մեկ վանդակով. զինվորը նախ թեթև «վեր է կենում», աղեղով թռչում է, վայրէջքին մի պահ
+    // «սեղմվում» է (ScaleY < 1), հետո վերադառնում իր ձևին։ Ցատկի 14%-ին թողած վանդակը սկսում է ստանալ
+    // անցած վանդակի գույնը և իր թիվը, իսկ 86%-ին (վայրէջք) նոր վանդակը դառնում է զինվորի վանդակ։
+    private async Task HopAsync(int fromRank, int toRank, uint durationMs)
+    {
+        TrackCell from = _trackCells[fromRank], to = _trackCells[toRank];
+        double x0 = TrackX(fromRank), x1 = TrackX(toRank);
+
+        var hop = new Animation
+        {
+            { 0, 1, new Animation(v => TrackPawn.TranslationX = v, x0, x1, Easing.CubicInOut) },
+            { 0, 0.14, new Animation(v => TrackPawn.TranslationY = v, 0, -3, Easing.CubicOut) },
+            { 0.14, 0.5, new Animation(v => TrackPawn.TranslationY = v, -3, -17, Easing.CubicOut) },
+            { 0.5, 0.86, new Animation(v => TrackPawn.TranslationY = v, -17, 0, Easing.CubicIn) },
+            { 0, 0.14, new Animation(v => TrackPawn.ScaleX = v, 1, 1.08) },
+            { 0.14, 0.86, new Animation(v => TrackPawn.ScaleX = v, 1.08, 1.06) },
+            { 0.86, 1, new Animation(v => TrackPawn.ScaleX = v, 1.06, 1) },
+            { 0, 0.14, new Animation(v => TrackPawn.ScaleY = v, 1, 1.04) },
+            { 0.14, 0.5, new Animation(v => TrackPawn.ScaleY = v, 1.04, 1.06) },
+            { 0.5, 0.86, new Animation(v => TrackPawn.ScaleY = v, 1.06, 0.9, Easing.CubicIn) },
+            { 0.86, 1, new Animation(v => TrackPawn.ScaleY = v, 0.9, 1, Easing.CubicOut) },
+        };
+
+        var done = new TaskCompletionSource();
+        hop.Commit(this, "PawnHop", 16, durationMs, finished: (_, _) => done.TrySetResult());
+
+        // Թողած վանդակը. անցած վանդակի գույն և իր թիվը (մեղմ մեծանալով երևում է)։
+        await Task.Delay((int)(durationMs * 0.14));
+        AnimateColor(from.Square, from.Square.BackgroundColor, PassedColor, "TrackFrom" + fromRank, 300);
+        from.NextNumber.Opacity = 0;
+        from.Number.Scale = 0.5;
+        _ = from.Number.FadeToAsync(1, 280, Easing.CubicOut);
+        _ = from.Number.ScaleToAsync(1, 280, Easing.CubicOut);
+
+        // Վայրէջք. նոր վանդակը դառնում է զինվորի վանդակ (բաց գույն, թիվը թաքնվում է)։
+        await Task.Delay((int)(durationMs * 0.72));
+        AnimateColor(to.Square, to.Square.BackgroundColor, _theme.Light, "TrackTo" + toRank, 200);
+        _ = to.NextNumber.FadeToAsync(0, 120);
+        _ = to.Number.FadeToAsync(0, 120);
+
+        await done.Task;
+        TrackPawn.TranslationX = x1;
+        TrackPawn.TranslationY = 0;
+        TrackPawn.ScaleX = TrackPawn.ScaleY = 1;
+    }
+
+    // Ֆոնի գույնի սահուն անցում (MAUI-ում պատրաստի ColorTo չկա)։ Միայն BackgroundColor է փոխվում.
+    // native ֆոնի նկարում, առանց layout-ի։
+    private void AnimateColor(VisualElement view, Color from, Color to, string name, uint durationMs)
+    {
+        new Animation(t => view.BackgroundColor = new Color(
+                from.Red + (to.Red - from.Red) * (float)t,
+                from.Green + (to.Green - from.Green) * (float)t,
+                from.Blue + (to.Blue - from.Blue) * (float)t,
+                from.Alpha + (to.Alpha - from.Alpha) * (float)t))
+            .Commit(this, name, 16, durationMs, Easing.CubicOut);
     }
 
     // ---------------------------------------------------------------

@@ -18,7 +18,8 @@ public sealed record MoveAttempt(
     PuzzleMoveStatus Status,
     ChessBoard? BoardAfterPlayer = null,
     IReadOnlyList<(MoveInfo Move, ChessBoard Board)>? Replies = null,
-    bool Restarted = false);
+    bool Restarted = false,
+    bool IsMate = false);
 
 // Օգնության տեսակները. ամեն մեկը մի խաղաքար է (ըստ ուժի աճման կարգի)։
 public enum HintKind
@@ -100,6 +101,9 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
     public string GoalSuffix { get; }
 
     public bool HasGoalSuffix => GoalSuffix.Length > 0;
+
+    // «Մատ N քայլից» խնդիր (ցուցատախտակին թիվ կա, որը լուծելիս թերթվում և դառնում է «#»)։
+    public bool IsMateGoal => GoalNumber.Length > 0;
 
     public int PuzzleId => _puzzle.Id;
 
@@ -247,24 +251,40 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
 
     public void ShowInvalid() => StatusMessage = _loc["Puzzle_Invalid"];
 
-    public MoveAttempt Attempt(PiecePosition from, PiecePosition to, PieceType? promotion)
+    // Քայլի ստուգումը (շախմատի տրամաբանություն. լուծման հետ համեմատում, հակառակորդի պատասխաններ,
+    // մատի ստուգում) կատարվում է ֆոնային թելում, որ էջը կարողանա այն գործարկել խաղաքարի սահելու
+    // անիմացիայի հետ ՄԻԱԺԱՄԱՆԱԿ։ Նախկինում այն կատարվում էր սահելուց հետո UI թելում, և այդ պահին
+    // (հատկապես մատի քայլից հետո) պատկերը մի քանի կադր կանգնում էր։
+    // Անվտանգ է, քանի որ քայլի ընթացքում (_busy) էջը սեսիային չի դիմում. սեսիան փոխվում է միայն
+    // ֆոնային թելում, իսկ PropertyChanged-ները (StatusMessage, Grade) կանչվում են await-ից հետո՝ UI թելում։
+    public async Task<MoveAttempt> AttemptAsync(PiecePosition from, PiecePosition to, PieceType? promotion)
     {
         int step = _session.CurrentStep;
-        PuzzleMoveResult result = _session.TryMove(new MoveInfo(from, to) { PromotionType = promotion });
 
-        bool restarted = false;
-
-        if (result.Status == PuzzleMoveStatus.PromotionRequired && promotion is PieceType chosen)
+        (PuzzleMoveResult result, bool restarted) = await Task.Run(() =>
         {
-            result = _session.PromotePawn(chosen);
+            PuzzleMoveResult moved = _session.TryMove(new MoveInfo(from, to) { PromotionType = promotion });
+
+            if (moved.Status != PuzzleMoveStatus.PromotionRequired || promotion is not PieceType chosen)
+                return (moved, false);
+
+            moved = _session.PromotePawn(chosen);
 
             // Սխալ փոխակերպման դեպքում խաղը մնում է «կիսատ» քայլով. վերադառնում ենք սկզբին։
-            if (result.Status == PuzzleMoveStatus.IncorrectMove)
-            {
-                _session.Restart();
-                restarted = true;
-            }
-        }
+            if (moved.Status != PuzzleMoveStatus.IncorrectMove)
+                return (moved, false);
+
+            _session.Restart();
+            return (moved, true);
+        });
+
+        // Իսկական մա՞տ է (ոչ բոլոր խնդիրներն են մատով ավարտվում. օր. «շահիր նյութ»)։ Մատի նշումը
+        // (թագավորի կարմիր վանդակ, «#») ցույց ենք տալիս միայն այդ դեպքում։ Հաշվարկը (հակառակորդի բոլոր
+        // քայլերի ստուգում) նույնպես ֆոնային թելում է։
+        bool mate = result.Status == PuzzleMoveStatus.Completed
+            && result.AutomaticMoveResults.Count == 0
+            && result.GameMoveResult?.Board is ChessBoard finalBoard
+            && await Task.Run(() => ChessRules.IsCheckmate(finalBoard, ChessRules.Opposite(PlayerColor)));
 
         switch (result.Status)
         {
@@ -285,7 +305,7 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
                     ? _loc["Puzzle_Mate"]
                     : _loc[replies.Count > 0 ? "Puzzle_Opponent" : "Puzzle_KeepGoing"];
 
-                return new MoveAttempt(result.Status, result.GameMoveResult?.Board ?? Board, replies);
+                return new MoveAttempt(result.Status, result.GameMoveResult?.Board ?? Board, replies, IsMate: mate);
 
             default:
                 StatusMessage = _loc["Puzzle_Invalid"];

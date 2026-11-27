@@ -36,13 +36,23 @@
                     <TapGestureRecognizer Tapped="OnBackTapped" />
                 </ContentView.GestureRecognizers>
             </ContentView>
-            <HorizontalStackLayout
-                x:Name="Track"
+            <!-- Ուղին և զինվորը։ Զինվորը վանդակի մեջ չէ, այլ առանձին շերտում վրան (TrackPawn), որ լուծելիս
+                 կարողանա «ցատկել» հաջորդ վանդակ (վանդակի Border-ը կկտրեր նրան)։ -->
+            <Grid
+                x:Name="TrackHost"
                 Grid.Row="1"
                 Grid.Column="1"
-                Spacing="5"
                 HorizontalOptions="Center"
-                VerticalOptions="Center" />
+                VerticalOptions="Center">
+                <HorizontalStackLayout x:Name="Track" Spacing="5" HorizontalOptions="Start" />
+                <ContentView
+                    x:Name="TrackPawn"
+                    WidthRequest="26"
+                    HeightRequest="26"
+                    HorizontalOptions="Start"
+                    VerticalOptions="Center"
+                    InputTransparent="True" />
+            </Grid>
         </Grid>
 
         <!-- Տախտակի բլոկը ուղու տակ. ցուցատախտակ, տախտակ, կոճակներ։
@@ -67,18 +77,48 @@
                         Padding="14,0"
                         Spacing="6"
                         BackgroundColor="{DynamicResource AppSurface}">
-                        <Label Text="{Binding GoalLabel}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" VerticalOptions="Center" />
-                        <Label Text="{Binding GoalNumber}" FontSize="24" FontAttributes="Bold" TextColor="{DynamicResource AppText}" VerticalOptions="Center" />
-                        <Label Text="{Binding GoalSuffix}" IsVisible="{Binding HasGoalSuffix}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" VerticalOptions="Center" />
+                        <!-- Մատի խնդրում լուծելիս «Մատ 1 քայլում» («Mate in 1») դառնում է «Մատ #».
+                               - թիվը թերթվում է (RotationX), և նրա տեղում բացվում է «#»-ը;
+                               - «քայլում»-ը մարում է, իսկ «Mate in»-ի փոխարեն երևում է «Mate»-ը (GoalDoneLabel);
+                               - մնացածը TranslationX-ով տեղաշարժվում է, որ «Մատ #»-ը մնա կենտրոնում։
+                             Բոլոր տարբերակները միշտ կան դասավորության մեջ, դրա համար տեքստ չի փոխվում, և
+                             անիմացիայի ընթացքում layout պետք չէ (տես FlipGoalAsync)։ -->
+                        <Grid x:Name="GoalLabelCell" VerticalOptions="Center">
+                            <Label x:Name="GoalTextLabel" Text="{Binding GoalLabel}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" HorizontalOptions="End" VerticalOptions="Center" />
+                            <Label x:Name="GoalDoneLabel" Text="{loc:Translate Puzzle_GoalMateDone}" IsVisible="{Binding IsMateGoal}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" HorizontalOptions="End" VerticalOptions="Center" Opacity="0" />
+                        </Grid>
+                        <Grid x:Name="GoalNumberCell" IsVisible="{Binding IsMateGoal}" VerticalOptions="Center">
+                            <Label x:Name="GoalNumberLabel" Text="{Binding GoalNumber}" FontSize="24" FontAttributes="Bold" TextColor="{DynamicResource AppText}" HorizontalTextAlignment="Center" />
+                            <Label x:Name="GoalHashLabel" Text="#" FontSize="24" FontAttributes="Bold" HorizontalTextAlignment="Center" Opacity="0" RotationX="-90" />
+                        </Grid>
+                        <Label x:Name="GoalSuffixLabel" Text="{Binding GoalSuffix}" IsVisible="{Binding HasGoalSuffix}" FontSize="13" TextColor="{DynamicResource AppTextMuted}" VerticalOptions="Center" />
                     </HorizontalStackLayout>
                     <ContentView x:Name="GradeCell" Grid.Column="2">
-                        <Label
-                            x:Name="GradeLabel"
-                            Text="{Binding GradeText}"
-                            FontSize="18"
-                            FontAttributes="Bold"
-                            HorizontalOptions="Center"
-                            VerticalOptions="Center" />
+                        <ContentView.Clip>
+                            <RectangleGeometry Rect="0,0,44,44" />
+                        </ContentView.Clip>
+                        <Grid>
+                            <Label
+                                x:Name="GradeLabel"
+                                Text="{Binding GradeText}"
+                                FontSize="18"
+                                FontAttributes="Bold"
+                                HorizontalOptions="Center"
+                                VerticalOptions="Center" />
+                            <!-- Լուծելիս գնահատականի վրայով անցնող փայլը (ShineGradeAsync)։ -->
+                            <Border
+                                x:Name="GradeShine"
+                                StrokeThickness="0"
+                                BackgroundColor="#C8FFFFFF"
+                                WidthRequest="9"
+                                HeightRequest="64"
+                                Rotation="20"
+                                HorizontalOptions="Start"
+                                VerticalOptions="Center"
+                                TranslationX="-24"
+                                Opacity="0"
+                                InputTransparent="True" />
+                        </Grid>
                     </ContentView>
                 </Grid>
             </Border>
@@ -127,7 +167,9 @@
             </Grid>
         </VerticalStackLayout>
 
-        <!-- Լուծելուց հետո ներքևից բարձրացող վահանակ -->
+        <!-- Լուծելուց հետո ներքևից բարձրացող վահանակ։ Միշտ «տեսանելի» է (IsVisible), բայց էկրանից
+             ներքև է (TranslationY) և հպում չի ընդունում. այդպես այն նախապես դասավորված է, և բարձրանալու
+             անիմացիան առաջին կադրից սահուն է (տես PrepareDonePanel, FinishAsync)։ -->
         <Border
             x:Name="DonePanel"
             Grid.RowSpan="2"
@@ -137,7 +179,7 @@
             StrokeShape="RoundRectangle 20,20,0,0"
             Padding="16,16,16,28"
             TranslationY="400"
-            IsVisible="False">
+            InputTransparent="True">
             <VerticalStackLayout Spacing="14" MaximumWidthRequest="480">
                 <HorizontalStackLayout Spacing="12">
                     <Border

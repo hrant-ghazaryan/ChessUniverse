@@ -111,6 +111,7 @@
   <data name="Puzzle_GoalMateIn" xml:space="preserve"><value>Checkmate in {0}</value></data>
   <data name="Puzzle_GoalMateLabel" xml:space="preserve"><value>Mate in</value></data>
   <data name="Puzzle_GoalMateSuffix" xml:space="preserve"><value></value></data>
+  <data name="Puzzle_GoalMateDone" xml:space="preserve"><value>Mate</value></data>
   <data name="Puzzle_SelectPiece" xml:space="preserve"><value>Tap or drag a piece</value></data>
   <data name="Puzzle_Opponent" xml:space="preserve"><value>Correct. Your opponent replies…</value></data>
   <data name="Puzzle_KeepGoing" xml:space="preserve"><value>Keep going</value></data>

@@ -106,6 +106,7 @@
   <data name="Puzzle_GoalMateIn" xml:space="preserve"><value>Մատ տուր {0} քայլում</value></data>
   <data name="Puzzle_GoalMateLabel" xml:space="preserve"><value>Մատ</value></data>
   <data name="Puzzle_GoalMateSuffix" xml:space="preserve"><value>քայլում</value></data>
+  <data name="Puzzle_GoalMateDone" xml:space="preserve"><value>Մատ</value></data>
   <data name="Puzzle_SelectPiece" xml:space="preserve"><value>Ընտրիր խաղաքար՝ հպելով կամ քաշելով</value></data>
   <data name="Puzzle_Opponent" xml:space="preserve"><value>Ճիշտ է։ Հակառակորդը պատասխանում է…</value></data>
   <data name="Puzzle_KeepGoing" xml:space="preserve"><value>Շարունակիր</value></data>
