@@ -20,6 +20,15 @@ public sealed class PuzzleBoardView : ContentView
 {
     private const uint SlideMs = 200;
 
+    // Քաշելիս խաղաքարը բարձրանում է մատից վեր (վանդակի այս մասով), որ մատը չծածկի այն։
+    private const double LiftCells = 0.85;
+    private const double DragScale = 1.35;
+    private const uint LiftMs = 90;
+
+    // Եթե մատը շարժվել է սրանից քիչ (վանդակի մասով), քաշումը համարվում է պատահական (հպման ժամանակ
+    // մատը մի փոքր սահեց), և ընտրությունը մնում է, ինչպես սովորական հպման դեպքում։
+    private const double DragCancelThreshold = 0.35;
+
     private static readonly Color DotColor = Color.FromRgba(0, 0, 0, 0.25);
     private static readonly Color WrongColor = Color.FromArgb("#E24B4A");
     private static readonly Color HintColor = Color.FromArgb("#FAC775");
@@ -40,6 +49,9 @@ public sealed class PuzzleBoardView : ContentView
     public event EventHandler<PiecePosition>? SquareTapped;
     public event EventHandler<PiecePosition>? DragStarted;
     public event EventHandler<(PiecePosition From, PiecePosition To)>? PieceDropped;
+
+    // Խաղաքարը քաշեցին և բաց թողեցին իր իսկ վանդակում (կամ տախտակից դուրս). էջը հանում է ընտրությունը։
+    public event EventHandler<PiecePosition>? DragCanceled;
 
     // Էջը որոշում է, թե որ խաղաքարերը կարելի է քաշել (միայն խաղացողինը)։
     // Predicate<T>-ն պատրաստի delegate է. ֆունկցիա, որը ստանում է T և վերադարձնում bool։
@@ -275,7 +287,8 @@ public sealed class PuzzleBoardView : ContentView
         holder.GestureRecognizers.Add(tap);
 
         View? ghost = null;
-        double lastX = 0, lastY = 0;
+        Border? hover = null;
+        double lastX = 0, lastY = 0, farthest = 0;
 
         var pan = new PanGestureRecognizer();
         pan.PanUpdated += (_, e) =>
@@ -287,7 +300,8 @@ public sealed class PuzzleBoardView : ContentView
                     if (CanDrag is { } canDrag && !canDrag(position))
                         return;
 
-                    lastX = lastY = 0;
+                    lastX = lastY = farthest = 0;
+                    hover = CreateHover();
                     ghost = CreateGhost(piece, position);
                     holder.Opacity = 0.3;
                     DragStarted?.Invoke(this, position);
@@ -296,17 +310,25 @@ public sealed class PuzzleBoardView : ContentView
                 case GestureStatus.Running when ghost is not null:
                     lastX = e.TotalX;
                     lastY = e.TotalY;
+                    farthest = Math.Max(farthest, Math.Sqrt(lastX * lastX + lastY * lastY));
+
+                    // Բարձրացման անիմացիան դեռ կարող է ընթանալ. կանգնեցնում ենք, որ այն չվիճի մատի հետ։
+                    ghost.CancelAnimations();
                     ghost.TranslationX = lastX;
-                    ghost.TranslationY = lastY;
+                    ghost.TranslationY = lastY - LiftCells * Cell;
+                    MoveHover(hover, position, lastX, lastY, farthest);
                     break;
 
                 // Completed-ի ժամանակ Android-ը TotalX/Y = 0 է ուղարկում, դրա համար
                 // օգտագործում ենք Running-ի վերջին արժեքները։
                 case GestureStatus.Completed or GestureStatus.Canceled when ghost is not null:
                     _drag.Remove(ghost);
+                    if (hover is not null)
+                        _drag.Remove(hover);
                     ghost = null;
+                    hover = null;
                     holder.Opacity = 1;
-                    OnDropped(position, holder, lastX, lastY);
+                    OnDropped(position, holder, lastX, lastY, farthest);
                     break;
             }
         };
@@ -315,32 +337,87 @@ public sealed class PuzzleBoardView : ContentView
         return holder;
     }
 
-    // Մատի տակ շարժվող պատճենը՝ մի փոքր մեծացված, որ լավ երևա։
+    // Մատի հետ շարժվող պատճենը. մեծացված և բարձրացված մատից վեր, որ մատը չծածկի այն։
+    // Բարձրանում է կարճ անիմացիայով, որ պարզ լինի, թե որ խաղաքարն է «վերցվել»։
     private View CreateGhost(Piece piece, PiecePosition position)
     {
         var ghost = new ContentView
         {
             Content = PieceViews.Create(piece.Type, piece.Color, Cell),
-            Scale = 1.2,
+            Scale = DragScale,
             InputTransparent = true,
         };
         AddAt(_drag, ghost, position);
+        _ = ghost.TranslateToAsync(0, -LiftCells * Cell, LiftMs, Easing.CubicOut);
         return ghost;
     }
 
-    // Քաշումն ավարտվեց. հաշվում ենք, թե որ վանդակի վրա է հիմա մատը։
-    private void OnDropped(PiecePosition from, View holder, double offsetX, double offsetY)
+    // Վանդակը, որի վրա է բարձրացված խաղաքարը (այնտեղ այն կիջնի)։ Ավելացվում է ուրվականից առաջ,
+    // որ լինի նրա տակ։
+    private Border CreateHover()
+    {
+        var hover = new Border
+        {
+            Stroke = _theme.Highlight,
+            StrokeThickness = Math.Max(Cell * 0.07, 2),
+            BackgroundColor = _theme.Highlight.WithAlpha(0.35f),
+            InputTransparent = true,
+            IsVisible = false,
+        };
+        _drag.Add(hover);
+        return hover;
+    }
+
+    // Էկրանի վանդակը, որի վրա է բարձրացված խաղաքարի կենտրոնը (մատից LiftCells վեր)։ Խաղաքարն իջնում է
+    // հենց այնտեղ, որտեղ երևում է։ Բացառություն. եթե մատը դեռ համարյա չի շարժվել, վանդակը սկզբնականն է,
+    // այլապես պարզապես վերցնել-բաց թողնելը խաղաքարը կտաներ մեկ վանդակ վեր։
+    // null՝ տախտակից դուրս։
+    private (int Row, int Col)? DropCell(PiecePosition from, double offsetX, double offsetY, double farthest)
     {
         var (row, col) = ToDisplay(from);
-        int targetRow = row + (int)Math.Round(offsetY / Cell);
+        if (farthest < DragCancelThreshold * Cell)
+            return (row, col);
+
+        int targetRow = row + (int)Math.Round((offsetY - LiftCells * Cell) / Cell);
         int targetCol = col + (int)Math.Round(offsetX / Cell);
+        return targetRow is >= 0 and < 8 && targetCol is >= 0 and < 8 ? (targetRow, targetCol) : null;
+    }
 
-        bool onBoard = targetRow is >= 0 and < 8 && targetCol is >= 0 and < 8;
-        PiecePosition? target = onBoard ? FromDisplay(targetRow, targetCol) : null;
-
-        // Նույն վանդակում բաց թողնելը սովորական հպման պես է. ընտրությունը մնում է։
-        if (target is null || target.Equals(from))
+    private void MoveHover(Border? hover, PiecePosition from, double offsetX, double offsetY, double farthest)
+    {
+        if (hover is null)
             return;
+
+        (int Row, int Col)? cell = DropCell(from, offsetX, offsetY, farthest);
+        bool show = cell is { } target && target != ToDisplay(from);
+
+        hover.IsVisible = show;
+        if (show && (Grid.GetRow(hover) != cell!.Value.Row || Grid.GetColumn(hover) != cell.Value.Col))
+        {
+            Grid.SetRow(hover, cell.Value.Row);
+            Grid.SetColumn(hover, cell.Value.Col);
+        }
+    }
+
+    // Քաշումն ավարտվեց. խաղաքարն իջնում է այն վանդակում, որտեղ երևում էր (DropCell)։
+    private void OnDropped(PiecePosition from, View holder, double offsetX, double offsetY, double farthest)
+    {
+        var (row, col) = ToDisplay(from);
+        (int Row, int Col)? cell = DropCell(from, offsetX, offsetY, farthest);
+        PiecePosition? target = cell is { } c ? FromDisplay(c.Row, c.Col) : null;
+
+        // Նույն վանդակում (կամ տախտակից դուրս) բաց թողնելը.
+        //   - եթե մատը իսկապես քաշել էր խաղաքարը, հետո վերադարձրեց → ընտրությունը հանվում է (կետերն անհետանում են);
+        //   - եթե մատը համարյա չէր շարժվել (հպման ժամանակ մի փոքր սահեց) → սովորական հպում, ընտրությունը մնում է։
+        if (target is null || target.Equals(from))
+        {
+            if (farthest >= DragCancelThreshold * Cell)
+                DragCanceled?.Invoke(this, from);
+            return;
+        }
+
+        int targetRow = cell!.Value.Row;
+        int targetCol = cell.Value.Col;
 
         // Իսկական խաղաքարը միանգամից դնում ենք նոր վանդակում, որ SlideAsync-ը նրան նորից
         // չտանի սկզբնական վանդակից։ Սխալ քայլի դեպքում էջը կկանչի SlideBackAsync։

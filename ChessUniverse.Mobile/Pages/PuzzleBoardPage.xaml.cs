@@ -51,6 +51,7 @@ public partial class PuzzleBoardPage : ContentPage
         Board.SquareTapped += OnSquareTapped;
         Board.DragStarted += OnDragStarted;
         Board.PieceDropped += OnPieceDropped;
+        Board.DragCanceled += OnDragCanceled;
         Board.CanDrag = square => !_busy && !_viewModel.IsCompleted && _viewModel.IsOwnPiece(square);
         HintIcon.Content = AppIcons.Telescope(_theme.Palette.Text, 26);
         RestartIcon.Content = AppIcons.Restart(_theme.Palette.Text, 24);
@@ -263,6 +264,14 @@ public partial class PuzzleBoardPage : ContentPage
     {
         if (!_busy && _viewModel.IsOwnPiece(square))
             Select(square);
+    }
+
+    // Խաղաքարը վերցրեց, բայց հետ դրեց նույն վանդակում. ընտրությունը և կետերը հանվում են։
+    private void OnDragCanceled(object? sender, PiecePosition square)
+    {
+        // PiecePosition-ը class է առանց == օպերատորի, դրա համար համեմատում ենք Equals-ով (արժեքով)։
+        if (!_busy && square.Equals(_selected))
+            Deselect();
     }
 
     private async void OnPieceDropped(object? sender, (PiecePosition From, PiecePosition To) drop)

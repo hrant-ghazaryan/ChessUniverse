@@ -61,6 +61,7 @@ public partial class TimedRunPage : ContentPage
         Board.SquareTapped += OnSquareTapped;
         Board.DragStarted += OnDragStarted;
         Board.PieceDropped += OnPieceDropped;
+        Board.DragCanceled += OnDragCanceled;
         Board.CanDrag = square => !_busy && !_finished && IsOwnPiece(square);
     }
 
@@ -205,6 +206,17 @@ public partial class TimedRunPage : ContentPage
     {
         if (!_busy && !_finished && IsOwnPiece(square))
             Select(square);
+    }
+
+    // Խաղաքարը վերցրեց, բայց հետ դրեց նույն վանդակում. ընտրությունը և կետերը հանվում են։
+    private void OnDragCanceled(object? sender, PiecePosition square)
+    {
+        // PiecePosition-ը class է առանց == օպերատորի, դրա համար համեմատում ենք Equals-ով (արժեքով)։
+        if (_busy || _finished || !square.Equals(_selected))
+            return;
+
+        _selected = null;
+        Board.SetMarks(new BoardMarks { LastMove = _lastMove });
     }
 
     private async void OnPieceDropped(object? sender, (PiecePosition From, PiecePosition To) drop)
