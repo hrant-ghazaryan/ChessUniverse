@@ -14,8 +14,14 @@ public sealed record AppPalette(
 //   NameKey   — թարգմանության բանալին (AppResources-ում);
 //   Highlight — ընտրված վանդակի գույնը;
 //   Palette   — ծրագրի մնացած գույները այս թեմայի համար;
-//   Month     — ամսվա ոճերի համար (1…12). բացվում է այդ ամսվա արծաթե կնիքով (տես ThemeUnlocks)։
-public sealed record BoardTheme(string Id, string NameKey, Color Light, Color Dark, Color Highlight, AppPalette Palette, int? Month = null);
+//   Month     — ամսվա ոճերի համար (1…12). բացվում է այդ ամսվա արծաթե կնիքով (տես ThemeUnlocks);
+//   TurnCell  — խնդրի ցուցատախտակի ձախ վանդակի ֆոնը (այնտեղ երևում է քայլող կողմի զինվորը)։
+//               Եթե տրված չէ, օգտագործվում է տախտակի բաց վանդակի գույնը (Light)։
+public sealed record BoardTheme(string Id, string NameKey, Color Light, Color Dark, Color Highlight, AppPalette Palette,
+    int? Month = null, Color? TurnCell = null)
+{
+    public Color TurnBackground => TurnCell ?? Light;
+}
 
 public static class BoardThemes
 {
@@ -39,7 +45,10 @@ public static class BoardThemes
             Surface: Color.FromArgb("#D8C9AE"),
             Text: Color.FromArgb("#2F2620"),
             TextMuted: Color.FromArgb("#6B5E52"),
-            Accent: Color.FromArgb("#8B5E3C")));
+            Accent: Color.FromArgb("#8B5E3C")),
+        // Բաց «ավազե» ֆոնի վրա բաց վանդակի գույնը (#F0D9B5) համարյա չէր տարբերվում ցուցատախտակից.
+        // խլացված կանաչը առանձնանում է, բայց չի «գոռում», և երկու գույնի զինվորն էլ լավ է երևում։
+        TurnCell: Color.FromArgb("#71866F"));
 
     public static BoardTheme Green { get; } = new(
         "green", "Theme_Green",

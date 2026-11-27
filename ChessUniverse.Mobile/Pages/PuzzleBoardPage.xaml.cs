@@ -216,8 +216,9 @@ public partial class PuzzleBoardPage : ContentPage
 
         _selected = null;
         _lastMove = _viewModel.PreviousMove;
-        // Ցուցատախտակի ձախ մասը. քայլող կողմի զինվորը բաց ֆոնի վրա (սև զինվորը լավ երևա)։
-        TurnCell.BackgroundColor = _theme.Light;
+        // Ցուցատախտակի ձախ մասը. քայլող կողմի զինվորը թեմայի ֆոնի վրա (սովորաբար բաց վանդակի գույնը,
+        // որ սև զինվորը լավ երևա. փայտե թեմայում՝ խլացված կանաչ, տես BoardTheme.TurnCell)։
+        TurnCell.BackgroundColor = _theme.TurnBackground;
         TurnCell.Content = PieceViews.Create(PieceType.Pawn, playerColor, 44);
 
         // Խաղացողի կողմը միշտ ներքևում է. սևերի դեպքում տախտակը շրջված է։
