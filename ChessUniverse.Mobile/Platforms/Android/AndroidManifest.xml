@@ -1,11 +1,11 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 	<application android:allowBackup="true" android:icon="@mipmap/appicon" android:roundIcon="@mipmap/appicon_round" android:supportsRtl="true"></application>
-	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-	<uses-permission android:name="android.permission.INTERNET" />
-	<!-- Օրվա խնդրի հիշեցում. ծանուցում (Android 13+) և վերագործարկումից հետո նորից պլանավորել -->
+	<!-- Ինտերնետ պետք չէ. խաղը ամբողջությամբ աշխատում է առանց ցանցի (խնդիրները ծրագրի մեջ են)։
+	     Debug build-ում SDK-ն ինքն է ավելացնում INTERNET-ը՝ debugger-ի համար, Release-ում այն չկա։ -->
+
+	<!-- Օրվա խնդրի հիշեցում. ծանուցում (Android 13+) և վերագործարկումից հետո նորից պլանավորել։
+	     SCHEDULE_EXACT_ALARM չկա միտումնավոր. Google Play-ը այն թույլ է տալիս միայն զարթուցիչ/օրացույց ծրագրերին։ -->
 	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 	<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-	<!-- Հիշեցումը ճիշտ ընտրված ժամին (Android 12+). 14+-ում խաղացողը միացնում է կարգավորումներում -->
-	<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 </manifest>

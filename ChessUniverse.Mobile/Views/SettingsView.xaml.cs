@@ -33,9 +33,6 @@ public partial class SettingsView : ContentView, ITabView
         BuildSideOptions();
         BuildThemeOptions();
         RefreshSelection();
-
-        // Ներդիրը ստեղծվում է մեկ անգամ և ապրում է ծրագրի հետ, դրա համար բաժանորդագրությունը չենք հանում։
-        ReminderService.Instance.StateChanged += OnReminderStateChanged;
     }
 
     public Task ShowAsync()
@@ -229,15 +226,8 @@ public partial class SettingsView : ContentView, ITabView
         ReminderSwitch.IsToggled = reminder.IsEnabled;
         ReminderTime.Time = reminder.Time;
         ReminderTimeRow.IsVisible = reminder.IsEnabled;
-        ReminderExactRow.IsVisible = reminder.IsEnabled && !reminder.IsExact;
         _reminderLoading = false;
     }
-
-    // Համակարգի էկրանից վերադառնալիս ReminderService-ը հայտնում է StateChanged, և տողը թաքնվում է։
-    private void OnReminderExactClicked(object? sender, EventArgs e) => ReminderService.Instance.OpenExactSettings();
-
-    private void OnReminderStateChanged(object? sender, EventArgs e) =>
-        MainThread.BeginInvokeOnMainThread(RefreshReminder);
 
     private async void OnReminderToggled(object? sender, ToggledEventArgs e)
     {
@@ -246,7 +236,6 @@ public partial class SettingsView : ContentView, ITabView
 
         ReminderService.Instance.IsEnabled = e.Value;
         ReminderTimeRow.IsVisible = e.Value;
-        ReminderExactRow.IsVisible = e.Value && !ReminderService.Instance.IsExact;
 
         // Միացնելիս թույլտվությունը խնդրում ենք անմիջապես (եթե դեռ չի տրվել)։
         if (e.Value)

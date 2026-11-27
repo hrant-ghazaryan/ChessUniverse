@@ -494,18 +494,6 @@
   <data name="Reward_Later" xml:space="preserve">
     <value>Later</value>
   </data>
-  <data name="Reminder_ExactNote" xml:space="preserve">
-    <value>Without exact alarms, Android may deliver the reminder up to an hour late.</value>
-  </data>
-  <data name="Reminder_ExactAllow" xml:space="preserve">
-    <value>Allow exact time</value>
-  </data>
-  <data name="Reminder_ExactTitle" xml:space="preserve">
-    <value>Remind at the exact time?</value>
-  </data>
-  <data name="Reminder_ExactText" xml:space="preserve">
-    <value>To send the reminder exactly at {0}, Android needs your permission. Without it, it may arrive up to an hour later.</value>
-  </data>
   <data name="Universe_TabMap" xml:space="preserve">
     <value>Map</value>
   </data>

@@ -21,9 +21,9 @@ namespace ChessUniverse.Mobile
             // Առաջինը ցույց ենք տալիս մեկնարկային էջը. «Սկսել»-ից հետո այն փոխարինվում է AppShell-ով։
             var window = new Window(new Pages.SplashPage());
 
-            // Ծրագիրը նորից առջևում է (օր. վերադարձ համակարգի կարգավորումներից). հիշեցումը նորից
-            // պլանավորվում է, որ նոր թույլտվությունները (ճշգրիտ ժամ, ծանուցումներ) անմիջապես կիրառվեն։
-            window.Resumed += async (_, _) => await Daily.ReminderService.Instance.OnResumedAsync();
+            // Ծրագիրը նորից առջևում է (օր. երկար ֆոնում մնալուց հետո, երբ օրը արդեն փոխվել է). հիշեցումը
+            // նորից ենք պլանավորում, որ այն համապատասխանի այսօրվա վիճակին։
+            window.Resumed += async (_, _) => await Daily.ReminderService.Instance.RescheduleAsync();
 
             return window;
         }
