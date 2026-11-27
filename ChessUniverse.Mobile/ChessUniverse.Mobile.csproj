@@ -77,6 +77,10 @@
 	  <ProjectReference Include="..\ChessUniverse.Library\ChessUniverse.Library.csproj" />
 	</ItemGroup>
 
+	<!-- Debug տեղադրումից առաջ սարքի տվյալների պատճեն, իսկ տեղադրումից հետո վերականգնում, եթե ծրագիրը
+	     ջնջվել և նորից է տեղադրվել։ Մանրամասները՝ ֆայլի մեջ։ -->
+	<Import Project="Build\DeviceDataBackup.targets" Condition="$(TargetFramework.Contains('-android'))" />
+
 	<ItemGroup>
 	  <MauiXaml Update="Pages\PuzzleBoardPage.xaml">
 	    <Generator>MSBuild:Compile</Generator>

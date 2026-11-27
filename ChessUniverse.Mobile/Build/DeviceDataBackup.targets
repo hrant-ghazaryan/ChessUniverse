@@ -1,0 +1,92 @@
+<Project>
+  <!--
+    Debug տեղադրման ժամանակ ծրագրի տվյալների պաշտպանություն (միայն Android, միայն Debug)։
+
+    Խնդիրը. երբեմն տեղադրումը (VS-ից կամ հրամանի տողից) ծրագիրը ամբողջությամբ ջնջում և նորից
+    է տեղադրում, օրինակ երբ էմուլյատորը նոր է միացել և համակարգը դեռ կախված է։ Android-ը ծրագիրը
+    ջնջելիս ջնջում է նաև նրա files/ և shared_prefs/ պանակները, և առաջընթացը կորչում է։
+
+    Լուծումը.
+      1. _Upload-ից առաջ սարքից վերցնում ենք files/progress.json-ը և shared_prefs/-ը (tar)
+         և պահում համակարգչում՝ %LOCALAPPDATA%\ChessUniverse\DeviceBackup\ պանակում։
+         Պատճենը թարմացվում է միայն այն դեպքում, երբ սարքում progress.json կա,
+         այսինքն դատարկ ծրագիրը երբեք չի ջնջի լավ պատճենը։
+      2. _Upload-ից հետո, եթե սարքում progress.json չկա, իսկ պատճեն կա, վերադարձնում ենք այն։
+
+    Եթե ուզում ես սկսել զրոյից, ջնջիր DeviceBackup պանակի ֆայլը կամ build-ին տուր
+    /p:RestoreDeviceData=false։
+  -->
+  <PropertyGroup>
+    <RestoreDeviceData Condition="'$(RestoreDeviceData)' == ''">true</RestoreDeviceData>
+    <_DeviceBackupDir>$(LOCALAPPDATA)\ChessUniverse\DeviceBackup\</_DeviceBackupDir>
+    <_DeviceBackupFile>$(_DeviceBackupDir)$(ApplicationId).tar</_DeviceBackupFile>
+    <_DeviceBackupDaily>$(_DeviceBackupDir)$(ApplicationId)-$([System.DateTime]::Now.ToString('yyyy-MM-dd')).tar</_DeviceBackupDaily>
+    <!-- Ժամանակավոր ֆայլը նույնպես պատճենների պանակում է, ոչ թե obj-ում. obj-ի անծանոթ ֆայլերը
+         build-ը կարող է ջնջել (IncrementalClean)։ -->
+    <_DeviceBackupTemp>$(_DeviceBackupDir)$(ApplicationId).tmp</_DeviceBackupTemp>
+    <_DeviceTarOnPhone>/data/local/tmp/$(ApplicationId)-data.tar</_DeviceTarOnPhone>
+  </PropertyGroup>
+
+  <Target Name="_BackupDeviceData"
+          BeforeTargets="_Upload"
+          Condition="'$(Configuration)' == 'Debug' And '$(AndroidApplication)' == 'True' And '$(DesignTimeBuild)' != 'True'">
+    <!-- adb-ի ճանապարհը SDK-ն հայտնաբերում է build-ի ընթացքում (թիրախներում), դրա համար այն
+         կազմում ենք այստեղ՝ թիրախի ներսում, ոչ թե ֆայլի վերևում։ -->
+    <PropertyGroup>
+      <_DeviceAdb>"$(_AndroidPlatformToolsDirectory)adb" $(AdbTarget)</_DeviceAdb>
+    </PropertyGroup>
+
+    <!-- Ծրագիրը կարող է դեռ տեղադրված չլինել. այդ դեպքում ls-ը սխալ է տալիս, և պատճեն չենք անում։ -->
+    <Exec Command="$(_DeviceAdb) shell run-as $(ApplicationId) ls files/progress.json"
+          IgnoreExitCode="True" StandardOutputImportance="low" StandardErrorImportance="low"
+          EchoOff="True" ContinueOnError="True">
+      <Output TaskParameter="ExitCode" PropertyName="_DeviceHasData" />
+    </Exec>
+
+    <MakeDir Directories="$(_DeviceBackupDir)" Condition="'$(_DeviceHasData)' == '0'" />
+
+    <!-- exec-out-ը տալիս է «մաքուր» բայթեր (առանց տերմինալի փոխակերպման), cmd-ի «>»-ն էլ դրանք չի փոխում։ -->
+    <Exec Command="$(_DeviceAdb) exec-out run-as $(ApplicationId) tar -cf - files/progress.json shared_prefs &gt; &quot;$(_DeviceBackupTemp)&quot;"
+          Condition="'$(_DeviceHasData)' == '0'" IgnoreExitCode="True" EchoOff="True" ContinueOnError="True">
+      <Output TaskParameter="ExitCode" PropertyName="_DeviceTarExit" />
+    </Exec>
+
+    <!-- Վերջին պատճենը (վերականգնման համար) և օրվա պատճենը (եթե պետք լինի հետ գնալ ավելի վաղ օր)։ -->
+    <Copy SourceFiles="$(_DeviceBackupTemp);$(_DeviceBackupTemp)" DestinationFiles="$(_DeviceBackupFile);$(_DeviceBackupDaily)"
+          Condition="'$(_DeviceHasData)' == '0' And '$(_DeviceTarExit)' == '0' And Exists('$(_DeviceBackupTemp)')"
+          ContinueOnError="True">
+      <Output TaskParameter="CopiedFiles" ItemName="_DeviceBackupCopied" />
+    </Copy>
+
+    <Delete Files="$(_DeviceBackupTemp)" ContinueOnError="True" />
+
+    <Message Importance="high" Text="Device data backed up: $(_DeviceBackupFile)"
+             Condition="'@(_DeviceBackupCopied)' != ''" />
+  </Target>
+
+  <Target Name="_RestoreDeviceData"
+          AfterTargets="_Upload"
+          Condition="'$(Configuration)' == 'Debug' And '$(AndroidApplication)' == 'True' And '$(DesignTimeBuild)' != 'True' And '$(RestoreDeviceData)' == 'true' And Exists('$(_DeviceBackupFile)')">
+    <PropertyGroup>
+      <_DeviceAdb>"$(_AndroidPlatformToolsDirectory)adb" $(AdbTarget)</_DeviceAdb>
+    </PropertyGroup>
+
+    <Exec Command="$(_DeviceAdb) shell run-as $(ApplicationId) ls files/progress.json"
+          IgnoreExitCode="True" StandardOutputImportance="low" StandardErrorImportance="low"
+          EchoOff="True" ContinueOnError="True">
+      <Output TaskParameter="ExitCode" PropertyName="_DeviceHasDataAfter" />
+    </Exec>
+
+    <!-- run-as-ը կարող է կարդալ /data/local/tmp-ից, դրա համար tar-ը նախ դնում ենք այնտեղ,
+         հետո բացում ծրագրի անունից, որ ֆայլերի տերը ծրագիրը լինի։ -->
+    <Exec Command="$(_DeviceAdb) push &quot;$(_DeviceBackupFile)&quot; $(_DeviceTarOnPhone)"
+          Condition="'$(_DeviceHasDataAfter)' != '0'" StandardOutputImportance="low" ContinueOnError="True" />
+    <Exec Command="$(_DeviceAdb) shell run-as $(ApplicationId) tar -xf $(_DeviceTarOnPhone)"
+          Condition="'$(_DeviceHasDataAfter)' != '0'" ContinueOnError="True" />
+    <Exec Command="$(_DeviceAdb) shell rm -f $(_DeviceTarOnPhone)"
+          Condition="'$(_DeviceHasDataAfter)' != '0'" ContinueOnError="True" />
+
+    <Message Importance="high" Text="App data was missing after deploy; restored from $(_DeviceBackupFile)"
+             Condition="'$(_DeviceHasDataAfter)' != '0'" />
+  </Target>
+</Project>
