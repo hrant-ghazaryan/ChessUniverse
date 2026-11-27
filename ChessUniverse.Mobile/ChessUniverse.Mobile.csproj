@@ -27,8 +27,9 @@
 		       <MauiXaml Update="MyPage.xaml" Inflator="Runtime" /> (force runtime inflation) -->
 		<MauiXamlInflator>SourceGen</MauiXamlInflator>
 
-		<!-- Display name -->
-		<ApplicationTitle>ChessUniverse.Mobile</ApplicationTitle>
+		<!-- Display name. Երևում է պատկերակի տակ, ծանուցումներում և համակարգի պատուհաններում
+		     (թույլտվություններ, «Alarms & reminders»)։ -->
+		<ApplicationTitle>Chess Universe</ApplicationTitle>
 
 		<!-- App Identifier -->
 		<ApplicationId>com.companyname.chessuniverse.mobile</ApplicationId>

@@ -95,17 +95,19 @@ public sealed class BoardPreviewView : ContentView
                     Color = isSelected ? _theme.Highlight : light ? _theme.Light : _theme.Dark,
                 }, displayCol, displayRow);
 
+                // Քայլի կետը։ Ellipse-ով, ոչ թե BoxView + CornerRadius-ով. Android-ում այդ BoxView-ը
+                // նկարվում էր մուգ քառակուսի («■»), իսկ Ellipse-ը միշտ կլոր է և պահում է թափանցիկությունը։
                 if (row == target.Row && col == target.Col)
                 {
                     double dot = cell * 0.32;
-                    _grid.Add(new BoxView
+                    _grid.Add(new Microsoft.Maui.Controls.Shapes.Ellipse
                     {
-                        Color = TargetDot,
+                        Fill = new SolidColorBrush(TargetDot),
                         WidthRequest = dot,
                         HeightRequest = dot,
-                        CornerRadius = dot / 2,
                         HorizontalOptions = LayoutOptions.Center,
                         VerticalOptions = LayoutOptions.Center,
+                        InputTransparent = true,
                     }, displayCol, displayRow);
                 }
 
