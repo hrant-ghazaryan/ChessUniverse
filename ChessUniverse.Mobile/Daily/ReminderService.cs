@@ -61,11 +61,40 @@ public sealed class ReminderService
         if (!_listening)
         {
             _listening = true;
-            ProgressService.Instance.Changed += (_, _) => _ = RescheduleAsync();
-            SettingsService.Instance.Changed += (_, _) => _ = RescheduleAsync();
+            ProgressService.Instance.Changed += (_, _) => RescheduleSoon();
+            SettingsService.Instance.Changed += (_, _) => RescheduleSoon();
         }
 
         return RescheduleAsync();
+    }
+
+    // Առաջընթացը փոխվում է հենց մատի պահին (լուծումը պահվում է)։ Հիշեցման վերահաշվարկը (օրվա խնդիրը,
+    // շարքը, դիրքի նկարը) մի քանի հարյուր միլիվայրկյան UI թելն է զբաղեցնում, և անմիջապես կանչելիս
+    // մատի անիմացիան կախվում էր։ Դրա համար այն հետաձգում ենք. մի քանի փոփոխություն իրար հետևից
+    // (օր. լուծում + զինվորի առաջխաղացում) միավորվում են մեկ վերահաշվարկի մեջ։
+    private const int RescheduleDelayMs = 3000;
+    private CancellationTokenSource? _pending;
+
+    private void RescheduleSoon()
+    {
+        _pending?.Cancel();
+        var pending = new CancellationTokenSource();
+        _pending = pending;
+        _ = RescheduleLaterAsync(pending.Token);
+    }
+
+    private async Task RescheduleLaterAsync(CancellationToken cancel)
+    {
+        try
+        {
+            await Task.Delay(RescheduleDelayMs, cancel);
+        }
+        catch (TaskCanceledException)
+        {
+            return;   // ավելի նոր փոփոխություն եկավ. վերահաշվարկը կանի այն
+        }
+
+        await RescheduleAsync();
     }
 
     // Առաջին լուծված օրվա խնդրից հետո մեկ անգամ խնդրում ենք ծանուցումների թույլտվությունը (Android 13+)։

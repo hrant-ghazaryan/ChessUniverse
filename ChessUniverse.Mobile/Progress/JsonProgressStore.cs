@@ -24,6 +24,8 @@ public sealed class JsonProgressStore
 
     private readonly string _path;
     private readonly SemaphoreSlim _lock = new(1, 1);   // միաժամանակ երկու պահպանում չլինի
+    private long _snapshots;   // պատճենների հերթական համարը (ամեն SaveAsync-ին +1)
+    private long _written;     // վերջին գրված պատճենի համարը (փոխվում է միայն _lock-ի ներսում)
 
     // Ֆայլի ձևը (DTO). միայն պահպանման համար է, խաղի տրամաբանություն չունի։
     private sealed class ProgressFile
@@ -59,24 +61,37 @@ public sealed class JsonProgressStore
 
     public async Task SaveAsync(IEnumerable<ProgressEvent> events)
     {
-        await _lock.WaitAsync();
-        try
-        {
-            // Ատոմար գրում. նախ ժամանակավոր ֆայլ, հետո փոխարինում։ Եթե ծրագիրը փակվի
-            // գրելու կեսին, հին progress.json-ը կմնա անվնաս։
-            string temp = _path + ".tmp";
+        // Ցուցակի պատճենը վերցնում ենք ՀԻՄԱ՝ կանչողի թելում, որ ֆոնային գրման ընթացքում
+        // ցուցակի փոփոխությունները (նոր իրադարձություն) չխառնվեն։
+        var file = new ProgressFile { Events = events.ToList() };
+        long snapshot = Interlocked.Increment(ref _snapshots);
 
-            await using (FileStream stream = File.Create(temp))
+        // JSON-ի կառուցումն ու ֆայլի գրումը ֆոնային թելում (Task.Run). լուծումը պահվում է հենց մատի
+        // պահին, և UI թելում այս աշխատանքը (reflection-ով սերիալիզացիա, ֆայլ) կախում էր անիմացիան։
+        await Task.Run(async () =>
+        {
+            await _lock.WaitAsync();
+            try
             {
-                var file = new ProgressFile { Events = events.ToList() };
-                await JsonSerializer.SerializeAsync(stream, file, Options);
-            }
+                // Եթե երկու պահպանում համընկան, և ավելի նոր պատճենն արդեն գրված է, հինը չենք գրում
+                // (SemaphoreSlim-ը չի երաշխավորում հերթականությունը)։
+                if (snapshot < _written)
+                    return;
+                _written = snapshot;
 
-            File.Move(temp, _path, overwrite: true);
-        }
-        finally
-        {
-            _lock.Release();
-        }
+                // Ատոմար գրում. նախ ժամանակավոր ֆայլ, հետո փոխարինում։ Եթե ծրագիրը փակվի
+                // գրելու կեսին, հին progress.json-ը կմնա անվնաս։
+                string temp = _path + ".tmp";
+
+                await using (FileStream stream = File.Create(temp))
+                    await JsonSerializer.SerializeAsync(stream, file, Options);
+
+                File.Move(temp, _path, overwrite: true);
+            }
+            finally
+            {
+                _lock.Release();
+            }
+        });
     }
 }

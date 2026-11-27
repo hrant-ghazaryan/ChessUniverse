@@ -250,15 +250,25 @@ public partial class TimedRunPage : ContentPage
                 return;
             }
 
-            await Board.SlideAsync(from, to);
-
+            // Սահելը և քայլի ստուգումը միաժամանակ. ստուգումը (շախմատի տրամաբանություն) ֆոնային թելում է,
+            // որ անիմացիայի ավարտին UI թելը չզբաղեցնի։ Քայլի ընթացքում (_busy) էջը սեսիային չի դիմում։
             int step = _session.CurrentStep;
-            PuzzleMoveResult result = _session.TryMove(new MoveInfo(from, to));
+            ChessPuzzleSession session = _session;
+            ChessPuzzle puzzle = _puzzle;
+            Task slide = Board.SlideAsync(from, to);
+            Task<PuzzleMoveResult> check = Task.Run(() =>
+            {
+                PuzzleMoveResult moved = session.TryMove(new MoveInfo(from, to));
 
-            // Փոխակերպում. արագ ռեժիմում ընտրության պատուհան չենք բացում, վերցնում ենք լուծման խաղաքարը
-            // (սովորաբար թագուհի)։
-            if (result.Status == PuzzleMoveStatus.PromotionRequired)
-                result = _session.PromotePawn(_puzzle.SolutionMoves[step].PromotionType ?? PieceType.Queen);
+                // Փոխակերպում. արագ ռեժիմում ընտրության պատուհան չենք բացում, վերցնում ենք լուծման խաղաքարը
+                // (սովորաբար թագուհի)։
+                if (moved.Status == PuzzleMoveStatus.PromotionRequired)
+                    moved = session.PromotePawn(puzzle.SolutionMoves[step].PromotionType ?? PieceType.Queen);
+
+                return moved;
+            });
+            await slide;
+            PuzzleMoveResult result = await check;
 
             MoveInfo solution = _puzzle.SolutionMoves[0];
             string solutionText = $"{solution.Start}–{solution.Target}".ToLowerInvariant();
