@@ -9,7 +9,7 @@ namespace ChessUniverse.Mobile.Pages;
 
 // Ուղեցույց նոր խաղացողի համար. 4 էջ՝ Տիեզերք, զինվոր, օգնականներ, ժամի դեմ։
 //
-// Առաջին մեկնարկից հետո բացվում է ինքնաբերաբար (SplashPage-ից), իսկ ավարտելիս հիշում ենք
+// Առաջին մեկնարկից հետո բացվում է ինքնաբերաբար («Սկսել»-ից, մեկնարկային շերտի վրա), իսկ ավարտելիս հիշում ենք
 // (Preferences "onboarding_done"), որ այն այլևս չբացվի։ Կարգավորումներից («Ինչպես խաղալ»)
 // այն բացվում է որպես սովորական էջ, և ավարտելիս պարզապես վերադառնում ենք։
 public partial class OnboardingPage : ContentPage
@@ -109,9 +109,11 @@ public partial class OnboardingPage : ContentPage
     {
         Preferences.Default.Set(DoneKey, "1");
 
+        // Կարգավորումներից բացված ուղեցույցը սովորական էջ է, իսկ առաջին մեկնարկինը՝ մոդալ էջ գլխավոր էջի
+        // վրա (տես MainTabsPage.OnSplashStartRequested). փակելիս երևում է արդեն պատրաստ գլխավոր էջը։
         if (_fromSettings)
             await Navigation.PopAsync();
-        else if (Window is not null)
-            Window.Page = new AppShell();
+        else
+            await Navigation.PopModalAsync();
     }
 }

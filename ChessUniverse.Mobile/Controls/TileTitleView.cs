@@ -74,7 +74,7 @@ public sealed class TileTitleView : ContentView
         return box;
     }
 
-    // Որքան է տևում շրջման փուլը (մինչև վերջին տառի շրջվելը)։ SplashPage-ը սրանով գիտի,
+    // Որքան է տևում շրջման փուլը (մինչև վերջին տառի շրջվելը)։ SplashView-ը սրանով գիտի,
     // թե երբ սկսել հեծյալներին՝ առանց սպասելու մարման ավարտին։
     public static TimeSpan FlipPhaseDuration { get; } = TimeSpan.FromMilliseconds(
         StartDelayMs + (FirstWord.Length + SecondWord.Length - 1) * FlipStaggerMs + FlipMs);

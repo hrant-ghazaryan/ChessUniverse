@@ -26,5 +26,18 @@ public static class ThemeResources
         app.Resources[Text] = palette.Text;
         app.Resources[TextMuted] = palette.TextMuted;
         app.Resources[Accent] = palette.Accent;
+
+        ApplyWindowBackground(palette.Background);
+    }
+
+    // Android-ի պատուհանի (DecorView) ֆոնը։ Այն երևում է այն պահերին, երբ էջն արդեն փոխարինվել է, բայց
+    // նոր էջը դեռ չի նկարվել (օր. «Սկսել»-ից հետո)։ Լռելյայն այն սպիտակ է. թեմայի ֆոնով այդ պահը
+    // աննկատ է անցնում։ MainActivity-ն էլ է կանչում սա (պատուհանը կարող է ստեղծվել թեմայից հետո)։
+    public static void ApplyWindowBackground(Color background)
+    {
+#if ANDROID
+        Platform.CurrentActivity?.Window?.DecorView?.SetBackgroundColor(
+            Microsoft.Maui.Platform.ColorExtensions.ToPlatform(background));
+#endif
     }
 }

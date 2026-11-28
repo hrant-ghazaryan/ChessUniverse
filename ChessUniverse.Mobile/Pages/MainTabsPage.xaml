@@ -9,19 +9,24 @@
     Shell.NavBarIsVisible="False">
 
     <!-- Վերևում ներդիրների պարունակությունը, ներքևում մեր սեփական գոտին։
-         Երեք ներդիրն էլ միշտ կան էջի մեջ, միայն մեկն է տեսանելի (IsVisible). այդպես ներդիր փոխելիս
-         դրանք չեն վերաստեղծվում և պահպանում են իրենց վիճակը (օր. ոլորման դիրքը)։ -->
+         Այստեղ միայն գլխավոր ներդիրն է. մյուսները ստեղծվում են կոդում առաջին անգամ բացելիս
+         (տես MainTabsPage.ShowTabAsync), և հետո միշտ մնում են էջում (միայն մեկն է տեսանելի)։
+         Ամենավերևում մեկնարկային տեսարանն է (Splash). այն ծածկում է ամբողջ էջը, մինչև «Սկսել»-ը,
+         իսկ ներդիրներն ու գոտին դրա տակ արդեն կառուցված են (Opacity="0"՝ որ ծածկված մասը չնկարվի)։ -->
     <Grid RowDefinitions="*,Auto">
-        <Grid x:Name="TabHost" Grid.Row="0">
-            <views:WorldsView x:Name="WorldsTab" IsVisible="False" EnterWorldRequested="OnEnterWorld" />
+        <Grid x:Name="TabHost" Grid.Row="0" Opacity="0">
             <views:HomeView x:Name="HomeTab" />
-            <views:SettingsView x:Name="SettingsTab" IsVisible="False" />
-            <!-- Խանութը և Ուսուցումը ավելացվում են կոդում (առայժմ՝ «Շուտով» էջեր) -->
         </Grid>
 
         <controls:BottomTabBar
             x:Name="TabBar"
             Grid.Row="1"
+            Opacity="0"
             TabSelected="OnTabSelected" />
+
+        <views:SplashView
+            x:Name="Splash"
+            Grid.RowSpan="2"
+            StartRequested="OnSplashStartRequested" />
     </Grid>
 </ContentPage>

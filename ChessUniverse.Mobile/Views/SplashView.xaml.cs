@@ -2,9 +2,9 @@ using ChessUniverse.Library;
 using ChessUniverse.Mobile.Controls;
 using ChessUniverse.Mobile.Progress;
 
-namespace ChessUniverse.Mobile.Pages;
+namespace ChessUniverse.Mobile.Views;
 
-// Ծրագրի առաջին էջը։ Այս դասը «ռեժիսոր» է. ինքը ոչինչ չի նկարում, միայն հերթով կանչում է
+// Մեկնարկային տեսարանը։ Այս դասը «ռեժիսոր» է. ինքը ոչինչ չի նկարում, միայն հերթով կանչում է
 // տեսարանի մասերը (տախտակ → անուն → հեծյալներ → կոճակ)։
 //
 //   0 վ        տախտակները սկսում են
@@ -13,7 +13,12 @@ namespace ChessUniverse.Mobile.Pages;
 //   ~8 վ       ողջույն, հետո «Սկսել» կոճակը հեծյալների միջև
 //
 // Էկրանին հպելը ցանկացած պահի անմիջապես բերում է վերջնական վիճակ։
-public partial class SplashPage : ContentPage
+//
+// Նախկինում սա առանձին էջ էր (SplashPage), և «Սկսել»-ը պատուհանի էջը փոխարինում էր AppShell-ով։
+// Նոր էջի կառուցումը (Shell, ներդիրներ, native View-եր) այդ պահին էր կատարվում, և էկրանը մի քանի
+// վայրկյան դատարկ (սպիտակ) էր մնում։ Հիմա սա շերտ է գլխավոր էջի վրա. գլխավոր էջը կառուցվում է
+// ծրագրի մեկնարկին՝ այս շերտի տակ, իսկ «Սկսել»-ը միայն մարեցնում է շերտը (StartRequested)։
+public partial class SplashView : ContentView
 {
     private const int TitleDelayMs = 3000;
     private const int RidersAfterFlipsMs = 300;   // վերջին տառը շրջվելուց որքան հետո գան հեծյալները
@@ -23,17 +28,19 @@ public partial class SplashPage : ContentPage
     private bool _started;
     private bool _buttonShown;
 
-    public SplashPage()
+    // «Սկսել»-ը սեղմվեց. գլխավոր էջը մարեցնում է այս շերտը։
+    public event EventHandler? StartRequested;
+
+    public SplashView()
     {
         InitializeComponent();
+        Loaded += OnLoaded;
     }
 
-    // async void թույլատրելի է միայն իրադարձությունների մշակիչներում (event handler), ինչպիսին է OnAppearing-ը։
-    protected override async void OnAppearing()
+    // async void թույլատրելի է միայն իրադարձությունների մշակիչներում (event handler)։
+    private async void OnLoaded(object? sender, EventArgs e)
     {
-        base.OnAppearing();
-
-        // OnAppearing-ը կարող է կանչվել մի քանի անգամ. անիմացիան սկսում ենք միայն մեկ անգամ։
+        // Loaded-ը կարող է կանչվել մի քանի անգամ. անիմացիան սկսում ենք միայն մեկ անգամ։
         if (_started)
             return;
 
@@ -55,9 +62,9 @@ public partial class SplashPage : ContentPage
         await ShowStartButtonAsync(animate: true);
     }
 
-    protected override void OnDisappearing()
+    // Շերտը հեռանում է. անիմացիաները կանգնեցնում ենք, որ անտեսանելի շերտը պրոցեսորը չզբաղեցնի։
+    public void Stop()
     {
-        base.OnDisappearing();
         _introCts.Cancel();
         Montage.Stop();
         Riders.StopIdle();
@@ -104,8 +111,8 @@ public partial class SplashPage : ContentPage
         {
             // SpringOut-ը տալիս է թեթև «ցատկ». կոճակը մի պահ մեծանում է 1-ից ավելի, հետո կանգնում։
             await Task.WhenAll(
-                StartButton.ScaleTo(1, 450, Easing.SpringOut),
-                StartButton.FadeTo(1, 200));
+                StartButton.ScaleToAsync(1, 450, Easing.SpringOut),
+                StartButton.FadeToAsync(1, 200));
         }
         else
         {
@@ -129,12 +136,8 @@ public partial class SplashPage : ContentPage
 
     private void OnStartClicked(object? sender, EventArgs e)
     {
-        Montage.Stop();
-        Riders.StopIdle();
-
-        // Փոխարինում ենք պատուհանի ամբողջ էջը՝ դեպի հիմնական նավիգացիա (AppShell)։
-        // Այդպես «հետ» կոճակով այլևս չենք վերադառնա մեկնարկային էջ։
-        // Առաջին անգամ նախ ցույց ենք տալիս ուղեցույցը (այն ավարտելիս ինքը կբացի AppShell-ը)։
-        Window.Page = OnboardingPage.IsDone ? new AppShell() : new OnboardingPage();
+        StartButton.IsEnabled = false;   // կրկնակի սեղմում չլինի
+        Stop();
+        StartRequested?.Invoke(this, EventArgs.Empty);
     }
 }
