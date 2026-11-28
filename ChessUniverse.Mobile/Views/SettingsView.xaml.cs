@@ -387,27 +387,32 @@ public partial class SettingsView : ContentView, ITabView
         label.SetBinding(Label.TextProperty,
             new Binding($"[{key}]", BindingMode.OneWay, source: LocalizationService.Instance));
 
-    private static Grid MiniBoard(BoardTheme theme)
+    // Թեմայի փոքր 4×4 տախտակը՝ մեկ կտավի վրա։ Նախկինում այն 16 առանձին BoxView էր, իսկ 15 թեմայի համար՝
+    // 240 native View, որոնց ստեղծումը Կարգավորումների առաջին բացումը մոտ մեկ վայրկյանով կանգնեցնում էր
+    // (ամսվա 12 քարտը նաև վերակառուցվում է ամեն բացելիս)։ Կտավով ամեն տախտակ մեկ View է։
+    private static GraphicsView MiniBoard(BoardTheme theme) => new()
     {
-        var grid = new Grid
-        {
-            WidthRequest = 48,
-            HeightRequest = 48,
-            HorizontalOptions = LayoutOptions.Center,
-            RowSpacing = 0,
-            ColumnSpacing = 0,
-        };
+        WidthRequest = 48,
+        HeightRequest = 48,
+        HorizontalOptions = LayoutOptions.Center,
+        BackgroundColor = Colors.Transparent,
+        InputTransparent = true,   // հպումը պետք է հասնի քարտին
+        Drawable = new SwatchDrawable(theme),
+    };
 
-        for (int i = 0; i < 4; i++)
+    private sealed class SwatchDrawable(BoardTheme theme) : IDrawable
+    {
+        public void Draw(ICanvas canvas, RectF rect)
         {
-            grid.RowDefinitions.Add(new RowDefinition(GridLength.Star));
-            grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+            float cell = rect.Width / 4;
+            for (int row = 0; row < 4; row++)
+            {
+                for (int col = 0; col < 4; col++)
+                {
+                    canvas.FillColor = (row + col) % 2 == 0 ? theme.Light : theme.Dark;
+                    canvas.FillRectangle(rect.X + col * cell, rect.Y + row * cell, cell, cell);
+                }
+            }
         }
-
-        for (int row = 0; row < 4; row++)
-            for (int col = 0; col < 4; col++)
-                grid.Add(new BoxView { Color = (row + col) % 2 == 0 ? theme.Light : theme.Dark }, col, row);
-
-        return grid;
     }
 }

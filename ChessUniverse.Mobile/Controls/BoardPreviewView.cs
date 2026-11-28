@@ -7,6 +7,10 @@ namespace ChessUniverse.Mobile.Controls;
 // Կարգավորումների էջի փոքր տախտակը. ցույց է տալիս, թե ինչ տեսք կունենա խնդիրը
 // ընտրված թեմայով և կողմով։ Դիրքը միշտ նույնն է (վերջին հորիզոնականի մատ),
 // e1-ի նավակը «ընտրված» է, իսկ e8-ում երևում է քայլի կետը։
+//
+// Ամբողջ տախտակը մեկ կտավ է (GraphicsView)։ Նախկինում այն 64 BoxView-ից, խաղաքարերի Label-ներից և
+// կոորդինատներից էր բաղկացած (~150 native View), և Կարգավորումների առաջին բացումը դրանից էլ էր դանդաղում։
+// Խաղաքարերը նկարվում են նույն ձևով, ինչ ծրագրի փոքր տախտակներում (MiniBoardView.DrawPiece)։
 public sealed class BoardPreviewView : ContentView
 {
     private const string PreviewFen = "6k1/pp3ppp/8/8/8/8/PPr2PPP/4R1K1 w";
@@ -15,33 +19,31 @@ public sealed class BoardPreviewView : ContentView
     private static readonly PiecePosition TargetSquare = PiecePosition.Parse("e8");
     private static readonly Color TargetDot = Color.FromRgba(0, 0, 0, 0.22);
 
-    private readonly Grid _grid = new() { RowSpacing = 0, ColumnSpacing = 0 };
-
-    private BoardTheme _theme = BoardThemes.Default;
-    private PieceColor _side = PieceColor.White;
-    private double _drawnWidth;
+    private readonly GraphicsView _canvas;
+    private readonly PreviewDrawable _drawable = new();
 
     public BoardPreviewView()
     {
-        for (int i = 0; i < 8; i++)
+        _canvas = new GraphicsView
         {
-            _grid.RowDefinitions.Add(new RowDefinition(GridLength.Star));
-            _grid.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-        }
+            Drawable = _drawable,
+            BackgroundColor = Colors.Transparent,
+            InputTransparent = true,
+        };
 
         Content = new Border
         {
             StrokeThickness = 0,
             StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 4 },
-            Content = _grid,
+            Content = _canvas,
         };
     }
 
     public void Show(BoardTheme theme, PieceColor side)
     {
-        _theme = theme;
-        _side = side;
-        Redraw();
+        _drawable.Theme = theme;
+        _drawable.Side = side;
+        _canvas.Invalidate();
     }
 
     protected override void OnSizeAllocated(double width, double height)
@@ -50,93 +52,71 @@ public sealed class BoardPreviewView : ContentView
 
         if (width > 0 && Math.Abs(HeightRequest - width) > 0.5)
             HeightRequest = width;
-
-        // Վերանկարում ենք միայն, եթե չափը իսկապես փոխվել է (խաղաքարերի չափը կախված է դրանից)։
-        if (width > 0 && Math.Abs(width - _drawnWidth) > 0.5)
-            Redraw();
     }
 
-    private void Redraw()
+    private sealed class PreviewDrawable : IDrawable
     {
-        if (Width <= 0)
-            return;
+        private static readonly ChessBoard WhiteBoard = FenNotation.ParsePosition(PreviewFen).Board;
+        private static readonly ChessBoard BlackBoard = PuzzleTransform.SwapColors(WhiteBoard);
 
-        _drawnWidth = Width;
-        double cell = Width / 8;
-        bool black = _side == PieceColor.Black;
+        public BoardTheme Theme { get; set; } = BoardThemes.Default;
+        public PieceColor Side { get; set; } = PieceColor.White;
 
-        // Սևի համար օգտագործում ենք նույն փոխակերպումը, ինչ իրական խնդիրներում։
-        ChessBoard board = FenNotation.ParsePosition(PreviewFen).Board;
-        PiecePosition selected = SelectedSquare;
-        PiecePosition target = TargetSquare;
-
-        if (black)
+        public void Draw(ICanvas canvas, RectF rect)
         {
-            board = PuzzleTransform.SwapColors(board);
-            selected = PuzzleTransform.Mirror(selected);
-            target = PuzzleTransform.Mirror(target);
-        }
+            float cell = rect.Width / 8;
+            bool black = Side == PieceColor.Black;
 
-        _grid.Children.Clear();
+            // Սևի համար օգտագործում ենք նույն փոխակերպումը, ինչ իրական խնդիրներում։
+            ChessBoard board = black ? BlackBoard : WhiteBoard;
+            PiecePosition selected = black ? PuzzleTransform.Mirror(SelectedSquare) : SelectedSquare;
+            PiecePosition target = black ? PuzzleTransform.Mirror(TargetSquare) : TargetSquare;
 
-        for (int row = 0; row < 8; row++)
-        {
-            for (int col = 0; col < 8; col++)
+            for (int row = 0; row < 8; row++)
             {
-                // Խաղացողի կողմը միշտ ներքևում է. սևի դեպքում տախտակը շրջվում է 180°-ով։
-                int displayRow = black ? 7 - row : row;
-                int displayCol = black ? 7 - col : col;
-
-                bool light = (row + col) % 2 == 0;
-                bool isSelected = row == selected.Row && col == selected.Col;
-
-                _grid.Add(new BoxView
+                for (int col = 0; col < 8; col++)
                 {
-                    Color = isSelected ? _theme.Highlight : light ? _theme.Light : _theme.Dark,
-                }, displayCol, displayRow);
+                    // Խաղացողի կողմը միշտ ներքևում է. սևի դեպքում տախտակը շրջվում է 180°-ով։
+                    int displayRow = black ? 7 - row : row;
+                    int displayCol = black ? 7 - col : col;
+                    var square = new RectF(rect.X + displayCol * cell, rect.Y + displayRow * cell, cell, cell);
 
-                // Քայլի կետը։ Ellipse-ով, ոչ թե BoxView + CornerRadius-ով. Android-ում այդ BoxView-ը
-                // նկարվում էր մուգ քառակուսի («■»), իսկ Ellipse-ը միշտ կլոր է և պահում է թափանցիկությունը։
-                if (row == target.Row && col == target.Col)
-                {
-                    double dot = cell * 0.32;
-                    _grid.Add(new Microsoft.Maui.Controls.Shapes.Ellipse
+                    bool light = (row + col) % 2 == 0;
+                    bool isSelected = row == selected.Row && col == selected.Col;
+
+                    canvas.FillColor = isSelected ? Theme.Highlight : light ? Theme.Light : Theme.Dark;
+                    canvas.FillRectangle(square);
+
+                    // Քայլի կետը՝ կլոր, կիսաթափանցիկ։
+                    if (row == target.Row && col == target.Col)
                     {
-                        Fill = new SolidColorBrush(TargetDot),
-                        WidthRequest = dot,
-                        HeightRequest = dot,
-                        HorizontalOptions = LayoutOptions.Center,
-                        VerticalOptions = LayoutOptions.Center,
-                        InputTransparent = true,
-                    }, displayCol, displayRow);
+                        canvas.FillColor = TargetDot;
+                        canvas.FillCircle(square.Center.X, square.Center.Y, cell * 0.16f);
+                    }
+
+                    if (board[row, col] is Piece piece)
+                        MiniBoardView.DrawPiece(canvas, piece.Type, piece.Color, square);
+
+                    // Կոորդինատները. ներքևի շարքում՝ տառերը (աջ ներքևում), ձախ սյունակում՝ թվերը (ձախ վերևում)։
+                    // Տառատեսակը (թավ) փոխում ենք SaveState/RestoreState-ի ներսում, որ այն չազդի խաղաքարերի վրա։
+                    if (displayRow == 7 || displayCol == 0)
+                    {
+                        canvas.SaveState();
+                        canvas.FontColor = light ? Theme.Dark : Theme.Light;
+                        canvas.FontSize = Math.Max(cell * 0.24f, 8);
+                        canvas.Font = Microsoft.Maui.Graphics.Font.DefaultBold;
+                        RectF label = square.Inflate(-2, 0);
+
+                        if (displayRow == 7)
+                            canvas.DrawString(((char)('a' + col)).ToString(), label, HorizontalAlignment.Right, VerticalAlignment.Bottom);
+
+                        if (displayCol == 0)
+                            canvas.DrawString((8 - row).ToString(), label, HorizontalAlignment.Left, VerticalAlignment.Top);
+
+                        canvas.RestoreState();
+                    }
                 }
-
-                if (board[row, col] is Piece piece)
-                    _grid.Add(PieceViews.Create(piece.Type, piece.Color, cell), displayCol, displayRow);
-
-                Color coordinateColor = light ? _theme.Dark : _theme.Light;
-
-                if (displayRow == 7)
-                    _grid.Add(Coordinate(((char)('a' + col)).ToString(), coordinateColor, cell,
-                        LayoutOptions.End, LayoutOptions.End), displayCol, displayRow);
-
-                if (displayCol == 0)
-                    _grid.Add(Coordinate((8 - row).ToString(), coordinateColor, cell,
-                        LayoutOptions.Start, LayoutOptions.Start), displayCol, displayRow);
             }
         }
     }
-
-    private static Label Coordinate(string text, Color color, double cell,
-        LayoutOptions horizontal, LayoutOptions vertical) => new()
-    {
-        Text = text,
-        TextColor = color,
-        FontSize = Math.Max(cell * 0.24, 8),
-        FontAttributes = FontAttributes.Bold,
-        HorizontalOptions = horizontal,
-        VerticalOptions = vertical,
-        Margin = new Thickness(2, 0),
-        InputTransparent = true,
-    };
 }
