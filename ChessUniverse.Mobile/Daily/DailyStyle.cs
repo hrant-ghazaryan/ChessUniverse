@@ -7,7 +7,6 @@ public static class DailyStyle
 {
     public static readonly Color Flame = Color.FromArgb("#F0A050");
     public static readonly Color FlameCore = Color.FromArgb("#FAC775");
-    public static readonly Color FlameInk = Color.FromArgb("#2A1608");
     public static readonly Color Gold = Color.FromArgb("#FAC775");
     public static readonly Color Ice = Color.FromArgb("#9CC8F5");
     public static readonly Color IceBackground = Color.FromArgb("#23406A");

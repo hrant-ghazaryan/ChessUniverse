@@ -48,6 +48,10 @@ public partial class DailyStreakPage : ContentPage
         _newSeal = newSeal;
         _sealDay = sealDay ?? ProgressService.Today;
         _month = FirstOfMonth(ProgressService.Today);
+
+        var calendarTap = new TapGestureRecognizer();
+        calendarTap.Tapped += OnCalendarTapped;
+        CalendarView.GestureRecognizers.Add(calendarTap);
     }
 
     protected override async void OnAppearing()
@@ -55,10 +59,17 @@ public partial class DailyStreakPage : ContentPage
         base.OnAppearing();
         Refresh();
 
-        // Մինչև նոր խնդիրը մնացած ժամանակը թարմացվում է 30 վայրկյանը մեկ։
+        // Մինչև նոր խնդիրը մնացած ժամանակը թարմացվում է 30 վայրկյանը մեկ։ Ամբողջ էջը վերակառուցում ենք
+        // միայն այն դեպքում, երբ օրը փոխվել է (կեսգիշերին), այլապես թարմացնում ենք միայն ժամացույցը։
         _timer = Dispatcher.CreateTimer();
         _timer.Interval = TimeSpan.FromSeconds(30);
-        _timer.Tick += (_, _) => Refresh();
+        _timer.Tick += (_, _) =>
+        {
+            if (ProgressService.Today != _refreshedOn)
+                Refresh();
+            else
+                UpdateCountdown();
+        };
         _timer.Start();
 
         if (_newSeal is { } tier && !_rewardShown)
@@ -116,8 +127,17 @@ public partial class DailyStreakPage : ContentPage
         SolveButton.IsVisible = !solvedToday && _progress.DailyPuzzle(today) is not null;
         SolveButton.Text = Loc[result is null ? "Daily_SolveToday" : "Daily_Continue"];
 
-        TimeSpan left = DateTime.Today.AddDays(1) - DateTime.Now;
         NextLabel.IsVisible = solvedToday;
+        UpdateCountdown();
+        _refreshedOn = today;
+    }
+
+    private DateOnly _refreshedOn;
+
+    // «Նոր խնդիրը՝ X ժ Y ր հետո»։
+    private void UpdateCountdown()
+    {
+        TimeSpan left = DateTime.Today.AddDays(1) - DateTime.Now;
         NextLabel.Text = Loc.Format("Daily_NextIn", (int)left.TotalHours, left.Minutes);
     }
 
@@ -151,89 +171,120 @@ public partial class DailyStreakPage : ContentPage
             }, i, 0);
         }
 
-        // Վանդակների երկու գույնը. քարտի ֆոնից մի քիչ մուգ, որ տախտակը «նստի» քարտի մեջ։
-        Color cellA = Blend(palette.Surface, palette.Background, 0.35f);
-        Color cellB = Blend(palette.Surface, palette.Background, 0.75f);
+        // Ամսվա տախտակը մեկ կտավ է։ Նախկինում ամեն օր առանձին Grid էր՝ թվով, նշանով (պատկերակ) և
+        // հպման ժեստով (~130 native View), և էջի բացումն ու ամիս փոխելը դրանից էին դանդաղում։
+        _calendar.Month = first;
+        _calendar.Days = days;
+        _calendar.Offset = offset;
+        _calendar.Rows = rows;
+        _calendar.Today = today;
+        _calendar.Frozen = streak.FrozenDays;
+        _calendar.ResultOn = _progress.Daily.ResultOn;
+        _calendar.Palette = palette;
 
-        CalendarGrid.Children.Clear();
-        CalendarGrid.RowDefinitions.Clear();
-        for (int row = 0; row < rows; row++)
-            CalendarGrid.RowDefinitions.Add(new RowDefinition(CellHeight));
-
-        for (int i = 0; i < rows * 7; i++)
-        {
-            int row = i / 7, col = i % 7;
-            int number = i - offset + 1;
-
-            var cell = new Grid { BackgroundColor = (row + col) % 2 == 0 ? cellA : cellB };
-
-            if (number >= 1 && number <= days)
-            {
-                var day = new DateOnly(first.Year, first.Month, number);
-                FillDay(cell, day, today, streak, palette);
-            }
-
-            CalendarGrid.Add(cell, col, row);
-        }
+        CalendarView.Drawable ??= _calendar;
+        CalendarView.HeightRequest = rows * CellHeight;
+        CalendarView.Invalidate();
 
         BuildLegend(palette);
     }
 
-    private void FillDay(Grid cell, DateOnly day, DateOnly today, DailyStreak streak, AppPalette palette)
+    private readonly CalendarDrawable _calendar = new();
+
+    // Օրվա հպում. մեկ ժեստ ամբողջ տախտակի վրա, իսկ օրը հաշվում ենք հպման կետից։
+    private async void OnCalendarTapped(object? sender, TappedEventArgs e)
     {
-        DailyResult? result = _progress.Daily.ResultOn(day);
-        bool future = day > today;
+        if (CalendarView.Width <= 0 || e.GetPosition(CalendarView) is not Point point)
+            return;
 
-        cell.Add(new Label
-        {
-            Text = day.Day.ToString(),
-            FontSize = 10,
-            TextColor = future ? palette.TextMuted.WithAlpha(0.35f) : palette.TextMuted,
-            Margin = new Thickness(4, 2, 0, 0),
-            HorizontalOptions = LayoutOptions.Start,
-            VerticalOptions = LayoutOptions.Start,
-        });
+        int col = Math.Clamp((int)(point.X / (CalendarView.Width / 7)), 0, 6);
+        int row = Math.Clamp((int)(point.Y / CellHeight), 0, _calendar.Rows - 1);
+        int number = row * 7 + col - _calendar.Offset + 1;
 
-        View? mark = result switch
+        if (number < 1 || number > _calendar.Days)
+            return;
+
+        var day = new DateOnly(_calendar.Month.Year, _calendar.Month.Month, number);
+        if (day <= _calendar.Today)
+            await OpenDayAsync(day);
+    }
+
+    // Ամսվա տախտակի նկարիչը.
+    //   վանդակներ (երկու գույն), օրվա թիվը (ձախ վերևում), նշանը (մեջտեղում), այսօրվա եզրագիծը։
+    private sealed class CalendarDrawable : IDrawable
+    {
+        public DateOnly Month { get; set; }
+        public int Days { get; set; }
+        public int Offset { get; set; }
+        public int Rows { get; set; }
+        public DateOnly Today { get; set; }
+        public IReadOnlySet<DateOnly> Frozen { get; set; } = new HashSet<DateOnly>();
+        public Func<DateOnly, DailyResult?> ResultOn { get; set; } = _ => null;
+        public AppPalette Palette { get; set; } = BoardThemes.Default.Palette;
+
+        public void Draw(ICanvas canvas, RectF rect)
         {
-            DailyResult.Flawless => new Label
+            float cellWidth = rect.Width / 7;
+            float cellHeight = (float)CellHeight;
+
+            // Վանդակների երկու գույնը. քարտի ֆոնից մի քիչ մուգ, որ տախտակը «նստի» քարտի մեջ։
+            Color cellA = Blend(Palette.Surface, Palette.Background, 0.35f);
+            Color cellB = Blend(Palette.Surface, Palette.Background, 0.75f);
+
+            for (int i = 0; i < Rows * 7; i++)
             {
-                Text = "!!",
-                FontSize = 15,
-                FontAttributes = FontAttributes.Bold,
-                TextColor = DailyStyle.Gold,
-            },
-            DailyResult.Solved => AppIcons.Check(DailyStyle.Flame, 17),
-            DailyResult.Played => new Ellipse { Fill = DailyStyle.Flame.WithAlpha(0.7f), WidthRequest = 7, HeightRequest = 7 },
-            _ when streak.FrozenDays.Contains(day) => AppIcons.Snowflake(DailyStyle.Ice, 16),
-            _ => null,
-        };
+                int row = i / 7, col = i % 7;
+                var cell = new RectF(rect.X + col * cellWidth, rect.Y + row * cellHeight, cellWidth, cellHeight);
 
-        if (mark is not null)
-        {
-            mark.HorizontalOptions = LayoutOptions.Center;
-            mark.VerticalOptions = LayoutOptions.Center;
-            mark.Margin = new Thickness(0, 6, 0, 0);
-            cell.Add(mark);
+                canvas.FillColor = (row + col) % 2 == 0 ? cellA : cellB;
+                canvas.FillRectangle(cell);
+
+                int number = i - Offset + 1;
+                if (number >= 1 && number <= Days)
+                    DrawDay(canvas, cell, new DateOnly(Month.Year, Month.Month, number));
+            }
         }
 
-        if (day == today)
+        private void DrawDay(ICanvas canvas, RectF cell, DateOnly day)
         {
-            cell.Add(new Border
-            {
-                Stroke = palette.Accent,
-                StrokeThickness = 2,
-                StrokeShape = new RoundRectangle { CornerRadius = 4 },
-                Margin = 2,
-                InputTransparent = true,
-            });
-        }
+            bool future = day > Today;
 
-        if (!future)
-        {
-            var tap = new TapGestureRecognizer();
-            tap.Tapped += async (_, _) => await OpenDayAsync(day);
-            cell.GestureRecognizers.Add(tap);
+            canvas.Font = Microsoft.Maui.Graphics.Font.Default;
+            canvas.FontSize = 10;
+            canvas.FontColor = future ? Palette.TextMuted.WithAlpha(0.35f) : Palette.TextMuted;
+            canvas.DrawString(day.Day.ToString(), new RectF(cell.X + 4, cell.Y + 2, cell.Width - 4, 14),
+                HorizontalAlignment.Left, VerticalAlignment.Top);
+
+            // Նշանը մեջտեղում, մի քիչ ներքև (թվի տակ)։
+            var center = new PointF(cell.Center.X, cell.Center.Y + 3);
+            switch (ResultOn(day))
+            {
+                case DailyResult.Flawless:
+                    canvas.Font = Microsoft.Maui.Graphics.Font.DefaultBold;
+                    canvas.FontSize = 15;
+                    canvas.FontColor = DailyStyle.Gold;
+                    canvas.DrawString("!!", new RectF(center.X - 20, center.Y - 12, 40, 24),
+                        HorizontalAlignment.Center, VerticalAlignment.Center);
+                    break;
+                case DailyResult.Solved:
+                    AppIcons.DrawCheck(canvas, DailyStyle.Flame, center, 17);
+                    break;
+                case DailyResult.Played:
+                    canvas.FillColor = DailyStyle.Flame.WithAlpha(0.7f);
+                    canvas.FillCircle(center, 3.5f);
+                    break;
+                default:
+                    if (Frozen.Contains(day))
+                        AppIcons.DrawSnowflake(canvas, DailyStyle.Ice, center, 16);
+                    break;
+            }
+
+            if (day == Today)
+            {
+                canvas.StrokeColor = Palette.Accent;
+                canvas.StrokeSize = 2;
+                canvas.DrawRoundedRectangle(new RectF(cell.X + 3, cell.Y + 3, cell.Width - 6, cell.Height - 6), 4);
+            }
         }
     }
 
@@ -454,12 +505,12 @@ public partial class DailyStreakPage : ContentPage
         if (archive)
         {
             // Արխիվ. վերադառնում ենք այս էջին (խնդրի էջը չի փոխարինում շարքի էջը)։
-            await Navigation.PushAsync(new PuzzleBoardPage(puzzle, day, archive: true));
+            await AppNavigation.PushAsync(() => new PuzzleBoardPage(puzzle, day, archive: true));
             return;
         }
 
-        await Navigation.PushAsync(new PuzzleBoardPage(puzzle, today));
-        Navigation.RemovePage(this);
+        if (await AppNavigation.PushAsync(() => new PuzzleBoardPage(puzzle, today)))
+            Navigation.RemovePage(this);
     }
 
     // ---------------------------------------------------------------
@@ -581,12 +632,12 @@ public partial class DailyStreakPage : ContentPage
     {
         if (_progress.DailyPuzzle(ProgressService.Today) is ChessPuzzle puzzle)
         {
-            await Navigation.PushAsync(new PuzzleBoardPage(puzzle, ProgressService.Today));
-            Navigation.RemovePage(this);
+            if (await AppNavigation.PushAsync(() => new PuzzleBoardPage(puzzle, ProgressService.Today)))
+                Navigation.RemovePage(this);
         }
     }
 
-    private async void OnSealsClicked(object? sender, EventArgs e) => await Navigation.PushAsync(new SealsPage());
+    private async void OnSealsClicked(object? sender, EventArgs e) => await AppNavigation.PushAsync(() => new SealsPage());
 
-    private async void OnStatsClicked(object? sender, EventArgs e) => await Navigation.PushAsync(new StatsPage());
+    private async void OnStatsClicked(object? sender, EventArgs e) => await AppNavigation.PushAsync(() => new StatsPage());
 }

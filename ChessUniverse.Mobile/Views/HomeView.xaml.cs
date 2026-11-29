@@ -166,20 +166,20 @@ public partial class HomeView : ContentView, ITabView
     }
 
     private async void OnTimedTapped(object? sender, TappedEventArgs e) =>
-        await Shell.Current.Navigation.PushAsync(new TimedWorldsPage());
+        await AppNavigation.PushAsync(() => new TimedWorldsPage());
 
     private async void OnDailyTapped(object? sender, TappedEventArgs e)
     {
         DailyResult? result = _progress.Daily.ResultOn(ProgressService.Today);
 
         if (result is DailyResult.Solved or DailyResult.Flawless)
-            await Shell.Current.Navigation.PushAsync(new DailyStreakPage());
+            await AppNavigation.PushAsync(() => new DailyStreakPage());
         else if (_dailyPuzzle is not null)
-            await Shell.Current.Navigation.PushAsync(new PuzzleBoardPage(_dailyPuzzle, ProgressService.Today));
+            await AppNavigation.PushAsync(() => new PuzzleBoardPage(_dailyPuzzle, ProgressService.Today));
     }
 
     private async void OnStreakTapped(object? sender, TappedEventArgs e) =>
-        await Shell.Current.Navigation.PushAsync(new DailyStreakPage());
+        await AppNavigation.PushAsync(() => new DailyStreakPage());
 
     private void BuildPromotionChoices()
     {
@@ -277,10 +277,10 @@ public partial class HomeView : ContentView, ITabView
     private async void OnContinueClicked(object? sender, EventArgs e)
     {
         if (_progress.NextPuzzle() is ChessPuzzle next)
-            await Shell.Current.Navigation.PushAsync(new PuzzleBoardPage(next));
+            await AppNavigation.PushAsync(() => new PuzzleBoardPage(next));
     }
 
     // Հին «տեսակ → բարդություն → ցուցակ» ճանապարհը մնում է հասանելի։
     private async void OnAllPuzzlesClicked(object? sender, EventArgs e) =>
-        await Shell.Current.Navigation.PushAsync(new WorldPuzzlesPage());
+        await AppNavigation.PushAsync(() => new WorldPuzzlesPage());
 }

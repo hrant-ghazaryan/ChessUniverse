@@ -4,15 +4,103 @@ using Path = Microsoft.Maui.Controls.Shapes.Path;   // System.IO.Path-ի հետ 
 
 namespace ChessUniverse.Mobile.Controls;
 
-// Խաղաքարի View-ի ստեղծումը՝ մեկ տեղում, որ բոլոր տախտակները (մեկնարկային էջ,
-// կարգավորումների նախադիտում, խնդիրների տախտակ) խաղաքարերը նկարեն նույն ձևով։
+// Խաղաքարերի նկարելը՝ մեկ տեղում, որ բոլոր տախտակները (խնդրի տախտակ, փոքր տախտակներ, նախադիտում,
+// մոտիվներ, մեկնարկային տեսարան) խաղաքարերը նկարեն նույն ձևով։
 //
 //   Սև խաղաքար    — լցված նշան մուգ գույնով;
 //   Սպիտակ խաղաքար — երկու նշան իրար վրա. սպիտակ լցված «մարմին» և մուգ ուրվագիծ;
-//   Զինվոր        — վեկտորային Path (տես ստորև, թե ինչու)։
+//   Զինվոր        — վեկտորային ուրվագիծ (տես ստորև, թե ինչու)։
+//
+// Երկու ձև կա.
+//   Draw / CreateCanvas — կտավի վրա (մեկ native View կամ նույնիսկ ոչ մեկը, եթե նկարվում է ընդհանուր
+//                          կտավի վրա). տախտակների համար, որտեղ խաղաքարերը շատ են;
+//   Create              — սովորական View-երով (Label, Path). առանձին, մեծ պատկերների համար։
 public static class PieceViews
 {
     public static readonly Color Ink = Color.FromArgb("#2C2C2A");
+
+    // Խաղաքարը կտավի վրա, տրված վանդակի մեջ։
+    public static void Draw(ICanvas canvas, PieceType type, PieceColor color, RectF square)
+    {
+        if (type == PieceType.Pawn)
+        {
+            DrawPawn(canvas, color, square);
+            return;
+        }
+
+        canvas.FontSize = square.Height * 0.78f;
+
+        if (color == PieceColor.Black)
+        {
+            canvas.FontColor = Ink;
+            canvas.DrawString(FilledGlyph(type), square, HorizontalAlignment.Center, VerticalAlignment.Center);
+            return;
+        }
+
+        canvas.FontColor = Colors.White;
+        canvas.DrawString(FilledGlyph(type), square, HorizontalAlignment.Center, VerticalAlignment.Center);
+        canvas.FontColor = Ink;
+        canvas.DrawString(OutlineGlyph(type), square, HorizontalAlignment.Center, VerticalAlignment.Center);
+    }
+
+    // Մեկ խաղաքար՝ որպես մեկ GraphicsView (Label-ներով տարբերակը 2–3 native View է)։ Լցնում է իրեն
+    // տրված տեղը. խնդրի տախտակում դա վանդակն է։
+    public static GraphicsView CreateCanvas(PieceType type, PieceColor color) => new()
+    {
+        Drawable = new PieceDrawable { Type = type, Color = color },
+        BackgroundColor = Colors.Transparent,
+    };
+
+    // Կտավի խաղաքարը։ Type-ը և Color-ը կարելի է փոխել. խնդրի տախտակը այդպես նույն View-ը նորից է
+    // օգտագործում այլ խաղաքարի համար (փոխելուց հետո պետք է կանչել GraphicsView.Invalidate())։
+    public sealed class PieceDrawable : IDrawable
+    {
+        public PieceType Type { get; set; }
+        public PieceColor Color { get; set; }
+
+        public void Draw(ICanvas canvas, RectF rect) => PieceViews.Draw(canvas, Type, Color, rect);
+    }
+
+    // Զինվորի ուրվագիծը կտավի համար. նույն ձևն է, ինչ PawnPathData-ն (45×45 համակարգ)։
+    private static readonly PathF PawnShape = BuildPawnShape();
+    private static readonly RectF PawnBounds = new(10, 6, 25, 34.5f);
+
+    private static PathF BuildPawnShape()
+    {
+        var path = new PathF();
+        path.AppendCircle(22.5f, 11.5f, 5.5f);                                   // գլուխ
+        path.MoveTo(17, 18.5f);                                                   // պարանոց և մարմին
+        path.LineTo(28, 18.5f);
+        path.LineTo(26, 21.5f);
+        path.CurveTo(28.5f, 25, 30, 29.5f, 31, 33);
+        path.LineTo(33, 36.5f);
+        path.LineTo(12, 36.5f);
+        path.LineTo(14, 33);
+        path.CurveTo(15, 29.5f, 16.5f, 25, 19, 21.5f);
+        path.Close();
+        path.AppendRectangle(10, 37, 25, 3.5f);                                   // հիմք
+        return path;
+    }
+
+    // Նույն չափը, ինչ Path-ով տարբերակում (վանդակի 62%-ը, համամասնությունը պահպանելով), իսկ գծի
+    // հաստությունը վանդակին համեմատական է (մեծ տախտակում ~1.5, փոքրերում՝ բարակ)։
+    private static void DrawPawn(ICanvas canvas, PieceColor color, RectF square)
+    {
+        float size = Math.Min(square.Width, square.Height) * 0.62f;
+        float scale = size / Math.Max(PawnBounds.Width, PawnBounds.Height);
+        float width = PawnBounds.Width * scale, height = PawnBounds.Height * scale;
+
+        canvas.SaveState();
+        canvas.Translate(square.Center.X - width / 2 - PawnBounds.X * scale,
+                         square.Center.Y - height / 2 - PawnBounds.Y * scale);
+        canvas.Scale(scale, scale);
+        canvas.FillColor = color == PieceColor.White ? Colors.White : Ink;
+        canvas.StrokeColor = Ink;
+        canvas.StrokeSize = Math.Max(square.Width * 0.0375f, 0.6f) / scale;
+        canvas.FillPath(PawnShape);
+        canvas.DrawPath(PawnShape);
+        canvas.RestoreState();
+    }
 
     // cell — վանդակի չափը. խաղաքարը չափվում է դրա համեմատ։
     public static View Create(PieceType type, PieceColor color, double cell)

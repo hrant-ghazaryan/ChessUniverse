@@ -67,8 +67,6 @@ public static class MotifView
         ["H6"] = "K12 R03 p30 k10|0300",               // խառը վերջնախաղ
     };
 
-    public static bool Has(string key) => Motifs.ContainsKey(key);
-
     public static View Create(string key, BoardTheme theme, double size) => new GraphicsView
     {
         Drawable = new MotifDrawable(Motifs.GetValueOrDefault(key, "|"), theme),
@@ -130,7 +128,7 @@ public static class MotifView
             canvas.SaveState();
             if (ghost)
                 canvas.Alpha = 0.45f;
-            MiniBoardView.DrawPiece(canvas, type, color,
+            PieceViews.Draw(canvas, type, color,
                 new RectF(rect.X + col * cell - grow, rect.Y + row * cell - grow, cell + 2 * grow, cell + 2 * grow));
             canvas.RestoreState();
         }

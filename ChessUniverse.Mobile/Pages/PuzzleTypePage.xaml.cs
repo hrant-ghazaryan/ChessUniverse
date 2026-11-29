@@ -185,7 +185,7 @@ public partial class PuzzleTypePage : ContentPage
             return;
         }
 
-        await Navigation.PushAsync(new PuzzleBoardPage(row.Puzzle));
+        await AppNavigation.PushAsync(() => new PuzzleBoardPage(row.Puzzle));
     }
 
     // ---------------------------------------------------------------
@@ -253,7 +253,7 @@ public partial class PuzzleTypePage : ContentPage
             ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)],
             ColumnSpacing = 12,
         };
-        row.Add(new Border { StrokeThickness = 0, StrokeShape = new RoundRectangle { CornerRadius = 5 }, Content = board }, 0, 0);
+        row.Add(board, 0, 0);   // անկյունները կլորացնում է հենց տախտակի նկարիչը (MiniBoardView)
         row.Add(info, 1, 0);
         row.Add(badge, 2, 0);
 

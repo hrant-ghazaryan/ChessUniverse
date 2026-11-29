@@ -209,7 +209,7 @@ public partial class WorldsView : ContentView, ITabView
     }
 
     private async void OnSavedTapped(object? sender, TappedEventArgs e) =>
-        await Shell.Current.Navigation.PushAsync(new SavedPuzzlesPage());
+        await AppNavigation.PushAsync(() => new SavedPuzzlesPage());
 
     private async void OnWorldTapped(object? sender, int world)
     {
@@ -401,7 +401,7 @@ public partial class WorldsView : ContentView, ITabView
             tap.Tapped += async (_, _) =>
             {
                 await SavedPuzzlesPage.PressAsync(item);
-                await Shell.Current.Navigation.PushAsync(new PuzzleBoardPage(puzzle));
+                await AppNavigation.PushAsync(() => new PuzzleBoardPage(puzzle));
             };
             item.GestureRecognizers.Add(tap);
             row.Add(item);

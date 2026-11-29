@@ -16,12 +16,25 @@ namespace ChessUniverse.Mobile.Pages;
 //   ChessPuzzleSession   — ընթացիկ խնդիրը. քայլը ճի՞շտ է;
 //   այս էջը               — միայն ցույց է տալիս և անիմացիաներ է անում։
 //
-// Ժամացույցը (IDispatcherTimer) «զարկում» է 10 անգամ վայրկյանում. ամեն զարկի ժամանակ էջը
+// Ժամացույցը (IDispatcherTimer) «զարկում» է ամեն կադր (~60 անգամ վայրկյանում). ամեն զարկի ժամանակ էջը
 // հարցնում է TimedRun-ին՝ որքան է մնացել, և թարմացնում գիծը։ Ժամանակը ինքը էջը չի հաշվում։
+// Այդքան հաճախ թարմացնելը էժան է, որովհետև գիծը կտավ է (միայն վերանկարվում է), իսկ վայրկյանների
+// Label-ը փոխվում է միայն վայրկյանը մեկ։
+//
+// Սահունության կանոնը այս էջում. լուծման ընթացքում ոչ մի View չի ստեղծվում և չի հանվում («+1»-ը մեկն է,
+// տախտակի խաղաքարերը նորից են օգտագործվում), իսկ անիմացիաները փոխում են միայն թափանցիկություն,
+// տեղաշարժ և մասշտաբ, որոնք layout չեն պահանջում։
+//
+// Խնդրից խնդիր անցումը ցույց է տալիս արդյունքը. ճիշտ լուծման դեպքում դիրքը մարելով գնում է աջ, սխալի
+// դեպքում՝ ձախ, իսկ նորը գալիս է հակառակ կողմից (PuzzleBoardView.SwapPositionAsync)։ Ժամանակները ընտրված են
+// այնպես, որ նոր դիրքը դրվի ճիշտ նույն պահին, ինչ առաջ (ճիշտ՝ 300 մվ, սխալ՝ 450 մվ քայլից հետո), իսկ նրա
+// հայտնվելը խաղացողին չի սպասեցնում. անցումը ժամացույցից ժամանակ չի խլում։
 public partial class TimedRunPage : ContentPage
 {
-    private const int CorrectHoldMs = 300;
-    private const int WrongHoldMs = 450;
+    private const int CorrectHoldMs = 190;   // կանաչ վանդակը, մինչև դիրքը կսկսի հեռանալ (+110 մվ հեռանալը = 300)
+    private const int WrongHoldMs = 140;     // ցնցումից (200 մվ) հետո, մինչև դիրքը կսկսի հեռանալ (+110 = 450)
+    private const int SolvedDirection = 1;   // ճիշտ լուծում. դիրքը գնում է աջ
+    private const int MissedDirection = -1;  // սխալ. դիրքը գնում է ձախ
     private const int CountdownStepMs = 650;
     private const int ReplyDelayMs = 300;
     private const double LowTimeSeconds = 10;
@@ -31,6 +44,8 @@ public partial class TimedRunPage : ContentPage
 
     private readonly BoardTheme _theme = SettingsService.Instance.BoardTheme;
     private readonly TimedMode _mode;
+    private readonly TimeBarDrawable _timeBar = new();
+    private readonly AttemptsDrawable _attempts = new();
     private readonly List<Border> _mistakeDots = [];
     private readonly List<(string Move, bool Solved)> _log = [];
     private Label? _mistakeCount;   // «անմահ» ռեժիմում շրջանների փոխարեն՝ «✕ 3»
@@ -40,11 +55,14 @@ public partial class TimedRunPage : ContentPage
     private ChessPuzzle _puzzle = null!;          // ընթացիկ խնդիրը՝ արդեն խաղացողի կողմի համար
     private PieceColor _playerColor;
     private PiecePosition? _selected;
+    private IReadOnlyList<PiecePosition> _targets = [];   // ընտրված խաղաքարի հնարավոր վանդակները
     private (PiecePosition From, PiecePosition To)? _lastMove;
     private IDispatcherTimer? _timer;
+    private int _shownSeconds = -1;   // SecondsLabel-ում ցույց տրված թիվը
     private bool _busy;
     private bool _finished;
     private bool _started;
+    private bool _resultShown;   // արդյունքի էկրանը երևում է, և նրա կոճակները աշխատում են
 
     public TimedRunPage(TimedMode mode)
     {
@@ -54,8 +72,13 @@ public partial class TimedRunPage : ContentPage
         Title = TimedModeStyle.Name(mode);
 
         // Անժամ ռեժիմում ժամանակի գիծ չկա, իսկ վայրկյանների փոխարեն՝ «∞»։
-        TimeTrack.IsVisible = mode.IsTimed;
-        TimeTrack.BackgroundColor = _theme.Palette.TextMuted.WithAlpha(0.25f);
+        TimeBar.IsVisible = mode.IsTimed;
+        TimeBar.Drawable = _timeBar;
+        _timeBar.Track = _theme.Palette.TextMuted.WithAlpha(0.25f);
+        PlusOneLabel.TextColor = CorrectColor;
+        AttemptsView.Drawable = _attempts;
+        _attempts.Text = _theme.Palette.Text;
+        _attempts.Muted = _theme.Palette.TextMuted;
         BuildMistakeDots();
 
         Board.SquareTapped += OnSquareTapped;
@@ -93,6 +116,7 @@ public partial class TimedRunPage : ContentPage
         _log.Clear();
         _finished = false;
         _busy = true;
+        _shownSeconds = -1;
 
         ScoreLabel.Text = "0";
         foreach (Border dot in _mistakeDots)
@@ -112,7 +136,7 @@ public partial class TimedRunPage : ContentPage
         _busy = false;
 
         _timer = Dispatcher.CreateTimer();
-        _timer.Interval = TimeSpan.FromMilliseconds(100);
+        _timer.Interval = TimeSpan.FromMilliseconds(16);
         _timer.Tick += OnTimerTick;
         _timer.Start();
     }
@@ -147,11 +171,24 @@ public partial class TimedRunPage : ContentPage
         BestLabel.Text = loc.Format("Timed_BestFormat", TimedRecordStore.Best(_mode) ?? 0);
         FillAttemptList();
 
-        await RunPanel.FadeToAsync(0, 250);
-        RunPanel.IsVisible = false;
-
-        ResultPanel.Opacity = 0;
+        // Արդյունքի էկրանը պատրաստում ենք ՆԱԽՔԱՆ մարումները, երբ լուծման էկրանը դեռ անշարժ է.
+        //   - այն դառնում է «տեսանելի» և ստանում է իր դասավորությունը (layout);
+        //   - թափանցիկությունը 0 չէ, այլ 0.01. Android-ը լրիվ թափանցիկ View-ը ընդհանրապես չի նկարում, և առաջին
+        //     իսկական նկարումը (տեքստեր, կոճակներ, ցանկ) կընկներ մարման առաջին կադրի վրա։ 1%-ը աչքի համար
+        //     անտեսանելի է, բայց նկարումը կատարվում է հենց հիմա։
+        // Նախկինում երկուսն էլ տեղի էին ունենում մարումների միջև, և արդյունքի էկրանը հայտնվում էր թեթև «ցատկով»։
+        // Քանի դեռ այն անտեսանելի է, կոճակները ոչինչ չեն անում (_resultShown), որ պատահական հպումը (խաղացողը
+        // հենց այդ պահին հպում էր տախտակին) չսեղմի անտեսանելի «Կրկին»-ը։ InputTransparent-ը այստեղ չենք
+        // օգտագործում. դրա փոփոխությունը Android-ում native View-երի վերադասավորում է պահանջում և կանգ էր տալիս
+        // հենց արդյունքի էկրանի հայտնվելու պահին։
+        _resultShown = false;
+        ResultPanel.Opacity = 0.01;
         ResultPanel.IsVisible = true;
+        await WaitForLayoutAsync(ResultPanel);
+
+        await RunPanel.FadeToAsync(0, 250);
+
+        _resultShown = true;
         await ResultPanel.FadeToAsync(1, 300);
 
         if (newRecord)
@@ -159,6 +196,24 @@ public partial class TimedRunPage : ContentPage
             NewRecordBadge.Scale = 0.4;
             await NewRecordBadge.ScaleToAsync(1, 380, Easing.SpringOut);
         }
+
+        // Լուծման էկրանը թաքցնում ենք միայն անիմացիաներից հետո. IsVisible-ի փոփոխությունը layout է պահանջում,
+        // և մարման մեջտեղում այն կանգ կառաջացներ։ Մինչ այդ այն արդեն լրիվ թափանցիկ է և ծածկված արդյունքի էկրանով։
+        RunPanel.IsVisible = false;
+    }
+
+    // Սպասում է, մինչև View-ը ստանա իր չափը (layout-ը կատարվի)։ Եթե չափը չի փոխվում (էկրանը արդեն մեկ անգամ
+    // ցույց է տրվել՝ «Կրկին»-ից հետո), SizeChanged չի գա, և բավական է կարճ սպասումը։
+    // RunContinuationsAsynchronously. await-ից հետո կոդը չի աշխատի հենց layout-ի ներսում (SizeChanged-ի
+    // կանչի մեջ), այլ դրանից հետո՝ UI թելի հերթում։
+    private static async Task WaitForLayoutAsync(VisualElement view)
+    {
+        var laidOut = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        void OnSizeChanged(object? sender, EventArgs e) => laidOut.TrySetResult();
+
+        view.SizeChanged += OnSizeChanged;
+        await Task.WhenAny(laidOut.Task, Task.Delay(120));
+        view.SizeChanged -= OnSizeChanged;
     }
 
     // ---------------------------------------------------------------
@@ -233,7 +288,8 @@ public partial class TimedRunPage : ContentPage
     private void Select(PiecePosition square)
     {
         _selected = square;
-        Board.SetMarks(new BoardMarks { LastMove = _lastMove, Selected = square, Targets = _session.GetLegalMoves(square) });
+        _targets = _session.GetLegalMoves(square);
+        Board.SetMarks(new BoardMarks { LastMove = _lastMove, Selected = square, Targets = _targets });
     }
 
     private async Task PlayAsync(PiecePosition from, PiecePosition to)
@@ -242,7 +298,9 @@ public partial class TimedRunPage : ContentPage
         try
         {
             // Անհնար քայլը սխալ չի համարվում. պարզապես հանում ենք ընտրությունը։
-            if (!_session.GetLegalMoves(from).Contains(to))
+            // Ընտրված խաղաքարի վանդակները արդեն հաշված են (Select), նորից չենք հաշվում։
+            IReadOnlyList<PiecePosition> legal = from.Equals(_selected) ? _targets : _session.GetLegalMoves(from);
+            if (!legal.Contains(to))
             {
                 await Board.SlideBackAsync(from);
                 _selected = null;
@@ -283,23 +341,26 @@ public partial class TimedRunPage : ContentPage
                 return;
             }
 
+            int direction;
             if (result.Status == PuzzleMoveStatus.Completed)
             {
                 _run.RecordSolved();
                 _log.Add((solutionText, true));
                 await ShowCorrectAsync(from, to);
+                direction = SolvedDirection;
             }
             else
             {
                 _run.RecordMistake();
                 _log.Add((solutionText, false));
                 await ShowWrongAsync(to);
+                direction = MissedDirection;
             }
 
             if (_run.IsFinished || _run.CheckTime())
                 await FinishAsync();
             else
-                LoadPuzzle();
+                await Board.SwapPositionAsync(direction, LoadPuzzle);
         }
         finally
         {
@@ -326,7 +387,7 @@ public partial class TimedRunPage : ContentPage
         }
     }
 
-    // Ճիշտ է. վանդակը կանաչում է, հաշիվը «ցատկում» է, «+1»-ը թռչում է վերև։
+    // Ճիշտ է. վանդակը կանաչում է, հաշիվը «ցատկում» է, «+1»-ը թռչում է վերև։ Հետո դիրքը կգնա աջ (PlayAsync)։
     private async Task ShowCorrectAsync(PiecePosition from, PiecePosition to)
     {
         Board.SetPieces(_session.Board);
@@ -339,7 +400,7 @@ public partial class TimedRunPage : ContentPage
         await Task.Delay(CorrectHoldMs);
     }
 
-    // Սխալ է. վանդակը կարմրում է, տախտակը ցնցվում է, մի շրջան լցվում է կարմիրով։
+    // Սխալ է. վանդակը կարմրում է, տախտակը ցնցվում է, մի շրջան լցվում է կարմիրով։ Հետո դիրքը կգնա ձախ։
     private async Task ShowWrongAsync(PiecePosition to)
     {
         Board.SetMarks(new BoardMarks { Wrong = to });
@@ -357,7 +418,7 @@ public partial class TimedRunPage : ContentPage
         }
 
         await ShakeAsync(Board);
-        await Task.Delay(WrongHoldMs - 200);
+        await Task.Delay(WrongHoldMs);
     }
 
     // ---------------------------------------------------------------
@@ -373,15 +434,23 @@ public partial class TimedRunPage : ContentPage
         }
 
         TimeSpan left = _run.Remaining;
-        double fraction = left.TotalMilliseconds / duration.TotalMilliseconds;
         bool low = left.TotalSeconds <= LowTimeSeconds;
 
-        SecondsLabel.Text = ((int)Math.Ceiling(left.TotalSeconds)).ToString();
-        TimeFill.WidthRequest = Math.Max(0, TimeTrack.Width * fraction);
-        TimeFill.Color = low ? WrongColor : _theme.Palette.Accent;
+        // Label-ի տեքստի փոփոխությունը layout է պահանջում, դրա համար այն դնում ենք միայն, երբ թիվը փոխվում է։
+        int seconds = (int)Math.Ceiling(left.TotalSeconds);
+        if (seconds != _shownSeconds)
+        {
+            _shownSeconds = seconds;
+            SecondsLabel.Text = seconds.ToString();
+        }
 
-        // Վերջին 10 վայրկյանում գիծը «զարկում» է. կես վայրկյանը մեկ փոխում ենք թափանցիկությունը։
-        TimeFill.Opacity = low && (int)(left.TotalMilliseconds / 500) % 2 == 1 ? 0.55 : 1;
+        _timeBar.Fraction = (float)(left.TotalMilliseconds / duration.TotalMilliseconds);
+        _timeBar.Fill = low ? WrongColor : _theme.Palette.Accent;
+
+        // Վերջին 10 վայրկյանում գիծը մեղմ «զարկում» է վայրկյանը մեկ. թափանցիկությունը սահուն գնում է
+        // 1 → 0.55 → 1 (կոսինուսով), ոչ թե ցատկում։
+        _timeBar.Alpha = low ? (float)(0.775 + 0.225 * Math.Cos(left.TotalMilliseconds / 1000 * 2 * Math.PI)) : 1;
+        TimeBar.Invalidate();
     }
 
     private async Task CountdownAsync()
@@ -414,26 +483,43 @@ public partial class TimedRunPage : ContentPage
         await view.TranslateToAsync(0, 0, 50);
     }
 
+    // «+1»-ը մեկն է (XAML-ում). ամեն անգամ նույն Label-ը վերադառնում է սկզբնակետ և նորից թռչում.
+    // նոր Label ավելացնելը և հանելը layout և native View-ի ստեղծում էր պահանջում հենց ճիշտ լուծման պահին։
     private async Task FlyPlusOneAsync()
     {
-        var plus = new Label
-        {
-            Text = "+1",
-            FontSize = 22,
-            FontAttributes = FontAttributes.Bold,
-            TextColor = CorrectColor,
-            HorizontalOptions = LayoutOptions.Center,
-            VerticalOptions = LayoutOptions.Start,
-            TranslationX = 48,
-            InputTransparent = true,
-        };
-        ScoreBox.Add(plus);
+        PlusOneLabel.CancelAnimations();
+        PlusOneLabel.TranslationY = 0;
+        PlusOneLabel.Opacity = 1;
 
         await Task.WhenAll(
-            plus.TranslateToAsync(48, -28, 550, Easing.CubicOut),
-            plus.FadeToAsync(0, 550));
+            PlusOneLabel.TranslateToAsync(48, -28, 550, Easing.CubicOut),
+            PlusOneLabel.FadeToAsync(0, 550));
+    }
 
-        ScoreBox.Remove(plus);
+    // Ժամանակի գիծը։ Նախկինում սա Border էր՝ մեջը BoxView, որի լայնությունը (WidthRequest) փոխվում էր
+    // 10 անգամ վայրկյանում, և ամեն փոփոխություն ամբողջ էջի դասավորություն (layout) էր պահանջում՝
+    // խաղաքարը քաշելու և սահելու ժամանակ նույնպես։ Կտավը պարզապես վերանկարվում է, դրա համար գիծը
+    // կարող է շարժվել ամեն կադր՝ առանց «քայլերի»։
+    private sealed class TimeBarDrawable : IDrawable
+    {
+        public float Fraction { get; set; } = 1;   // մնացած ժամանակի մասը (0…1)
+        public Color Track { get; set; } = Colors.Gray;
+        public Color Fill { get; set; } = Colors.Gray;
+        public float Alpha { get; set; } = 1;     // լցված մասի թափանցիկությունը (զարկի համար)
+
+        public void Draw(ICanvas canvas, RectF rect)
+        {
+            float radius = rect.Height / 2;
+            canvas.FillColor = Track;
+            canvas.FillRoundedRectangle(rect, radius);
+
+            float width = rect.Width * Math.Clamp(Fraction, 0, 1);
+            if (width <= 0)
+                return;
+
+            canvas.FillColor = Fill.WithAlpha(Alpha);
+            canvas.FillRoundedRectangle(new RectF(rect.X, rect.Y, width, rect.Height), radius);
+        }
     }
 
     // ---------------------------------------------------------------
@@ -492,48 +578,92 @@ public partial class TimedRunPage : ContentPage
     {
         dot.BackgroundColor = filled ? WrongColor : Colors.Transparent;
         dot.Stroke = filled ? WrongColor : _theme.Palette.TextMuted.WithAlpha(0.5f);
-        dot.Content.Opacity = filled ? 1 : 0;
+        if (dot.Content is { } mark)
+            mark.Opacity = filled ? 1 : 0;
     }
 
     private void FillAttemptList()
     {
-        AppPalette palette = _theme.Palette;
         LocalizationService loc = LocalizationService.Instance;
 
-        AttemptList.Children.Clear();
+        _attempts.Rows = [.. _log.Select((entry, i) => (loc.Format("Timed_PuzzleRow", i + 1), entry.Move, entry.Solved))];
+        _attempts.EmptyText = loc["Timed_NoneSolved"];
+        AttemptsView.HeightRequest = Math.Max(_log.Count, 1) * AttemptsDrawable.RowHeight;
+        AttemptsView.Invalidate();
+    }
 
-        if (_log.Count == 0)
+    // Արդյունքների ցանկը՝ մեկ կտավ։ Նախկինում ամեն տող 5 View էր (Grid, 2 Label, պատկերակ, բաժանարար),
+    // և 15 տողի ստեղծումը փորձի ավարտին UI թելը ~120 մվ կանգնեցնում էր (դանդաղ հեռախոսում՝ մի քանի անգամ
+    // ավելի), հենց այն պահին, երբ լուծման էկրանը պետք է սահուն մարեր։
+    //
+    // Տողը. ձախում «Խնդիր N», աջում քայլը (monospace) և ✓/✕ պատկերակը՝ 40 միավոր լայնությամբ սյունակում։
+    //
+    // Տառաչափը. Label-ները ինքնաբերաբար հետևում են համակարգի տառաչափի կարգավորմանը (Android. Settings →
+    // Display → Font size), իսկ կտավը՝ ոչ։ Դրա համար տեքստը և տողի բարձրությունը բազմապատկում ենք նույն
+    // գործակցով (FontScale), որ մեծ տառեր ընտրած խաղացողի մոտ ցանկը չմնա մանր՝ էջի մյուս տեքստերի կողքին։
+    private sealed class AttemptsDrawable : IDrawable
+    {
+        private const float FontSize = 13;
+        private const float TextLine = 18;     // 13-անոց տեքստի տողի բարձրությունը (գործակից 1-ի դեպքում)
+        private const float RowPadding = 14;   // 7 վերևից + 7 ներքևից, ինչպես նախկին Grid-ում
+        private const float IconColumn = 40;
+        private const float IconSize = 16;
+
+        public static float RowHeight => TextLine * FontScale + RowPadding;
+
+        private static float FontScale =>
+#if ANDROID
+            Android.App.Application.Context.Resources?.Configuration?.FontScale ?? 1;
+#else
+            1;
+#endif
+
+        private static readonly Microsoft.Maui.Graphics.Font TextFont = new("OpenSansRegular");
+        private static readonly Microsoft.Maui.Graphics.Font MoveFont = new("monospace");
+
+        public IReadOnlyList<(string Title, string Move, bool Solved)> Rows { get; set; } = [];
+        public string EmptyText { get; set; } = "";
+        public Color Text { get; set; } = Colors.White;
+        public Color Muted { get; set; } = Colors.Gray;
+
+        public void Draw(ICanvas canvas, RectF rect)
         {
-            AttemptList.Add(new Label
+            float rowHeight = RowHeight;
+            canvas.FontSize = FontSize * FontScale;
+            canvas.Font = TextFont;
+
+            if (Rows.Count == 0)
             {
-                Text = loc["Timed_NoneSolved"],
-                FontSize = 13,
-                TextColor = palette.TextMuted,
-                HorizontalTextAlignment = TextAlignment.Center,
-            });
-            return;
-        }
+                canvas.FontColor = Muted;
+                canvas.DrawString(EmptyText, rect, HorizontalAlignment.Center, VerticalAlignment.Center);
+                return;
+            }
 
-        for (int i = 0; i < _log.Count; i++)
-        {
-            var (move, solved) = _log[i];
+            canvas.StrokeColor = Muted.WithAlpha(0.25f);
+            canvas.StrokeSize = 0.5f;
 
-            var row = new Grid
+            for (int i = 0; i < Rows.Count; i++)
             {
-                ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto), new(new GridLength(40))],
-                Padding = new Thickness(0, 7),
-            };
-            row.Add(new Label { Text = loc.Format("Timed_PuzzleRow", i + 1), FontSize = 13, TextColor = palette.TextMuted }, 0, 0);
-            row.Add(new Label { Text = move, FontSize = 13, FontFamily = "monospace", TextColor = palette.Text }, 1, 0);
+                var (title, move, solved) = Rows[i];
+                var row = new RectF(rect.X, rect.Y + i * rowHeight, rect.Width, rowHeight);
 
-            View mark = solved
-                ? AppIcons.Check(CorrectColor, 16)
-                : AppIcons.Close(WrongColor, 16);
-            mark.HorizontalOptions = LayoutOptions.End;
-            row.Add(mark, 2, 0);
+                canvas.DrawLine(row.Left, row.Top, row.Right, row.Top);   // բաժանարար՝ ամեն տողից առաջ
 
-            AttemptList.Add(new BoxView { HeightRequest = 0.5, Color = palette.TextMuted.WithAlpha(0.25f) });
-            AttemptList.Add(row);
+                canvas.Font = TextFont;
+                canvas.FontColor = Muted;
+                canvas.DrawString(title, row, HorizontalAlignment.Left, VerticalAlignment.Center);
+
+                canvas.Font = MoveFont;
+                canvas.FontColor = Text;
+                canvas.DrawString(move, new RectF(row.X, row.Y, row.Width - IconColumn, rowHeight),
+                    HorizontalAlignment.Right, VerticalAlignment.Center);
+
+                var iconCenter = new PointF(row.Right - IconSize / 2, row.Center.Y);
+                if (solved)
+                    AppIcons.DrawCheck(canvas, CorrectColor, iconCenter, IconSize);
+                else
+                    AppIcons.DrawClose(canvas, WrongColor, iconCenter, IconSize);
+            }
         }
     }
 
@@ -541,7 +671,23 @@ public partial class TimedRunPage : ContentPage
     // Կոճակներ
     // ---------------------------------------------------------------
 
-    private async void OnAgainClicked(object? sender, EventArgs e) => await StartRunAsync();
+    // Կոճակները աշխատում են միայն այն ժամանակ, երբ արդյունքի էկրանը իսկապես երևում է։ Սեղմելուց հետո դրոշակը
+    // միանգամից հանվում է, որ կրկնակի հպումը երկու փորձ չսկսի (կամ երկու անգամ հետ չգնա)։
+    private async void OnAgainClicked(object? sender, EventArgs e)
+    {
+        if (!_resultShown)
+            return;
 
-    private async void OnHomeClicked(object? sender, EventArgs e) => await Navigation.PopToRootAsync();
+        _resultShown = false;
+        await StartRunAsync();
+    }
+
+    private async void OnHomeClicked(object? sender, EventArgs e)
+    {
+        if (!_resultShown)
+            return;
+
+        _resultShown = false;
+        await Navigation.PopToRootAsync();
+    }
 }

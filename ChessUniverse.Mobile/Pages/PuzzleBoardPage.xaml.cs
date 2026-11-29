@@ -226,9 +226,8 @@ public partial class PuzzleBoardPage : ContentPage
         Board.SetPieces(_viewModel.Board);
         Board.SetMarks(BaseMarks());
 
-        // Օգնության քարտերը այստեղ չենք կառուցում. դրանք կառուցվում են աստղադիտակը սեղմելիս
-        // (ShowHintMenuAsync), որ էջը ավելի արագ բացվի։
-        BuildPromotionChoices();
+        // Օգնության և փոխակերպման քարտերը այստեղ չենք կառուցում. դրանք կառուցվում են առաջին անգամ
+        // պետք գալիս (ShowHintMenuAsync, AskPromotionAsync), որ էջը ավելի արագ բացվի։
         UpdateGradeColor();
         ResetGoalFlip();
         UpdateTrack();
@@ -1108,8 +1107,8 @@ public partial class PuzzleBoardPage : ContentPage
 
         if (_viewModel.IsDaily)
         {
-            await Navigation.PushAsync(new DailyStreakPage(_viewModel.NewSeal, _dailyDay));
-            Navigation.RemovePage(this);
+            if (await AppNavigation.PushAsync(() => new DailyStreakPage(_viewModel.NewSeal, _dailyDay)))
+                Navigation.RemovePage(this);
             return;
         }
 
@@ -1117,8 +1116,8 @@ public partial class PuzzleBoardPage : ContentPage
             return;
 
         // Նոր էջը դնում ենք այս էջի տեղը, որ «հետ»-ը տանի գլխավոր էջ, ոչ թե նախորդ խնդիր։
-        await Navigation.PushAsync(new PuzzleBoardPage(next));
-        Navigation.RemovePage(this);
+        if (await AppNavigation.PushAsync(() => new PuzzleBoardPage(next)))
+            Navigation.RemovePage(this);
     }
 
     private async void OnHomeClicked(object? sender, EventArgs e) =>
@@ -1135,6 +1134,11 @@ public partial class PuzzleBoardPage : ContentPage
     // Task-ը ավարտվում է, երբ խաղացողը հպում է խաղաքարին (կամ ֆոնին՝ չեղարկելու համար)։
     private Task<PieceType?> AskPromotionAsync()
     {
+        // Ընտրության քարտերը ստեղծվում են միայն առաջին անգամ պետք գալիս (փոխակերպումը հազվադեպ է),
+        // ոչ թե ամեն խնդրի բացման ժամանակ. դրանք կախված են միայն խաղացողի գույնից։
+        if (_promotionChoicesColor != _viewModel.PlayerColor)
+            BuildPromotionChoices();
+
         _promotionChoice = new TaskCompletionSource<PieceType?>();
         PromotionOverlay.IsVisible = true;
         return _promotionChoice.Task;
@@ -1149,9 +1153,12 @@ public partial class PuzzleBoardPage : ContentPage
 
     private void OnPromotionCancelled(object? sender, TappedEventArgs e) => CompletePromotion(null);
 
+    private PieceColor? _promotionChoicesColor;
+
     private void BuildPromotionChoices()
     {
         PieceColor color = _viewModel.PlayerColor;
+        _promotionChoicesColor = color;
         PromotionChoices.Clear();
 
         foreach (PieceType piece in new[] { PieceType.Queen, PieceType.Rook, PieceType.Bishop, PieceType.Knight })

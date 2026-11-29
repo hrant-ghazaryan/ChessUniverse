@@ -28,12 +28,14 @@ public sealed class AndroidReminderScheduler : IReminderScheduler
     {
         Context context = global::Android.App.Application.Context;
 
-        context.GetSharedPreferences(Store, FileCreationMode.Private)!.Edit()!
-            .PutLong("at", new DateTimeOffset(at).ToUnixTimeMilliseconds())
-            .PutString("title", title)
-            .PutString("text", text)
-            .PutString("image", imagePath)
-            .Apply();
+        // Java-ի «շղթայական» մեթոդները .NET-ում nullable են հայտարարված, թեև իրականում միշտ նույն
+        // editor-ն են վերադարձնում. դրա համար կանչում ենք նույն օբյեկտի վրա, առանց շղթայի։
+        ISharedPreferencesEditor editor = context.GetSharedPreferences(Store, FileCreationMode.Private)!.Edit()!;
+        editor.PutLong("at", new DateTimeOffset(at).ToUnixTimeMilliseconds());
+        editor.PutString("title", title);
+        editor.PutString("text", text);
+        editor.PutString("image", imagePath);
+        editor.Apply();
 
         SetAlarm(context);
     }
@@ -95,7 +97,7 @@ public sealed class AndroidReminderScheduler : IReminderScheduler
         if (image is not null && File.Exists(image) && BitmapFactory.DecodeFile(image) is Bitmap board)
             builder.SetLargeIcon(board);
 
-        NotificationManagerCompat.From(context).Notify(NotificationId, builder.Build());
+        NotificationManagerCompat.From(context)!.Notify(NotificationId, builder.Build());
 
         // Ցույց տրվեց. ջնջում ենք, որ վերագործարկումից հետո նույնը չկրկնվի։
         store.Edit()!.Remove("at")!.Apply();

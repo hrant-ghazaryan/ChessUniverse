@@ -39,9 +39,19 @@ public partial class WorldPuzzlesPage : ContentPage
     protected override void OnAppearing()
     {
         base.OnAppearing();
+
+        // Ցանկը վերակառուցում ենք միայն եթե առաջընթացը փոխվել է (օր. խնդիր լուծելուց հետո «հետ»).
+        // Այլապես «հետ» գալիս ամբողջ ցանկն ու պիտակները նորից էին ստեղծվում, և անցումը կմկմում էր։
+        int version = ProgressService.Instance.Events.Count;
+        if (version == _shownVersion)
+            return;
+
+        _shownVersion = version;
         BuildChips();
         ShowWorld(_world);
     }
+
+    private int _shownVersion = -1;
 
     private async void OnBackTapped(object? sender, TappedEventArgs e) => await Navigation.PopAsync();
 
@@ -59,8 +69,10 @@ public partial class WorldPuzzlesPage : ContentPage
             {
                 BackgroundColor = ChapterColors.Background(file),
                 StrokeShape = new RoundRectangle { CornerRadius = 14 },
-                Stroke = _theme.Palette.Text,
-                StrokeThickness = world == _world ? 2 : 0,
+                // Եզրագծի հաստությունը միշտ նույնն է (միայն գույնն է փոխվում), որ ընտրված և չընտրված
+                // պիտակները նույն չափն ունենան, և տառերը նույն բարձրության վրա լինեն։
+                Stroke = world == _world ? _theme.Palette.Text : Colors.Transparent,
+                StrokeThickness = 2,
                 Padding = new Thickness(14, 6),
                 Content = new Label
                 {
@@ -110,7 +122,7 @@ public partial class WorldPuzzlesPage : ContentPage
             return;
 
         PuzzleList.SelectedItem = null;
-        await Navigation.PushAsync(new PuzzleBoardPage(row.Puzzle));
+        await AppNavigation.PushAsync(() => new PuzzleBoardPage(row.Puzzle));
     }
 
     // Տողի ձևանմուշը. [փոքր տախտակ] [#n, տեսակ] [✓]
@@ -135,12 +147,7 @@ public partial class WorldPuzzlesPage : ContentPage
             ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)],
             ColumnSpacing = 12,
         };
-        row.Add(new Border
-        {
-            StrokeThickness = 0,
-            StrokeShape = new RoundRectangle { CornerRadius = 4 },
-            Content = board,
-        }, 0, 0);
+        row.Add(board, 0, 0);   // անկյունները կլորացնում է հենց տախտակի նկարիչը (MiniBoardView)
         row.Add(new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center, Children = { title, kind } }, 1, 0);
         row.Add(check, 2, 0);
 

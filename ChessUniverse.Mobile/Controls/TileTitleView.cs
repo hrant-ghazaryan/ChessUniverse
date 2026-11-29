@@ -111,8 +111,8 @@ public sealed class TileTitleView : ContentView
     {
         await Task.Delay(delayMs, token);
         await Task.WhenAll(
-            tile.Box.RotateYTo(0, FlipMs, Easing.SpringOut),
-            tile.Box.FadeTo(1, FlipMs / 3));
+            tile.Box.RotateYToAsync(0, FlipMs, Easing.SpringOut),
+            tile.Box.FadeToAsync(1, FlipMs / 3));
     }
 
     private static async Task FadeAsync(Tile tile, int delayMs, CancellationToken token)

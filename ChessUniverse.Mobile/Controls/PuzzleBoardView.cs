@@ -8,18 +8,30 @@ namespace ChessUniverse.Mobile.Controls;
 // Խնդրի տախտակը։ Ինքը ոչինչ չգիտի շախմատի կանոնների մասին. միայն նկարում է և
 // հայտնում, թե ինչ արեց խաղացողը (իրադարձություններով)։ Որոշումները կայացնում է էջը։
 //
-// Չորս շերտ իրար վրա.
-//   _squares — վանդակներ և կոորդինատներ. ընդունում են հպումները (SquareTapped);
+// Հինգ շերտ իրար վրա.
+//   _squaresView — վանդակներ և կոորդինատներ՝ մեկ կտավի վրա (SquaresDrawable). ընդունում է հպումները
+//                  (SquareTapped). վանդակը հաշվվում է հպման կետից;
 //   _marksView — նշումներ (ընտրություն, կետեր, վերջին քայլ, օգնություն, սխալ, մատ)՝ մեկ կտավի վրա
 //                (BoardMarksDrawable). հպում չեն ընդունում;
 //   _pieces  — խաղաքարեր. ընդունում են հպում և քաշում (DragStarted, PieceDropped);
-//   _drag    — քաշվող խաղաքարի պատճենը («ուրվական»), որը շարժվում է մատի հետ։
+//   _lift    — քաշվող խաղաքարի պատճենը («ուրվական»), որը շարժվում է մատի հետ, և վանդակը, ուր այն կիջնի;
+//   _drag    — ժամանակավոր էֆեկտներ (օգնության թռչող խաղաքար, օղակներ, կայծեր)։
 //
 // Նշումները և խաղաքարերը թարմացվում են առանձին (SetMarks / SetPieces). այդպես, երբ խաղացողը
 // սկսում է քաշել, կետերը երևում են, իսկ քաշվող խաղաքարի View-ը չի վերաստեղծվում։
+//
+// Արագության կանոնը. native View ստեղծելը և հանելը թանկ է (հատկապես ժեստերով View-երը), իսկ
+// թափանցիկությունը, տեղաշարժը (Translation) և կտավի վերանկարումը՝ էժան։ Դրա համար խաղաքարերի View-երը
+// նոր դիրքում նորից են օգտագործվում (տես BoardPiece), իսկ «ուրվականը» և թիրախ վանդակը ստեղծվում են
+// մեկ անգամ և միայն շարժվում ու թաքնվում են։
 public sealed class PuzzleBoardView : ContentView
 {
     private const uint SlideMs = 200;
+
+    // Նոր դիրքի անցումը (SwapPositionAsync). հինը հեռանում է, նորը գալիս է։
+    private const uint PositionOutMs = 110;
+    private const uint PositionInMs = 170;
+    private const string PositionAnimation = "PositionSwap";
 
     // Քաշելիս խաղաքարը բարձրանում է մատից վեր (վանդակի այս մասով), որ մատը չծածկի այն։
     private const double LiftCells = 0.85;
@@ -32,15 +44,27 @@ public sealed class PuzzleBoardView : ContentView
 
     private static readonly Color HintColor = Color.FromArgb("#FAC775");
 
-    private readonly Grid _squares = CreateGrid();
+    private readonly SquaresDrawable _squaresDrawable = new();
+    private readonly GraphicsView _squaresView;
     private readonly BoardMarksDrawable _marksDrawable = new();
     private readonly GraphicsView _marksView;
     private readonly Grid _pieces = CreateGrid();
-    private readonly Grid _drag = CreateGrid();   // քաշվող խաղաքարի պատճենը. ամենավերևում
-    private readonly Dictionary<(int Row, int Col), View> _pieceViews = [];
+    private readonly Grid _lift = CreateGrid();   // ուրվականը և թիրախ վանդակը
+    private readonly Grid _drag = CreateGrid();   // ժամանակավոր էֆեկտներ. ամենավերևում
+    private readonly Dictionary<(int Row, int Col), BoardPiece> _pieceViews = [];
+    private readonly Stack<BoardPiece> _spare = [];   // ազատված View-եր. անտեսանելի, սպասում են նոր խաղաքարի
     private readonly (PieceType Type, PieceColor Color)?[,] _pieceKinds = new (PieceType, PieceColor)?[8, 8];   // ինչ է ցույց տրված ամեն վանդակում
 
+    // Քաշելու ուրվականը և թիրախ վանդակը։ Երկուսն էլ _lift-ի (0, 0) վանդակում են և տեղաշարժվում են
+    // միայն Translation-ով, որ քաշելու ընթացքում layout չլինի։
+    private readonly PieceViews.PieceDrawable _ghostLook = new();
+    private readonly GraphicsView _ghost;
+    private readonly Border _hover;
+    private Point _ghostOrigin;
+    private BoardPiece? _dragOwner;   // որ խաղաքարն է հիմա քաշվում
+
     private BoardTheme _theme = BoardThemes.Default;
+    private bool _configured;
     private bool _flipped;
     private ChessBoard? _board;
     private BoardMarks _currentMarks = BoardMarks.None;
@@ -59,6 +83,11 @@ public sealed class PuzzleBoardView : ContentView
 
     public PuzzleBoardView()
     {
+        _squaresView = new GraphicsView { Drawable = _squaresDrawable, BackgroundColor = Colors.Transparent };
+        var squareTap = new TapGestureRecognizer();
+        squareTap.Tapped += OnSquaresTapped;
+        _squaresView.GestureRecognizers.Add(squareTap);
+
         _marksView = new GraphicsView
         {
             Drawable = _marksDrawable,
@@ -66,6 +95,19 @@ public sealed class PuzzleBoardView : ContentView
             InputTransparent = true,
         };
         _drag.InputTransparent = true;
+
+        _ghost = new GraphicsView
+        {
+            Drawable = _ghostLook,
+            BackgroundColor = Colors.Transparent,
+            Scale = DragScale,
+            Opacity = 0,
+            InputTransparent = true,
+        };
+        _hover = new Border { Opacity = 0, InputTransparent = true };
+        _lift.InputTransparent = true;
+        _lift.Add(_hover);   // թիրախ վանդակը ուրվականի տակ
+        _lift.Add(_ghost);
 
         // Խաղաքարերի շերտը ինքը հպում չի «կլանում» (դատարկ վանդակների հպումները անցնում են
         // ներքևի շերտին), բայց իր երեխաները՝ խաղաքարերը, հպում ընդունում են։
@@ -76,22 +118,35 @@ public sealed class PuzzleBoardView : ContentView
         {
             StrokeThickness = 0,
             StrokeShape = new RoundRectangle { CornerRadius = 6 },
-            Content = new Grid { Children = { _squares, _marksView, _pieces, _drag } },
+            Content = new Grid { Children = { _squaresView, _marksView, _pieces, _lift, _drag } },
         };
     }
 
     private double Cell => Width / 8;
 
+    // Թեման և կողմը։ Արագ ռեժիմում սա կանչվում է ամեն նոր խնդրի համար, իսկ սովորաբար ոչինչ չի փոխվում.
+    // այդ դեպքում ոչինչ չենք անում (նախկինում ամեն կանչ բոլոր խաղաքարերը նորից էր ստեղծում)։
     public void Configure(BoardTheme theme, bool flipped)
     {
+        if (_configured && theme == _theme && flipped == _flipped)
+            return;
+
+        bool flipChanged = flipped != _flipped;
+        _configured = true;
         _theme = theme;
         _flipped = flipped;
-        RedrawAll();
+        _hover.Stroke = theme.Highlight;
+        _hover.BackgroundColor = theme.Highlight.WithAlpha(0.35f);
+
+        RedrawSquares();
+        RedrawMarks();
+        if (flipChanged)
+            RedrawPieces();   // շրջված տախտակում խաղաքարերը այլ վանդակներում են
     }
 
-    // Նոր դիրք։ Ամբողջ շերտը նորից չենք ստեղծում. փոխում ենք միայն այն վանդակները, որոնցում
-    // խաղաքարը փոխվել է (քայլից հետո սովորաբար 2-3 վանդակ)։ Ամեն խաղաքար մի քանի native View է
-    // (Label-ներ, ժեստեր), և բոլոր ~20-ի վերաստեղծումը քայլից անմիջապես հետո կախում էր տալիս։
+    // Նոր դիրք։ Փոխում ենք միայն այն վանդակները, որոնցում խաղաքարը փոխվել է (քայլից հետո սովորաբար
+    // 2-3 վանդակ, նոր խնդրում՝ գրեթե բոլորը)։ Փոխվող վանդակների View-երը չեն ստեղծվում նորից. ազատվածները
+    // նորից են օգտագործվում (Release / Place), որ նոր խնդիր բեռնելը UI թելը չկանգնեցնի։
     public void SetPieces(ChessBoard board)
     {
         _board = board;
@@ -109,6 +164,8 @@ public sealed class PuzzleBoardView : ContentView
 
     // Համեմատում ենք այն, ինչ ՑՈՒՅՑ Է ՏՐՎԱԾ (_pieceKinds), ոչ թե նախորդ ChessBoard օբյեկտը.
     // այդպես ճիշտ է աշխատում նաև, եթե խաղի տրամաբանությունը նույն օբյեկտը փոխում է տեղում։
+    // Երկու անցում. նախ ազատում ենք բոլոր «սխալ» View-երը, հետո նոր խաղաքարերը դնում ենք՝ նախ ազատվածներից։
+    // Մեկ անցումով նոր View կստեղծվեր, իսկ ազատվելիքը (տախտակի ավելի ներքևի վանդակում) դեռ զբաղված կլիներ։
     private void UpdatePieces(ChessBoard board)
     {
         if (Width <= 0)
@@ -122,44 +179,84 @@ public sealed class PuzzleBoardView : ContentView
             {
                 Piece? piece = board[row, col];
                 (PieceType, PieceColor)? kind = piece is null ? null : (piece.Type, piece.Color);
-                bool hasView = _pieceViews.TryGetValue((row, col), out View? view);
 
-                // Նույն խաղաքարը նույն վանդակում, և նրա View-ը իր սովորական վիճակում է (SlideAsync-ով չի
-                // շարժվել, անիմացիայով չի փոքրացել/մարել) → թողնում ենք։
-                if (hasView && _pieceKinds[row, col] == kind && IsAtRest(view!))
-                    continue;
-
-                if (hasView)
+                if (_pieceViews.TryGetValue((row, col), out BoardPiece? view))
                 {
-                    _pieces.Remove(view);
+                    // Նույն խաղաքարը նույն վանդակում, և նրա View-ը իր սովորական վիճակում է (SlideAsync-ով չի
+                    // շարժվել, անիմացիայով չի փոքրացել/մարել) → թողնում ենք։
+                    if (_pieceKinds[row, col] == kind && IsAtRest(view))
+                        continue;
+
+                    Release(view);
                     _pieceViews.Remove((row, col));
                 }
 
-                _pieceKinds[row, col] = kind;
-                if (piece is null)
-                    continue;
-
-                AddPieceView(piece, row, col);
+                _pieceKinds[row, col] = null;
             }
         }
+
+        for (int row = 0; row < 8; row++)
+            for (int col = 0; col < 8; col++)
+                if (board[row, col] is Piece piece && !_pieceViews.ContainsKey((row, col)))
+                    Place(piece, row, col);
     }
 
     private static bool IsAtRest(View view) =>
         view.TranslationX == 0 && view.TranslationY == 0 && view.Scale == 1 && view.Rotation == 0 && view.Opacity == 1;
 
-    private void AddPieceView(Piece piece, int row, int col)
+    // Խաղաքարը դնում ենք վանդակում. վերցնում ենք ազատված View (կամ, եթե չկա, ստեղծում նորը), փոխում ենք
+    // նրա նկարը (կտավի վերանկարում) և վանդակը (Grid.Row/Column)։ Բոլոր փոփոխությունները կիրառվում են
+    // նույն կադրում, դրա համար հին նկարը նոր վանդակում (կամ հակառակը) երբեք չի երևում։
+    private void Place(Piece piece, int row, int col)
     {
+        BoardPiece view = _spare.Count > 0 ? _spare.Pop() : CreatePiece();
         var position = new PiecePosition(row, col);
-        View view = CreateInteractivePiece(piece, position);
-        if (PiecesHidden)
+        var (displayRow, displayCol) = ToDisplay(position);
+
+        if (view.Look.Type != piece.Type || view.Look.Color != piece.Color)
         {
-            view.Opacity = 0;
-            view.Scale = 0;
+            view.Look.Type = piece.Type;
+            view.Look.Color = piece.Color;
+            view.Invalidate();
         }
 
-        AddAt(_pieces, view, position);
+        // BindableProperty-ն նույն արժեքի դեպքում ոչինչ չի անում, դրա համար layout լինում է միայն,
+        // եթե View-ը իսկապես այլ վանդակ է գնում։
+        Grid.SetRow(view, displayRow);
+        Grid.SetColumn(view, displayCol);
+
+        view.Opacity = PiecesHidden ? 0 : 1;
+        view.Scale = PiecesHidden ? 0 : 1;
+        view.Square = position;
+        view.Active = true;
+        view.IsVisible = true;
+
         _pieceViews[(row, col)] = view;
         _pieceKinds[row, col] = (piece.Type, piece.Color);
+    }
+
+    // View-ը այլևս խաղաքար չի ցույց տալիս. թաքցնում ենք (թաքնված View-ը հպում չի ստանում և չի նկարվում),
+    // վերադարձնում ենք սովորական վիճակին և պահում հաջորդ անգամվա համար։
+    private void Release(BoardPiece view)
+    {
+        if (_dragOwner == view)
+        {
+            _dragOwner = null;
+            HideGhost();
+        }
+
+        view.Active = false;
+        view.CancelAnimations();
+        view.IsVisible = false;
+        view.TranslationX = 0;
+        view.TranslationY = 0;
+        view.Scale = 1;
+        view.Rotation = 0;
+        if (view.ZIndex != 0)
+            view.ZIndex = 0;
+        Raise(view, false);
+
+        _spare.Push(view);
     }
 
     public void SetMarks(BoardMarks marks)
@@ -189,10 +286,49 @@ public sealed class PuzzleBoardView : ContentView
         return done.Task;
     }
 
+    // Նոր դիրք՝ անցումով (ժամի դեմ ռեժիմ)։ Նշումները և խաղաքարերը միասին մարելով սահում են direction-ի կողմը
+    // (+1՝ աջ, -1՝ ձախ), load-ը դնում է նոր դիրքը, և այն մեղմ գալիս է ՀԱԿԱՌԱԿ կողմից, որ շարժումը մեկ հոսք
+    // թվա։ Վանդակները տեղում են մնում. փոխվում է միայն «դիրքը»։
+    //
+    // Մեթոդը վերադառնում է, երբ նոր դիրքն արդեն դրված է. հայտնվելու անիմացիային չենք սպասում, որ խաղացողը
+    // կարողանա քայլել անմիջապես (ժամացույցը չի կանգնում անիմացիայի համար)։ Հպումները ճիշտ են աշխատում նաև
+    // այդ ընթացքում. խաղաքարը հպվում է այնտեղ, որտեղ երևում է, իսկ վանդակները չեն շարժվում։
+    public async Task SwapPositionAsync(int direction, Action load)
+    {
+        double shift = Cell / 2;
+
+        this.AbortAnimation(PositionAnimation);
+        await AnimatePositionAsync(0, direction * shift, 1, 0, PositionOutMs, Easing.CubicIn);
+
+        load();
+        _ = AnimatePositionAsync(-direction * shift, 0, 0, 1, PositionInMs, Easing.CubicOut);
+    }
+
+    // Երկու շերտը (նշումներ և խաղաքարեր) շարժվում են ՄԵԿ Animation-ով, որ ամեն կադրի նրանց դիրքը և
+    // թափանցիկությունը ճիշտ նույնը լինեն։ Փոխվում են միայն TranslationX-ը և Opacity-ն, layout չկա։
+    private Task AnimatePositionAsync(double fromX, double toX, double fromOpacity, double toOpacity,
+        uint durationMs, Easing easing)
+    {
+        var done = new TaskCompletionSource();
+
+        new Animation(t =>
+        {
+            double x = fromX + (toX - fromX) * t;
+            double opacity = fromOpacity + (toOpacity - fromOpacity) * t;
+
+            _marksView.TranslationX = x;
+            _pieces.TranslationX = x;
+            _marksView.Opacity = opacity;
+            _pieces.Opacity = opacity;
+        }, 0, 1, easing).Commit(this, PositionAnimation, 16, durationMs, finished: (_, _) => done.TrySetResult());
+
+        return done.Task;
+    }
+
     // Խաղաքարը սահում է from-ից to։ Տախտակի վիճակը չի փոխվում. դա անում է SetPieces-ը հետո։
     public async Task SlideAsync(PiecePosition from, PiecePosition to)
     {
-        if (!_pieceViews.TryGetValue((from.Row, from.Col), out View? view))
+        if (!_pieceViews.TryGetValue((from.Row, from.Col), out BoardPiece? view))
             return;
 
         var (fromRow, fromCol) = ToDisplay(from);
@@ -205,7 +341,7 @@ public sealed class PuzzleBoardView : ContentView
     // Խաղաքարը վերադառնում է իր վանդակ (սխալ քայլից կամ անհաջող քաշումից հետո)։
     public async Task SlideBackAsync(PiecePosition from)
     {
-        if (!_pieceViews.TryGetValue((from.Row, from.Col), out View? view))
+        if (!_pieceViews.TryGetValue((from.Row, from.Col), out BoardPiece? view))
             return;
 
         view.Scale = 1;
@@ -244,6 +380,7 @@ public sealed class PuzzleBoardView : ContentView
         if (width > 0 && Math.Abs(width - _drawnWidth) > 0.5)
         {
             _drawnWidth = width;
+            _hover.StrokeThickness = Math.Max(width / 8 * 0.07, 2);
             RedrawAll();
         }
     }
@@ -268,36 +405,63 @@ public sealed class PuzzleBoardView : ContentView
         grid.Add(view, col, row);
     }
 
+    // Վանդակներն ու կոորդինատները կտավ են (SquaresDrawable). փոխելիս միայն վերանկարում ենք։
     private void RedrawSquares()
     {
-        if (Width <= 0)
+        _squaresDrawable.Theme = _theme;
+        _squaresDrawable.Flipped = _flipped;
+        _squaresView.Invalidate();
+    }
+
+    // Վանդակի հպում. մեկ ժեստ ամբողջ կտավի վրա, իսկ վանդակը հաշվում ենք հպման կետից։
+    private void OnSquaresTapped(object? sender, TappedEventArgs e)
+    {
+        if (Width <= 0 || e.GetPosition(_squaresView) is not Point point)
             return;
 
-        _squares.Children.Clear();
+        int col = Math.Clamp((int)(point.X / Cell), 0, 7);
+        int row = Math.Clamp((int)(point.Y / Cell), 0, 7);
+        SquareTapped?.Invoke(this, FromDisplay(row, col));
+    }
 
-        for (int row = 0; row < 8; row++)
+    // Վանդակները և կոորդինատները։ Նախկինում սա 64 BoxView էր (ամեն մեկը իր հպման ժեստով) և 16 Label,
+    // այսինքն ~150 native օբյեկտ, որոնց ստեղծումը խնդրի էջի բացումը ամենից շատ էր դանդաղեցնում։
+    private sealed class SquaresDrawable : IDrawable
+    {
+        public BoardTheme Theme { get; set; } = BoardThemes.Default;
+        public bool Flipped { get; set; }
+
+        public void Draw(ICanvas canvas, RectF rect)
         {
-            for (int col = 0; col < 8; col++)
+            float cell = rect.Width / 8;
+            canvas.Font = Microsoft.Maui.Graphics.Font.DefaultBold;
+            canvas.FontSize = Math.Max(cell * 0.22f, 8);
+
+            for (int row = 0; row < 8; row++)
             {
-                var position = new PiecePosition(row, col);
-                bool light = (row + col) % 2 == 0;
+                for (int col = 0; col < 8; col++)
+                {
+                    int displayRow = Flipped ? 7 - row : row;
+                    int displayCol = Flipped ? 7 - col : col;
+                    var square = new RectF(rect.X + displayCol * cell, rect.Y + displayRow * cell, cell, cell);
+                    bool light = (row + col) % 2 == 0;
 
-                var square = new BoxView { Color = light ? _theme.Light : _theme.Dark };
-                var tap = new TapGestureRecognizer();
-                tap.Tapped += (_, _) => SquareTapped?.Invoke(this, position);
-                square.GestureRecognizers.Add(tap);
-                AddAt(_squares, square, position);
+                    canvas.FillColor = light ? Theme.Light : Theme.Dark;
+                    canvas.FillRectangle(square);
 
-                var (displayRow, displayCol) = ToDisplay(position);
-                Color coordinateColor = light ? _theme.Dark : _theme.Light;
+                    // Տառերը՝ ներքևի շարքում (աջ ներքևում), թվերը՝ ձախ սյունակում (ձախ վերևում)։
+                    if (displayRow != 7 && displayCol != 0)
+                        continue;
 
-                if (displayRow == 7)
-                    AddAt(_squares, Coordinate(((char)('a' + col)).ToString(), coordinateColor,
-                        LayoutOptions.End, LayoutOptions.End), position);
+                    canvas.FontColor = light ? Theme.Dark : Theme.Light;
+                    RectF label = square.Inflate(-2, 0);
 
-                if (displayCol == 0)
-                    AddAt(_squares, Coordinate((8 - row).ToString(), coordinateColor,
-                        LayoutOptions.Start, LayoutOptions.Start), position);
+                    if (displayRow == 7)
+                        canvas.DrawString(((char)('a' + col)).ToString(), label, HorizontalAlignment.Right, VerticalAlignment.Bottom);
+
+                    if (displayCol == 0)
+                        canvas.DrawString((8 - row).ToString(), label, HorizontalAlignment.Left, VerticalAlignment.Top);
+                }
             }
         }
     }
@@ -318,40 +482,55 @@ public sealed class PuzzleBoardView : ContentView
         if (Width <= 0 || _board is null)
             return;
 
-        _pieces.Children.Clear();
         _drag.Children.Clear();
+        foreach (BoardPiece view in _pieceViews.Values)
+            Release(view);
         _pieceViews.Clear();
         Array.Clear(_pieceKinds);
 
         for (int row = 0; row < 8; row++)
             for (int col = 0; col < 8; col++)
                 if (_board[row, col] is Piece piece)
-                    AddPieceView(piece, row, col);
+                    Place(piece, row, col);
     }
 
-    // Խաղաքար, որը կարելի է հպել կամ քաշել։ Նկարը (PieceViews) ինքը հպում չի ընդունում,
-    // դրա համար այն դնում ենք թափանցիկ ContentView-ի մեջ, որին կցում ենք ժեստերը։
-    //
-    // Քաշելը «ուրվականով» է. ժեստը կցված է holder-ին, որը քաշելու ընթացքում ՉԻ շարժվում,
-    // իսկ մատի տակ շարժվում է խաղաքարի պատճենը (_dragLayer շերտում)։
+    // Տախտակի խաղաքարի View-ը՝ մեկ կտավ (PieceViews.PieceDrawable)՝ հպման և քաշելու ժեստերով։
+    // Այն նորից է օգտագործվում. նոր դիրքում նույն View-ը կարող է ցույց տալ այլ խաղաքար այլ վանդակում։
+    // Դրա համար ժեստերը կարդում են ընթացիկ Square-ը և Look-ը, ոչ թե ստեղծման պահի արժեքները։
+    private sealed class BoardPiece : GraphicsView
+    {
+        public BoardPiece()
+        {
+            Drawable = Look;
+            BackgroundColor = Colors.Transparent;
+        }
+
+        public PieceViews.PieceDrawable Look { get; } = new();
+        public PiecePosition Square { get; set; } = new(0, 0);
+
+        // false՝ View-ը ազատված է (թաքնված, սպասում է նոր խաղաքարի)։
+        public bool Active { get; set; }
+    }
+
+    // Քաշելը «ուրվականով» է. ժեստը կցված է խաղաքարին, որը քաշելու ընթացքում ՉԻ շարժվում,
+    // իսկ մատի տակ շարժվում է խաղաքարի պատճենը (_ghost)։
     // Ինչու. Android-ում TotalX/Y-ը հաշվվում է այն View-ի նկատմամբ, որին կցված է ժեստը։
     // Եթե այդ View-ը ինքն էլ շարժվի, ամեն նոր արժեք հաշվվում է արդեն տեղաշարժված դիրքից,
     // և խաղաքարը «թռչկոտում» է կամ հայտնվում սխալ վանդակում։ Անշարժ View-ի դեպքում
     // TotalX/Y-ը միշտ մատի իսկական շեղումն է սկզբից, բոլոր հարթակներում նույն ձևով։
-    private View CreateInteractivePiece(Piece piece, PiecePosition position)
+    private BoardPiece CreatePiece()
     {
-        var holder = new ContentView
-        {
-            BackgroundColor = Colors.Transparent,
-            Content = PieceViews.Create(piece.Type, piece.Color, Cell),
-        };
+        var view = new BoardPiece();
 
         var tap = new TapGestureRecognizer();
-        tap.Tapped += (_, _) => SquareTapped?.Invoke(this, position);
-        holder.GestureRecognizers.Add(tap);
+        tap.Tapped += (_, _) =>
+        {
+            if (view.Active)
+                SquareTapped?.Invoke(this, view.Square);
+        };
+        view.GestureRecognizers.Add(tap);
 
-        View? ghost = null;
-        Border? hover = null;
+        PiecePosition from = view.Square;   // որտեղից սկսվեց քաշումը
         double lastX = 0, lastY = 0, farthest = 0;
 
         var pan = new PanGestureRecognizer();
@@ -361,75 +540,82 @@ public sealed class PuzzleBoardView : ContentView
             {
                 case GestureStatus.Started:
                     // Հակառակորդի խաղաքարը չի քաշվում (որոշում է էջը CanDrag-ով)։
-                    if (CanDrag is { } canDrag && !canDrag(position))
+                    if (!view.Active || (CanDrag is { } canDrag && !canDrag(view.Square)))
                         return;
 
+                    // Ուրվականը մեկն է. եթե երկրորդ մատով այլ խաղաքար են վերցնում, առաջին քաշումը չեղարկվում է։
+                    if (_dragOwner is { } other)
+                        other.Opacity = 1;
+
+                    _dragOwner = view;
+                    from = view.Square;
                     lastX = lastY = farthest = 0;
-                    hover = CreateHover();
-                    ghost = CreateGhost(piece, position);
-                    holder.Opacity = 0.3;
-                    DragStarted?.Invoke(this, position);
+                    ShowGhost(view.Look, from);
+                    view.Opacity = 0.3;
+                    DragStarted?.Invoke(this, from);
                     break;
 
-                case GestureStatus.Running when ghost is not null:
+                // _dragOwner-ի ստուգումը. քաշումը կարող է ընդհատվել (View-ը ազատվեց նոր դիրքի համար
+                // կամ երկրորդ մատը վերցրեց այլ խաղաքար). այդ դեպքում մնացած իրադարձությունները անտեսում ենք։
+                case GestureStatus.Running when _dragOwner == view:
                     lastX = e.TotalX;
                     lastY = e.TotalY;
                     farthest = Math.Max(farthest, Math.Sqrt(lastX * lastX + lastY * lastY));
-
-                    // Բարձրացման անիմացիան դեռ կարող է ընթանալ. կանգնեցնում ենք, որ այն չվիճի մատի հետ։
-                    ghost.CancelAnimations();
-                    ghost.TranslationX = lastX;
-                    ghost.TranslationY = lastY - LiftCells * Cell;
-                    MoveHover(hover, position, lastX, lastY, farthest);
+                    MoveGhost(lastX, lastY);
+                    MoveHover(from, lastX, lastY, farthest);
                     break;
 
                 // Completed-ի ժամանակ Android-ը TotalX/Y = 0 է ուղարկում, դրա համար
                 // օգտագործում ենք Running-ի վերջին արժեքները։
-                case GestureStatus.Completed or GestureStatus.Canceled when ghost is not null:
-                    _drag.Remove(ghost);
-                    if (hover is not null)
-                        _drag.Remove(hover);
-                    ghost = null;
-                    hover = null;
-                    holder.Opacity = 1;
-                    OnDropped(position, holder, lastX, lastY, farthest);
+                case GestureStatus.Completed or GestureStatus.Canceled when _dragOwner == view:
+                    _dragOwner = null;
+                    HideGhost();
+                    view.Opacity = 1;
+                    OnDropped(from, view, lastX, lastY, farthest);
                     break;
             }
         };
-        holder.GestureRecognizers.Add(pan);
+        view.GestureRecognizers.Add(pan);
 
-        return holder;
+        _pieces.Add(view);
+        return view;
     }
 
     // Մատի հետ շարժվող պատճենը. մեծացված և բարձրացված մատից վեր, որ մատը չծածկի այն։
     // Բարձրանում է կարճ անիմացիայով, որ պարզ լինի, թե որ խաղաքարն է «վերցվել»։
-    private View CreateGhost(Piece piece, PiecePosition position)
+    // Ուրվականը _lift-ի (0, 0) վանդակում է, իսկ իր տեղը միայն Translation է՝ վանդակի անկյունից։
+    private void ShowGhost(PieceViews.PieceDrawable look, PiecePosition from)
     {
-        var ghost = new ContentView
+        if (_ghostLook.Type != look.Type || _ghostLook.Color != look.Color)
         {
-            Content = PieceViews.Create(piece.Type, piece.Color, Cell),
-            Scale = DragScale,
-            InputTransparent = true,
-        };
-        AddAt(_drag, ghost, position);
-        _ = ghost.TranslateToAsync(0, -LiftCells * Cell, LiftMs, Easing.CubicOut);
-        return ghost;
+            _ghostLook.Type = look.Type;
+            _ghostLook.Color = look.Color;
+            _ghost.Invalidate();
+        }
+
+        var (row, col) = ToDisplay(from);
+        _ghostOrigin = new Point(col * Cell, row * Cell);
+
+        _ghost.CancelAnimations();
+        _ghost.TranslationX = _ghostOrigin.X;
+        _ghost.TranslationY = _ghostOrigin.Y;
+        _ghost.Opacity = 1;
+        _ = _ghost.TranslateToAsync(_ghostOrigin.X, _ghostOrigin.Y - LiftCells * Cell, LiftMs, Easing.CubicOut);
     }
 
-    // Վանդակը, որի վրա է բարձրացված խաղաքարը (այնտեղ այն կիջնի)։ Ավելացվում է ուրվականից առաջ,
-    // որ լինի նրա տակ։
-    private Border CreateHover()
+    private void MoveGhost(double offsetX, double offsetY)
     {
-        var hover = new Border
-        {
-            Stroke = _theme.Highlight,
-            StrokeThickness = Math.Max(Cell * 0.07, 2),
-            BackgroundColor = _theme.Highlight.WithAlpha(0.35f),
-            InputTransparent = true,
-            IsVisible = false,
-        };
-        _drag.Add(hover);
-        return hover;
+        // Բարձրացման անիմացիան դեռ կարող է ընթանալ. կանգնեցնում ենք, որ այն չվիճի մատի հետ։
+        _ghost.CancelAnimations();
+        _ghost.TranslationX = _ghostOrigin.X + offsetX;
+        _ghost.TranslationY = _ghostOrigin.Y + offsetY - LiftCells * Cell;
+    }
+
+    private void HideGhost()
+    {
+        _ghost.CancelAnimations();
+        _ghost.Opacity = 0;
+        _hover.Opacity = 0;
     }
 
     // Էկրանի վանդակը, որի վրա է բարձրացված խաղաքարի կենտրոնը (մատից LiftCells վեր)։ Խաղաքարն իջնում է
@@ -447,20 +633,20 @@ public sealed class PuzzleBoardView : ContentView
         return targetRow is >= 0 and < 8 && targetCol is >= 0 and < 8 ? (targetRow, targetCol) : null;
     }
 
-    private void MoveHover(Border? hover, PiecePosition from, double offsetX, double offsetY, double farthest)
+    // Վանդակը, որի վրա է բարձրացված խաղաքարը (այնտեղ այն կիջնի)։ Ուրվականի պես՝ միայն Translation և
+    // թափանցիկություն, որ մատը վանդակից վանդակ տանելիս layout չլինի։
+    private void MoveHover(PiecePosition from, double offsetX, double offsetY, double farthest)
     {
-        if (hover is null)
-            return;
-
         (int Row, int Col)? cell = DropCell(from, offsetX, offsetY, farthest);
-        bool show = cell is { } target && target != ToDisplay(from);
-
-        hover.IsVisible = show;
-        if (show && (Grid.GetRow(hover) != cell!.Value.Row || Grid.GetColumn(hover) != cell.Value.Col))
+        if (cell is not { } target || target == ToDisplay(from))
         {
-            Grid.SetRow(hover, cell.Value.Row);
-            Grid.SetColumn(hover, cell.Value.Col);
+            _hover.Opacity = 0;
+            return;
         }
+
+        _hover.TranslationX = target.Col * Cell;
+        _hover.TranslationY = target.Row * Cell;
+        _hover.Opacity = 1;
     }
 
     // Քաշումն ավարտվեց. խաղաքարն իջնում է այն վանդակում, որտեղ երևում էր (DropCell)։
@@ -502,13 +688,10 @@ public sealed class PuzzleBoardView : ContentView
         if (path.Count == 0 || Width <= 0)
             return;
 
-        var flyer = new ContentView
-        {
-            Content = PieceViews.Create(type, color, Cell),
-            InputTransparent = true,
-            Scale = 0.2,
-            Opacity = 0,
-        };
+        GraphicsView flyer = PieceViews.CreateCanvas(type, color);
+        flyer.InputTransparent = true;
+        flyer.Scale = 0.2;
+        flyer.Opacity = 0;
         AddAt(_drag, flyer, path[0]);
 
         var (startRow, startCol) = ToDisplay(path[0]);
@@ -563,7 +746,7 @@ public sealed class PuzzleBoardView : ContentView
         SetMarks(BoardMarks.None);
         double cell = Cell;
 
-        View queen = Centered(new ContentView { Content = PieceViews.Create(type, color, cell) }, cell);
+        View queen = Centered(PieceViews.CreateCanvas(type, color), cell);
         queen.TranslationY = -Width / 2;
         queen.Opacity = 0;
         queen.Scale = 0.6;
@@ -685,18 +868,6 @@ public sealed class PuzzleBoardView : ContentView
 
     private static double DistanceFromCenter(int row, int col) =>
         Math.Sqrt((row - 3.5) * (row - 3.5) + (col - 3.5) * (col - 3.5));
-
-    private Label Coordinate(string text, Color color, LayoutOptions horizontal, LayoutOptions vertical) => new()
-    {
-        Text = text,
-        TextColor = color,
-        FontSize = Math.Max(Cell * 0.22, 8),
-        FontAttributes = FontAttributes.Bold,
-        HorizontalOptions = horizontal,
-        VerticalOptions = vertical,
-        Margin = new Thickness(2, 0),
-        InputTransparent = true,
-    };
 
     private static Grid CreateGrid()
     {

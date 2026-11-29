@@ -16,19 +16,10 @@ public sealed class ProgressRingView : GraphicsView
         InputTransparent = true;
     }
 
-    public double Progress => _ring.Progress;
-
     public void SetColors(Color track, Color arc)
     {
         _ring.Track = track;
         _ring.Arc = arc;
-        Invalidate();
-    }
-
-    public void SetProgress(double progress)
-    {
-        this.AbortAnimation(nameof(AnimateToAsync));
-        _ring.Progress = Math.Clamp(progress, 0, 1);
         Invalidate();
     }
 

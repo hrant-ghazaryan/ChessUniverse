@@ -88,29 +88,29 @@ public sealed class KnightRidersView : ContentView
 
         StartGallop();
         await Task.WhenAll(
-            _white.Root.TranslateTo(0, 0, EntryMs, Easing.CubicOut),
-            _black.Root.TranslateTo(0, 0, EntryMs, Easing.CubicOut));
+            _white.Root.TranslateToAsync(0, 0, EntryMs, Easing.CubicOut),
+            _black.Root.TranslateToAsync(0, 0, EntryMs, Easing.CubicOut));
         StopGallop();
         token.ThrowIfCancellationRequested();
 
         // 2) Ձիերը բարձրանում են հետևի ոտքերի վրա և իջնում։
         await Task.WhenAll(
-            _white.Body.RotateTo(14, RearUpMs, Easing.CubicOut),
-            _black.Body.RotateTo(14, RearUpMs, Easing.CubicOut));
+            _white.Body.RotateToAsync(14, RearUpMs, Easing.CubicOut),
+            _black.Body.RotateToAsync(14, RearUpMs, Easing.CubicOut));
         await Task.WhenAll(
-            _white.Body.RotateTo(0, RearDownMs, Easing.CubicIn),
-            _black.Body.RotateTo(0, RearDownMs, Easing.CubicIn));
+            _white.Body.RotateToAsync(0, RearDownMs, Easing.CubicIn),
+            _black.Body.RotateToAsync(0, RearDownMs, Easing.CubicIn));
         token.ThrowIfCancellationRequested();
 
         // 3) Արքաները գլուխ են խոնարհում, միջևում բռնկվում է աստղը։
         Task star = PopStarAsync();
         await Task.WhenAll(
-            _white.King.RotateTo(-22, BowDownMs, Easing.CubicOut),
-            _black.King.RotateTo(-22, BowDownMs, Easing.CubicOut));
+            _white.King.RotateToAsync(-22, BowDownMs, Easing.CubicOut),
+            _black.King.RotateToAsync(-22, BowDownMs, Easing.CubicOut));
         await Task.Delay(BowHoldMs, token);
         await Task.WhenAll(
-            _white.King.RotateTo(0, BowUpMs, Easing.CubicIn),
-            _black.King.RotateTo(0, BowUpMs, Easing.CubicIn),
+            _white.King.RotateToAsync(0, BowUpMs, Easing.CubicIn),
+            _black.King.RotateToAsync(0, BowUpMs, Easing.CubicIn),
             star);
 
         await Task.Delay(AfterBowMs, token);
@@ -207,11 +207,11 @@ public sealed class KnightRidersView : ContentView
         _star.Scale = 0;
         _star.TranslationY = 0;
 
-        await Task.WhenAll(_star.ScaleTo(1.6, 280, Easing.CubicOut), _star.FadeTo(1, 280));
+        await Task.WhenAll(_star.ScaleToAsync(1.6, 280, Easing.CubicOut), _star.FadeToAsync(1, 280));
         await Task.WhenAll(
-            _star.ScaleTo(0.6, 420, Easing.CubicIn),
-            _star.FadeTo(0, 420),
-            _star.TranslateTo(0, -12, 420));
+            _star.ScaleToAsync(0.6, 420, Easing.CubicIn),
+            _star.FadeToAsync(0, 420),
+            _star.TranslateToAsync(0, -12, 420));
     }
 
     private static Rider CreateRider(Color fill, Color outline, bool faceRight)

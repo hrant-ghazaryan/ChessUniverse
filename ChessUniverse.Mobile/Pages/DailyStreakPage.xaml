@@ -55,7 +55,8 @@
                             </Grid>
                             <Grid x:Name="WeekdayRow" ColumnDefinitions="*,*,*,*,*,*,*" />
                             <Border StrokeThickness="0" StrokeShape="RoundRectangle 8">
-                                <Grid x:Name="CalendarGrid" ColumnDefinitions="*,*,*,*,*,*,*" ColumnSpacing="0" RowSpacing="0" />
+                                <!-- Ամսվա տախտակը մեկ կտավ է (CalendarDrawable). տես DailyStreakPage.BuildMonth -->
+                                <GraphicsView x:Name="CalendarView" BackgroundColor="Transparent" />
                             </Border>
                             <HorizontalStackLayout x:Name="Legend" Spacing="14" HorizontalOptions="Center" />
                         </VerticalStackLayout>

@@ -257,6 +257,37 @@ public static class AppIcons
         InputTransparent = true,
     };
 
+    // Նույն ուրվագծային պատկերակները կտավի համար (երբ շատ փոքր պատկերակներ են նկարվում մեկ կտավի վրա,
+    // օր. ամսվա տախտակում)։ Չափն ու գծի հաստությունը նույնն են, ինչ Outline-ով Path-ում (Stretch.Uniform)։
+    private static readonly PathF CheckShape = PathBuilder.Build(CheckData);
+    private static readonly PathF CloseShape = PathBuilder.Build(CloseData);
+    private static readonly PathF SnowflakeShape = PathBuilder.Build(SnowflakeData);
+
+    public static void DrawCheck(ICanvas canvas, Color color, PointF center, float size) =>
+        DrawOutline(canvas, CheckShape, color, center, size);
+
+    public static void DrawClose(ICanvas canvas, Color color, PointF center, float size) =>
+        DrawOutline(canvas, CloseShape, color, center, size);
+
+    public static void DrawSnowflake(ICanvas canvas, Color color, PointF center, float size) =>
+        DrawOutline(canvas, SnowflakeShape, color, center, size);
+
+    private static void DrawOutline(ICanvas canvas, PathF shape, Color color, PointF center, float size)
+    {
+        RectF bounds = shape.GetBoundsByFlattening();
+        float scale = size / Math.Max(bounds.Width, bounds.Height);
+
+        canvas.SaveState();
+        canvas.Translate(center.X - (bounds.X + bounds.Width / 2) * scale, center.Y - (bounds.Y + bounds.Height / 2) * scale);
+        canvas.Scale(scale, scale);
+        canvas.StrokeColor = color;
+        canvas.StrokeSize = 1.8f / scale;
+        canvas.StrokeLineCap = LineCap.Round;
+        canvas.StrokeLineJoin = LineJoin.Round;
+        canvas.DrawPath(shape);
+        canvas.RestoreState();
+    }
+
     private static Path Outline(string data, Color color, double size) => new()
     {
         Data = Parse(data),

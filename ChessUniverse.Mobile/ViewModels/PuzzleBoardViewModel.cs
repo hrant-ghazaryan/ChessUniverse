@@ -120,8 +120,6 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
 
     public bool IsAssisted => _hintsUsed > 0;
 
-    public int HintsUsed => _hintsUsed;
-
     // Լուծման ընթացիկ (սպասվող) քայլը, կամ null, եթե խնդիրը ավարտված է։
     public MoveInfo? ExpectedMove => _session.GetHint();
 

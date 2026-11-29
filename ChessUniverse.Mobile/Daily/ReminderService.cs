@@ -169,7 +169,7 @@ public sealed class ReminderService
         {
             var export = new PlatformBitmapExportService();
             using BitmapExportContext context = export.CreateContext(ImageSize, ImageSize);
-            MiniBoardView.Drawable(puzzle, SettingsService.Instance.BoardTheme)
+            MiniBoardView.Drawable(puzzle, SettingsService.Instance.BoardTheme, cornerRadius: 0)
                 .Draw(context.Canvas, new RectF(0, 0, ImageSize, ImageSize));
 
             string path = System.IO.Path.Combine(FileSystem.CacheDirectory, "reminder-board.png");

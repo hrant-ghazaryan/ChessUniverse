@@ -278,7 +278,7 @@ public sealed class PuzzleTypesView : ContentView
             return;
         }
 
-        await Shell.Current.Navigation.PushAsync(new PuzzleTypePage(type));
+        await AppNavigation.PushAsync(() => new PuzzleTypePage(type));
     }
 
     private static void AddTap(View view, Func<Task> action)

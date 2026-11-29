@@ -145,37 +145,52 @@ public static class ChessRules
         if (movingPiece is null || movingPiece.Color != turn)
             return false;
 
+        // Էժան ստուգումները՝ տախտակը պատճենելուց ԱՌԱՋ։ GetLegalMoves-ը այս ֆունկցիան կանչում է բոլոր 64
+        // վանդակների համար, իսկ մատի ստուգումը (HasAnyLegalMove)՝ կողմի բոլոր խաղաքարերի համար։ Նախկինում
+        // ամեն կանչ ամբողջ տախտակն էր պատճենում (բոլոր խաղաքարերով), նույնիսկ այն վանդակների համար, ուր
+        // խաղաքարը ընդհանրապես չի կարող գնալ. մեկ քայլի ստուգումը հազարավոր ավելորդ օբյեկտ էր ստեղծում,
+        // և հիշողության մաքրումը (GC) մի պահ կանգնեցնում էր բոլոր թելերը, ներառյալ UI-ը (անիմացիան «կմկմում» էր)։
+        //
+        // En passant-ը MoveValidation-ով չի անցնում (զինվորը անկյունագծով գնում է ԴԱՏԱՐԿ վանդակ, իսկ
+        // Pawn.CanMove-ը անկյունագծով թույլ է տալիս միայն վերցնել), դրա համար նրա ձևը ստուգում ենք առանձին։
+        // Այդ երկու դեպքերը իրար չեն հատվում, ուստի ստուգումների հերթականությունը արդյունքը չի փոխում։
+        bool pseudoLegal = MoveValidation(board, start, target, turn);
+        bool enPassantShape = !pseudoLegal &&
+                              previousMove is not null &&
+                              movingPiece.Type == PieceType.Pawn &&
+                              Math.Abs(target.Col - start.Col) == 1 &&
+                              board[target] is null;
+
+        if (!pseudoLegal && !enPassantShape)
+            return false;
+
         ChessBoard candidate = (ChessBoard)board.Clone();
         MoveType candidateType;
 
-        if (previousMove is not null &&
-            TryEnPassant(candidate, moveInfo, previousMove))
+        if (enPassantShape)
         {
+            if (!TryEnPassant(candidate, moveInfo, previousMove!))
+                return false;
+
             candidateType = MoveType.EnPassant;
+        }
+        else if (CastlingRules.IsCastlingLeftPossible(candidate, moveInfo))
+        {
+            Game.Castling(candidate, new MoveInfo(moveInfo));
+            candidateType = MoveType.LeftCastling;
+        }
+        else if (CastlingRules.IsCastlingRightPossible(candidate, moveInfo))
+        {
+            Game.Castling(candidate, new MoveInfo(moveInfo));
+            candidateType = MoveType.RightCastling;
         }
         else
         {
-            if (!MoveValidation(board, start, target, turn))
-                return false;
+            candidateType = RequiresPawnPromotion(board, moveInfo)
+                ? MoveType.PawnPromotion
+                : MoveType.RegularMove;
 
-            if (CastlingRules.IsCastlingLeftPossible(candidate, moveInfo))
-            {
-                Game.Castling(candidate, new MoveInfo(moveInfo));
-                candidateType = MoveType.LeftCastling;
-            }
-            else if (CastlingRules.IsCastlingRightPossible(candidate, moveInfo))
-            {
-                Game.Castling(candidate, new MoveInfo(moveInfo));
-                candidateType = MoveType.RightCastling;
-            }
-            else
-            {
-                candidateType = RequiresPawnPromotion(board, moveInfo)
-                    ? MoveType.PawnPromotion
-                    : MoveType.RegularMove;
-
-                Game.RegularMove(candidate, moveInfo);
-            }
+            Game.RegularMove(candidate, moveInfo);
         }
 
         PiecePosition? kingPosition = ChessBoard.GetKingPosition(candidate, turn);
@@ -204,8 +219,23 @@ public static class ChessRules
     {
         List<PiecePosition> moves = [];
 
+        foreach (PiecePosition target in LegalTargets(board, from, turn, previousMove))
+            moves.Add(target);
+
+        return moves;
+    }
+
+    // Խաղաքարի օրինական վանդակները՝ մեկ առ մեկ (yield return)։ Iterator-ը հաջորդ վանդակը հաշվում է
+    // միայն այն ժամանակ, երբ կանչողը խնդրում է. HasAnyLegalMove-ին պետք է միայն առաջինը, և Any()-ը
+    // կանգնեցնում է որոնումը հենց առաջին օրինական քայլից հետո։
+    private static IEnumerable<PiecePosition> LegalTargets(
+        ChessBoard board,
+        PiecePosition from,
+        PieceColor turn,
+        MoveInfo? previousMove)
+    {
         if (!from.IsOnBoard || board[from]?.Color != turn)
-            return moves;
+            yield break;
 
         for (int row = 0; row < 8; row++)
         {
@@ -214,13 +244,13 @@ public static class ChessRules
                 var target = new PiecePosition(row, col);
 
                 if (IsLegalMove(board, new MoveInfo(from, target), turn, previousMove))
-                    moves.Add(target);
+                    yield return target;
             }
         }
-
-        return moves;
     }
 
+    // Կանչվում է ամեն քայլից հետո (GetBoardState՝ շախ/մատ/պատ)։ Նախկինում ամեն խաղաքարի համար հաշվում էր
+    // նրա ԲՈԼՈՐ քայլերի ցանկը, թեև պատասխանի համար բավական է մեկ օրինական քայլ։
     public static bool HasAnyLegalMove(
         ChessBoard board,
         PieceColor color,
@@ -233,7 +263,7 @@ public static class ChessRules
                 if (board[row, col]?.Color != color)
                     continue;
 
-                if (GetLegalMoves(board, new PiecePosition(row, col), color, previousMove).Count > 0)
+                if (LegalTargets(board, new PiecePosition(row, col), color, previousMove).Any())
                     return true;
             }
         }

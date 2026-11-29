@@ -126,7 +126,7 @@ public partial class TimedWorldsPage : ContentPage
         {
             await card.ScaleToAsync(0.97, 70);
             await card.ScaleToAsync(1, 90);
-            await Navigation.PushAsync(new TimedRunPage(mode));
+            await AppNavigation.PushAsync(() => new TimedRunPage(mode));
         };
         card.GestureRecognizers.Add(tap);
 

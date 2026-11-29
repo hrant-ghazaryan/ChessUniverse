@@ -24,19 +24,20 @@
                        TextColor="{DynamicResource AppText}" VerticalOptions="Center" />
             </Grid>
 
-            <!-- Ժամանակի գիծը. ներսի BoxView-ի լայնությունը փոխվում է կոդում -->
-            <Border x:Name="TimeTrack" HeightRequest="8" StrokeThickness="0" StrokeShape="RoundRectangle 4">
-                <BoxView x:Name="TimeFill" HorizontalOptions="Start" CornerRadius="4" />
-            </Border>
+            <!-- Ժամանակի գիծը՝ կտավ (TimeBarDrawable). ամեն կադր միայն վերանկարվում է, layout չկա -->
+            <GraphicsView x:Name="TimeBar" HeightRequest="8" />
 
-            <!-- Հաշիվը. «+1»-ը ավելանում է նույն Grid-ում և թռչում վերև -->
-            <Grid x:Name="ScoreBox" Margin="0,6,0,0">
+            <!-- Հաշիվը. «+1»-ը նույն Grid-ում է (սովորաբար անտեսանելի) և ամեն ճիշտ լուծման ժամանակ թռչում է վերև -->
+            <Grid Margin="0,6,0,0">
                 <VerticalStackLayout Spacing="0">
                     <Label x:Name="ScoreLabel" Text="0" FontSize="44" FontAttributes="Bold"
                            TextColor="{DynamicResource AppText}" HorizontalTextAlignment="Center" />
                     <Label x:Name="GoalLabel" FontSize="13" TextColor="{DynamicResource AppTextMuted}"
                            HorizontalTextAlignment="Center" />
                 </VerticalStackLayout>
+                <Label x:Name="PlusOneLabel" Text="+1" FontSize="22" FontAttributes="Bold"
+                       HorizontalOptions="Center" VerticalOptions="Start" TranslationX="48"
+                       Opacity="0" InputTransparent="True" />
             </Grid>
 
             <controls:PuzzleBoardView x:Name="Board" />
@@ -54,8 +55,8 @@
                 </Border>
                 <Label x:Name="BestLabel" FontSize="13" TextColor="{DynamicResource AppTextMuted}" HorizontalTextAlignment="Center" />
 
-                <!-- Ամեն խնդրի տող՝ ✓ կամ ✕ (ստեղծվում է կոդում) -->
-                <VerticalStackLayout x:Name="AttemptList" Margin="0,16,0,16" />
+                <!-- Ամեն խնդրի տող՝ ✓ կամ ✕. մեկ կտավ (AttemptsDrawable), բարձրությունը դրվում է կոդում -->
+                <GraphicsView x:Name="AttemptsView" Margin="0,16,0,16" />
 
                 <Button Text="{loc:Translate Timed_Again}" HeightRequest="48" CornerRadius="12" FontAttributes="Bold"
                         BackgroundColor="{DynamicResource AppAccent}" TextColor="White" Clicked="OnAgainClicked" />

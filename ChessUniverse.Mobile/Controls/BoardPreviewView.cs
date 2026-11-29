@@ -10,7 +10,7 @@ namespace ChessUniverse.Mobile.Controls;
 //
 // Ամբողջ տախտակը մեկ կտավ է (GraphicsView)։ Նախկինում այն 64 BoxView-ից, խաղաքարերի Label-ներից և
 // կոորդինատներից էր բաղկացած (~150 native View), և Կարգավորումների առաջին բացումը դրանից էլ էր դանդաղում։
-// Խաղաքարերը նկարվում են նույն ձևով, ինչ ծրագրի փոքր տախտակներում (MiniBoardView.DrawPiece)։
+// Խաղաքարերը նկարվում են նույն ձևով, ինչ ծրագրի փոքր տախտակներում (PieceViews.Draw)։
 public sealed class BoardPreviewView : ContentView
 {
     private const string PreviewFen = "6k1/pp3ppp/8/8/8/8/PPr2PPP/4R1K1 w";
@@ -95,7 +95,7 @@ public sealed class BoardPreviewView : ContentView
                     }
 
                     if (board[row, col] is Piece piece)
-                        MiniBoardView.DrawPiece(canvas, piece.Type, piece.Color, square);
+                        PieceViews.Draw(canvas, piece.Type, piece.Color, square);
 
                     // Կոորդինատները. ներքևի շարքում՝ տառերը (աջ ներքևում), ձախ սյունակում՝ թվերը (ձախ վերևում)։
                     // Տառատեսակը (թավ) փոխում ենք SaveState/RestoreState-ի ներսում, որ այն չազդի խաղաքարերի վրա։

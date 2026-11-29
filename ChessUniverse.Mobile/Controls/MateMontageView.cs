@@ -100,7 +100,7 @@ public sealed class MateMontageView : ContentView
         MoveInfo move = mate.Move;
 
         DrawPieces(position.Board);
-        await _pieces.FadeTo(1, FadeInMs);
+        await _pieces.FadeToAsync(1, FadeInMs);
         await Task.Delay(HoldBeforeMoveMs, token);
 
         PiecePosition from = move.Start!;
@@ -111,7 +111,7 @@ public sealed class MateMontageView : ContentView
         // TranslateTo-ն տեղաշարժում է View-ը պիքսելներով՝ առանց Grid-ի բջիջը փոխելու։
         double cell = _pieces.Width / 8;
         mover.ZIndex = 1;   // շարժվող խաղաքարը միշտ վերցվողի վրայից անցնի
-        await mover.TranslateTo((to.Col - from.Col) * cell, (to.Row - from.Row) * cell, MoveMs, Easing.CubicInOut);
+        await mover.TranslateToAsync((to.Col - from.Col) * cell, (to.Row - from.Row) * cell, MoveMs, Easing.CubicInOut);
 
         if (captured is not null)
             captured.IsVisible = false;
@@ -123,7 +123,7 @@ public sealed class MateMontageView : ContentView
         _mateMark.Opacity = 0.85;
 
         await Task.Delay(HoldOnMateMs, token);
-        await _pieces.FadeTo(0, FadeOutMs);
+        await _pieces.FadeToAsync(0, FadeOutMs);
         _mateMark.Opacity = 0;
     }
 

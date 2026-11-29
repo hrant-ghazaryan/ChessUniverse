@@ -341,7 +341,7 @@ public partial class SettingsView : ContentView, ITabView
             : journey.SquareName;
 
     private async void OnGuideClicked(object? sender, EventArgs e) =>
-        await Shell.Current.Navigation.PushAsync(new Pages.OnboardingPage(fromSettings: true));
+        await AppNavigation.PushAsync(() => new Pages.OnboardingPage(fromSettings: true));
 
     private static void SetSelected(Border button, bool selected, AppPalette palette)
     {
