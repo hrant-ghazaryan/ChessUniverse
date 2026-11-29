@@ -62,8 +62,13 @@ public static class PieceViews
     }
 
     // Զինվորի ուրվագիծը կտավի համար. նույն ձևն է, ինչ PawnPathData-ն (45×45 համակարգ)։
-    private static readonly PathF PawnShape = BuildPawnShape();
-    private static readonly RectF PawnBounds = new(10, 6, 25, 34.5f);
+    // Բաց է նաև մեկնարկային անիմացիայի համար (SplashView), որ այնտեղ նկարվի ճիշտ նույն զինվորը, ինչ
+    // գլխավոր էջում։
+    public static PathF PawnShape { get; } = BuildPawnShape();
+    public static RectF PawnBounds { get; } = new(10, 6, 25, 34.5f);
+
+    // Գլխավոր էջի և տախտակների Path-զինվորը իր տեղի այս մասն է զբաղեցնում (տես CreatePawn, DrawPawn)։
+    public const double PawnFill = 0.62;
 
     private static PathF BuildPawnShape()
     {
@@ -86,7 +91,7 @@ public static class PieceViews
     // հաստությունը վանդակին համեմատական է (մեծ տախտակում ~1.5, փոքրերում՝ բարակ)։
     private static void DrawPawn(ICanvas canvas, PieceColor color, RectF square)
     {
-        float size = Math.Min(square.Width, square.Height) * 0.62f;
+        float size = Math.Min(square.Width, square.Height) * (float)PawnFill;
         float scale = size / Math.Max(PawnBounds.Width, PawnBounds.Height);
         float width = PawnBounds.Width * scale, height = PawnBounds.Height * scale;
 
@@ -151,8 +156,8 @@ public static class PieceViews
         Stroke = Ink,
         StrokeThickness = 1.5,
         Aspect = Stretch.Uniform,   // պահպանում է համամասնությունը՝ տեղավորվելով տրված չափում
-        WidthRequest = cell * 0.62,
-        HeightRequest = cell * 0.62,
+        WidthRequest = cell * PawnFill,
+        HeightRequest = cell * PawnFill,
         HorizontalOptions = LayoutOptions.Center,
         VerticalOptions = LayoutOptions.Center,
         InputTransparent = true,

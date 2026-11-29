@@ -17,7 +17,6 @@ namespace ChessUniverse.Mobile.Pages;
 public partial class MainTabsPage : ContentPage
 {
     private const uint FirstShowFadeMs = 160;
-    private const uint SplashFadeMs = 280;
     private const int FrameMs = 16;
 
     // Հերթականությունը համապատասխանում է BottomTabBar-ի ինդեքսներին.
@@ -42,7 +41,8 @@ public partial class MainTabsPage : ContentPage
 
         // Մեկնարկային շերտի ժամանակ էջի ֆոնն էլ է նրա գույնով. էջի ֆոնը երևում է նաև կարգավիճակի և
         // նավիգացիայի գոտիների տակ, և առանց սրա մուգ տեսարանի շուրջ թեմայի բաց «շրջանակ» կերևար։
-        BackgroundColor = Splash.BackgroundColor;
+        // Մինչ մեկնարկային կտավը կնկարի իր առաջին կադրը, երևում է հենց այս գույնը (ինչպես համակարգի էկրանին)։
+        BackgroundColor = SplashView.LaunchBackground;
     }
 
     private WorldsView CreateWorldsView()
@@ -62,11 +62,12 @@ public partial class MainTabsPage : ContentPage
 
     private async void OnTabSelected(object? sender, int tab) => await ShowTabAsync(tab);
 
-    // «Սկսել». մեկնարկային շերտը մարում է, և դրա տակ երևում է արդեն կառուցված ու դասավորված գլխավոր էջը։
-    // Էջի փոխարինում չկա, դրա համար դատարկ (սպիտակ) էկրանի պահ չի կարող լինել, որքան էլ սարքը դանդաղ լինի։
+    // Մեկնարկային աստղերը ավարտվեցին (տվյալներն էլ բեռնված են). զինվորը թռչում է գլխավոր էջի օղակի մեջ,
+    // իսկ դրա տակ երևում է արդեն կառուցված ու դասավորված գլխավոր էջը։ Էջի փոխարինում չկա, դրա համար դատարկ
+    // (սպիտակ) էկրանի պահ չի կարող լինել, որքան էլ սարքը դանդաղ լինի։
     // Առաջին անգամ (ուղեցույցը դեռ չի անցել) ուղեցույցը բացվում է շերտի վրա, իսկ ավարտին փակվում է՝
     // բացելով նույն գլխավոր էջը։
-    private async void OnSplashStartRequested(object? sender, EventArgs e)
+    private async void OnSplashIntroFinished(object? sender, EventArgs e)
     {
         // Գոտին և ներդիրը արդեն դասավորված են. միայն տեսանելի ենք դարձնում (layout չի պահանջում)։
         TabHost.Opacity = 1;
@@ -79,40 +80,38 @@ public partial class MainTabsPage : ContentPage
             return;
         }
 
-        await Task.WhenAll(
-            Splash.FadeToAsync(0, SplashFadeMs, Easing.CubicInOut),
-            Splash.ScaleToAsync(1.04, SplashFadeMs, Easing.CubicIn),
-            FadePageBackgroundAsync());
+        // Էջի ֆոնը (երևում է նաև կարգավիճակի և նավիգացիայի գոտիների տակ) մեկնարկային գույնից անցնում է
+        // թեմայի ֆոնին ՆՈՒՅՆ կադրերում, ինչ շերտի ֆոնը, որ գլխավոր էջը բացվի մեկ միասնական մարմամբ։
+        Settings.BoardTheme theme = Settings.SettingsService.Instance.BoardTheme;
+        Color themeBackground = theme.Palette.Background;
+        Color launch = SplashView.LaunchBackground;
+
+        // Զինվորի կենտրոնը Root-ի կոորդինատներով, հետո՝ մեկնարկային շերտի։ Դրանք նույնը չեն. ներդիրները
+        // Root-ում սկսվում են կարգավիճակի գոտուց ներքև (անվտանգ գոտի), իսկ շերտը ունի իր սեփական սկիզբը։
+        Point pawn = HomeTab.PawnCenterIn(Root);
+
+        await Splash.FlyToAsync(
+            new Point(pawn.X - Splash.X, pawn.Y - Splash.Y),
+            HomeView.PawnHeight,
+            HomeTab.PawnDiscRadius,
+            theme.Light,
+            alpha => BackgroundColor = new Color(
+                themeBackground.Red + (launch.Red - themeBackground.Red) * alpha,
+                themeBackground.Green + (launch.Green - themeBackground.Green) * alpha,
+                themeBackground.Blue + (launch.Blue - themeBackground.Blue) * alpha));
+
         RemoveSplash();
     }
 
-    // Էջի ֆոնը (կարգավիճակի և նավիգացիայի գոտիների տակ) մեկնարկային գույնից սահուն անցնում է թեմայի
-    // ֆոնին՝ շերտի մարման հետ միաժամանակ։ Միայն ֆոնի գույն է. layout չի պահանջում։
-    private Task FadePageBackgroundAsync()
-    {
-        Color from = Splash.BackgroundColor;
-        Color to = Settings.SettingsService.Instance.BoardTheme.Palette.Background;
-        var done = new TaskCompletionSource();
-
-        new Animation(t => BackgroundColor = new Color(
-                from.Red + (to.Red - from.Red) * (float)t,
-                from.Green + (to.Green - from.Green) * (float)t,
-                from.Blue + (to.Blue - from.Blue) * (float)t))
-            .Commit(this, "PageBackground", 16, SplashFadeMs, Easing.CubicInOut, finished: (_, _) => done.TrySetResult());
-
-        return done.Task;
-    }
-
-    // Շերտը այլևս պետք չէ. հանում ենք էջից, որ նրա View-երը (տախտակներ, հեծյալներ) ազատվեն, իսկ էջի
-    // ֆոնը նորից կապում ենք թեմային (DynamicResource), որ թեման փոխելիս այն էլ փոխվի։
+    // Շերտը այլևս պետք չէ. հանում ենք էջից, իսկ էջի ֆոնը նորից կապում ենք թեմային (DynamicResource),
+    // որ թեման փոխելիս այն էլ փոխվի։
     private void RemoveSplash()
     {
-        if (Splash.Parent is Grid root)
-            root.Remove(Splash);
+        Splash.Stop();
+        Root.Remove(Splash);
 
         // Կոդով դրված գույնը (BackgroundColor = …) ավելի բարձր առաջնահերթություն ունի, քան XAML-ի
         // DynamicResource-ը, և միայն SetDynamicResource-ը բավարար չէ. նախ հանում ենք կոդով դրվածը։
-        this.AbortAnimation("PageBackground");
         ClearValue(BackgroundColorProperty);
         SetDynamicResource(BackgroundColorProperty, Settings.ThemeResources.Background);
     }

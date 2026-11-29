@@ -110,7 +110,7 @@ public partial class OnboardingPage : ContentPage
         Preferences.Default.Set(DoneKey, "1");
 
         // Կարգավորումներից բացված ուղեցույցը սովորական էջ է, իսկ առաջին մեկնարկինը՝ մոդալ էջ գլխավոր էջի
-        // վրա (տես MainTabsPage.OnSplashStartRequested). փակելիս երևում է արդեն պատրաստ գլխավոր էջը։
+        // վրա (տես MainTabsPage.OnSplashIntroFinished). փակելիս երևում է արդեն պատրաստ գլխավոր էջը։
         if (_fromSettings)
             await Navigation.PopAsync();
         else

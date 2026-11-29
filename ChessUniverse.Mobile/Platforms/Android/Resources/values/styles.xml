@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Մեկնարկային թեման։ Android 12-ից առաջ այն պարզապես MAUI-ի թեման է (ֆոնի գույնը՝ csproj-ի
+         MauiSplashScreen-ից). շարժվող նկարը ավելացված է values-v31-ում։ -->
+    <style name="ChessUniverse.LaunchTheme" parent="Maui.SplashTheme" />
+</resources>

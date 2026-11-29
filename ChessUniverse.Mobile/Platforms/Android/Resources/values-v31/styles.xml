@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12+. Համակարգի մեկնարկային էկրանը ցույց է տալիս «Համաստեղության» առաջին մասը (աստղեր → գծեր →
+         զինվոր) հենց հպման պահից, դեռ մինչև հավելվածի կոդի աշխատելը։ Համակարգը պահում է վերջին կադրը,
+         մինչև հավելվածը նկարի իր առաջին կադրը, իսկ հավելվածը (SplashView) սկսում է ճիշտ այդ վիճակից։ -->
+    <style name="ChessUniverse.LaunchTheme" parent="Maui.SplashTheme">
+        <item name="android:windowSplashScreenBackground">#14122B</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@drawable/launch_constellation</item>
+        <item name="android:windowSplashScreenAnimationDuration">1000</item>
+    </style>
+</resources>

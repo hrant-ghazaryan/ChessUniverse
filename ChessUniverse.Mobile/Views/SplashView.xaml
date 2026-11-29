@@ -2,60 +2,10 @@
 <ContentView
     xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:controls="clr-namespace:ChessUniverse.Mobile.Controls"
-    xmlns:loc="clr-namespace:ChessUniverse.Mobile.Localization"
-    x:Class="ChessUniverse.Mobile.Views.SplashView"
-    BackgroundColor="#14122B">
+    x:Class="ChessUniverse.Mobile.Views.SplashView">
 
-    <!-- Մեկնարկային տեսարանը։ Սա առանձին էջ չէ, այլ շերտ գլխավոր էջի (MainTabsPage) վրա. դրա տակ
-         գլխավոր էջն արդեն կառուցված է, և «Սկսել»-ը պարզապես մարեցնում է այս շերտը (տես MainTabsPage)։
-         Վերևի և ներքևի "*" տողերը կենտրոնացնում են բովանդակությունը ուղղահայաց։ -->
-    <Grid
-        RowDefinitions="*,Auto,Auto,Auto,*"
-        RowSpacing="24"
-        Padding="24">
-
-        <!-- Հպում էկրանի ցանկացած տեղում → անիմացիան բաց է թողնվում։ -->
-        <Grid.GestureRecognizers>
-            <TapGestureRecognizer Tapped="OnScreenTapped" />
-        </Grid.GestureRecognizers>
-
-        <controls:TileTitleView
-            x:Name="AppTitle"
-            Grid.Row="1"
-            HorizontalOptions="Center" />
-
-        <controls:MateMontageView
-            x:Name="Montage"
-            Grid.Row="2"
-            MaximumWidthRequest="360" />
-
-        <!-- Հեծյալները և կոճակը նույն բջջում են. կոճակը դրված է նրանց միջև, ներքևում։ -->
-        <Grid
-            Grid.Row="3"
-            HeightRequest="96"
-            MaximumWidthRequest="360">
-
-            <controls:KnightRidersView x:Name="Riders" />
-
-            <Button
-                x:Name="StartButton"
-                Text="{loc:Translate Splash_Start}"
-                FontSize="18"
-                FontAttributes="Bold"
-                HeightRequest="52"
-                MinimumWidthRequest="140"
-                Padding="24,0"
-                CornerRadius="14"
-                BackgroundColor="#7F77DD"
-                TextColor="White"
-                HorizontalOptions="Center"
-                VerticalOptions="End"
-                Margin="0,0,0,8"
-                Scale="0"
-                Opacity="0"
-                IsEnabled="False"
-                Clicked="OnStartClicked" />
-        </Grid>
-    </Grid>
+    <!-- Մեկնարկային անիմացիան («Համաստեղություն»)։ Սա առանձին էջ չէ, այլ շերտ գլխավոր էջի (MainTabsPage)
+         վրա. դրա տակ գլխավոր էջն արդեն կառուցված է։ Ամբողջը՝ ֆոնը, աստղերը, գծերը, զինվորը, մեկ կտավ է,
+         ֆոնն էլ նկարվում է կտավի վրա, որ անիմացիայի վերջում այն մեղմ մարի՝ բացելով գլխավոր էջը։ -->
+    <GraphicsView x:Name="Canvas" />
 </ContentView>

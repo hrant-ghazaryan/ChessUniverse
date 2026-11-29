@@ -100,12 +100,39 @@ public partial class HomeView : ContentView, ITabView
     private static double RingProgress(PawnJourney journey) =>
         (double)(journey.Rank - PawnJourney.StartRank) / (PawnJourney.PromotionRank - PawnJourney.StartRank);
 
+    // Զինվորի չափերը։ Մեկնարկային անիմացիան (SplashView) իր զինվորին բերում է ճիշտ այստեղ և այս չափով,
+    // դրա համար, երբ մեկնարկային շերտը մարում է, տարբերություն չի երևում։
+    private const double PawnCell = 96;
+    public static double PawnHeight => PawnCell * PieceViews.PawnFill;
+    public double PawnDiscRadius => PawnDisc.WidthRequest / 2;
+
+    // Զինվորի կենտրոնը տրված ծնողի կոորդինատներով։ Ամեն View-ի X/Y-ը իր ծնողի նկատմամբ է, դրա համար
+    // գումարում ենք դեպի վեր՝ մինչև ancestor։ ScrollView-ի դեպքում հանում ենք նաև ոլորված չափը։
+    public Point PawnCenterIn(VisualElement ancestor)
+    {
+        double x = PawnDisc.Width / 2, y = PawnDisc.Height / 2;
+
+        for (Element? element = PawnDisc; element is VisualElement view && !ReferenceEquals(view, ancestor); element = view.Parent)
+        {
+            x += view.X + view.TranslationX;
+            y += view.Y + view.TranslationY;
+
+            if (view.Parent is ScrollView scroll)
+            {
+                x -= scroll.ScrollX;
+                y -= scroll.ScrollY;
+            }
+        }
+
+        return new Point(x, y);
+    }
+
     // Զինվորը բաց շրջանի մեջ (թեմայի բաց վանդակի գույնով), օղակը՝ թեմայի մուգ գույնով ուղու վրա։
     // 8-րդ շարքում օղակը ոսկեգույն է. փոխակերպումը պատրաստ է։
     private void RefreshPawn(PawnJourney journey, BoardTheme theme)
     {
         PawnDisc.BackgroundColor = theme.Light;
-        PawnView.Content ??= PieceViews.Create(PieceType.Pawn, PieceColor.White, 96);
+        PawnView.Content ??= PieceViews.Create(PieceType.Pawn, PieceColor.White, PawnCell);
         Ring.SetColors(theme.Palette.Surface, journey.IsAwaitingPromotion ? DailyStyle.Gold : theme.Palette.Accent);
     }
 

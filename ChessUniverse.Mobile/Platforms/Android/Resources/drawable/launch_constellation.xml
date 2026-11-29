@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Համակարգի մեկնարկային էկրանի շարժվող նկարը (Android 12+). «Համաստեղության» առաջին մասը.
+     աստղերը վառվում են, միանում են գծերով, և գծերը դառնում են զինվորի ուրվագիծ (1 վրկ)։ Այն սկսվում է
+     հենց հավելվածի պատկերակին հպելու պահին, դեռ մինչև մեր կոդի աշխատելը. հավելվածը շարունակում է
+     ճիշտ այս վերջնական վիճակից (փայլ, թռիչք դեպի գլխավոր էջ. տես SplashView)։
+     Գեներացված է PieceViews.PawnShape-ի կոորդինատներից. զինվորը 120dp է՝ 240dp պատկերակի կենտրոնում։ -->
+<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+    <aapt:attr name="android:drawable">
+        <vector android:width="240dp" android:height="240dp" android:viewportWidth="240" android:viewportHeight="240">
+          <group android:translateX="41.7391" android:translateY="39.1304" android:scaleX="3.4783" android:scaleY="3.4783">
+            <path android:name="line0" android:pathData="M22.5,6 L26.8001,8.0708 L27.8621,12.7239 L24.8864,16.4553 L20.1136,16.4553 L17.1379,12.7239 L18.1999,8.0708 L22.5,6" android:strokeColor="#AFA9EC" android:strokeAlpha="0.7" android:strokeWidth="0.4025" android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+            <path android:name="line1" android:pathData="M17,18.5 L28,18.5 L26,21.5 L31,33 L33,36.5 L12,36.5 L14,33 L19,21.5 L17,18.5" android:strokeColor="#AFA9EC" android:strokeAlpha="0.7" android:strokeWidth="0.4025" android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+            <path android:name="line2" android:pathData="M10,37 L35,37 L35,40.5 L10,40.5 L10,37" android:strokeColor="#AFA9EC" android:strokeAlpha="0.7" android:strokeWidth="0.4025" android:strokeLineCap="round" android:strokeLineJoin="round" android:trimPathEnd="0" />
+            <path android:name="star0" android:pathData="M21.6088,6 a0.8913,0.8913 0 1,0 1.7825,0 a0.8913,0.8913 0 1,0 -1.7825,0" android:fillColor="#FFFFFF" android:fillAlpha="0" />
+            <path android:name="star1" android:pathData="M25.9088,8.0708 a0.8913,0.8913 0 1,0 1.7825,0 a0.8913,0.8913 0 1,0 -1.7825,0" android:fillColor="#FFFFFF" android:fillAlpha="0" />
+            <path android:name="star2" android:pathData="M26.9709,12.7239 a0.8913,0.8913 0 1,0 1.7825,0 a0.8913,0.8913 0 1,0 -1.7825,0" android:fillColor="#FFFFFF" android:fillAlpha="0" />
+            <path android:name="star3" android:pathData="M23.9951,16.4553 a0.8913,0.8913 0 1,0 1.7825,0 a0.8913,0.8913 0 1,0 -1.7825,0" android:fillColor="#FFFFFF" android:fillAlpha="0" />
+            <path android:name="star4" android:pathData="M19.2224,16.4553 a0.8913,0.8913 0 1,0 1.7825,0 a0.8913,0.8913 0 1,0 -1.7825,0" android:fillColor="#FFFFFF" android:fillAlpha="0" />
+            <path android:name="star5" android:pathData="M16.2466,12.7239 a0.8913,0.8913 0 1,0 1.7825,0 a0.8913,0.8913 0 1,0 -1.7825,0" android:fillColor="#FFFFFF" android:fillAlpha="0" />
+            <path android:name="star6" android:pathData="M17.3087,8.0708 a0.8913,0.8913 0 1,0 1.7825,0 a0.8913,0.8913 0 1,0 -1.7825,0" android:fillColor="#FFFFFF" android:fillAlpha="0" />
+            <path android:name="star7" android:pathData="M16.1088,18.5 a0.8913,0.8913 0 1,0 1.7825,0 a0.8913,0.8913 0 1,0 -1.7825,0" android:fillColor="#FFFFFF" android:fillAlpha="0" />
+            <path android:name="star8" android:pathData="M27.1088,18.5 a0.8913,0.8913 0 1,0 1.7825,0 a0.8913,0.8913 0 1,0 -1.7825,0" android:fillColor="#FFFFFF" android:fillAlpha="0" />
+            <path android:name="star9" android:pathData="M25.1088,21.5 a0.8913,0.8913 0 1,0 1.7825,0 a0.8913,0.8913 0 1,0 -1.7825,0" android:fillColor="#FFFFFF" android:fillAlpha="0" />
+            <path android:name="star10" android:pathData="M30.1088,33 a0.8913,0.8913 0 1,0 1.7825,0 a0.8913,0.8913 0 1,0 -1.7825,0" android:fillColor="#FFFFFF" android:fillAlpha="0" />
+            <path android:name="star11" android:pathData="M32.1088,36.5 a0.8913,0.8913 0 1,0 1.7825,0 a0.8913,0.8913 0 1,0 -1.7825,0" android:fillColor="#FFFFFF" android:fillAlpha="0" />
+            <path android:name="star12" android:pathData="M11.1088,36.5 a0.8913,0.8913 0 1,0 1.7825,0 a0.8913,0.8913 0 1,0 -1.7825,0" android:fillColor="#FFFFFF" android:fillAlpha="0" />
+            <path android:name="star13" android:pathData="M13.1088,33 a0.8913,0.8913 0 1,0 1.7825,0 a0.8913,0.8913 0 1,0 -1.7825,0" android:fillColor="#FFFFFF" android:fillAlpha="0" />
+            <path android:name="star14" android:pathData="M18.1088,21.5 a0.8913,0.8913 0 1,0 1.7825,0 a0.8913,0.8913 0 1,0 -1.7825,0" android:fillColor="#FFFFFF" android:fillAlpha="0" />
+            <path android:name="star15" android:pathData="M9.1088,37 a0.8913,0.8913 0 1,0 1.7825,0 a0.8913,0.8913 0 1,0 -1.7825,0" android:fillColor="#FFFFFF" android:fillAlpha="0" />
+            <path android:name="star16" android:pathData="M34.1088,37 a0.8913,0.8913 0 1,0 1.7825,0 a0.8913,0.8913 0 1,0 -1.7825,0" android:fillColor="#FFFFFF" android:fillAlpha="0" />
+            <path android:name="star17" android:pathData="M34.1088,40.5 a0.8913,0.8913 0 1,0 1.7825,0 a0.8913,0.8913 0 1,0 -1.7825,0" android:fillColor="#FFFFFF" android:fillAlpha="0" />
+            <path android:name="star18" android:pathData="M9.1088,40.5 a0.8913,0.8913 0 1,0 1.7825,0 a0.8913,0.8913 0 1,0 -1.7825,0" android:fillColor="#FFFFFF" android:fillAlpha="0" />
+            <path android:name="pawn" android:pathData="M22.5,6 A5.5,5.5 0 1,0 22.5,17 A5.5,5.5 0 1,0 22.5,6 Z M17,18.5 L28,18.5 L26,21.5 C28.5,25 30,29.5 31,33 L33,36.5 L12,36.5 L14,33 C15,29.5 16.5,25 19,21.5 Z M10,37 L35,37 L35,40.5 L10,40.5 Z" android:strokeColor="#FFFFFF" android:strokeAlpha="0" android:strokeWidth="1.311" android:strokeLineJoin="round" />
+          </group>
+        </vector>
+    </aapt:attr>
+    <target android:name="line0">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="trimPathEnd" android:startOffset="330" android:duration="380" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                <objectAnimator android:propertyName="strokeAlpha" android:startOffset="850" android:duration="150" android:valueFrom="0.7" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="line1">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="trimPathEnd" android:startOffset="400" android:duration="380" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                <objectAnimator android:propertyName="strokeAlpha" android:startOffset="850" android:duration="150" android:valueFrom="0.7" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="line2">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="trimPathEnd" android:startOffset="470" android:duration="380" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" android:interpolator="@android:interpolator/fast_out_slow_in" />
+                <objectAnimator android:propertyName="strokeAlpha" android:startOffset="850" android:duration="150" android:valueFrom="0.7" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star0">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="0" android:duration="108" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="850" android:duration="150" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star1">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="13" android:duration="108" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="850" android:duration="150" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star2">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="27" android:duration="108" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="850" android:duration="150" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star3">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="40" android:duration="108" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="850" android:duration="150" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star4">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="53" android:duration="108" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="850" android:duration="150" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star5">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="66" android:duration="108" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="850" android:duration="150" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star6">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="80" android:duration="108" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="850" android:duration="150" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star7">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="93" android:duration="108" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="850" android:duration="150" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star8">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="106" android:duration="108" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="850" android:duration="150" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star9">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="119" android:duration="108" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="850" android:duration="150" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star10">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="133" android:duration="108" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="850" android:duration="150" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star11">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="146" android:duration="108" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="850" android:duration="150" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star12">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="159" android:duration="108" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="850" android:duration="150" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star13">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="172" android:duration="108" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="850" android:duration="150" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star14">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="186" android:duration="108" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="850" android:duration="150" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star15">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="199" android:duration="108" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="850" android:duration="150" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star16">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="212" android:duration="108" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="850" android:duration="150" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star17">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="225" android:duration="108" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="850" android:duration="150" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="star18">
+        <aapt:attr name="android:animation">
+            <set>
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="239" android:duration="108" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+                <objectAnimator android:propertyName="fillAlpha" android:startOffset="850" android:duration="150" android:valueFrom="1" android:valueTo="0" android:valueType="floatType" />
+            </set>
+        </aapt:attr>
+    </target>
+    <target android:name="pawn">
+        <aapt:attr name="android:animation">
+            <objectAnimator android:propertyName="strokeAlpha" android:startOffset="850" android:duration="150" android:valueFrom="0" android:valueTo="1" android:valueType="floatType" />
+        </aapt:attr>
+    </target>
+</animated-vector>
