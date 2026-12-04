@@ -117,11 +117,71 @@ public partial class MainTabsPage : ContentPage
         SetDynamicResource(BackgroundColorProperty, Settings.ThemeResources.Background);
     }
 
-    // Տիեզերքի քարտեզում «Մտնել» → գլխավոր ներդիր, որտեղ ընթացիկ աշխարհի տախտակն է։
+    private bool _entering;
+
+    // Տիեզերքի քարտեզում «Մտնել» → գլխավոր ներդիր՝ «Համաստեղություն» անցումով (ConstellationTransition).
+    //   - անցման կտավը նկարում է տախտակի ճշգրիտ պատճենը նույն տեղում (իսկականը թաքցվում է), և
+    //     Տիեզերքի մնացած էջը մարում է. այլևս ոչինչ չի նկարվում կտավի վրայից (նախկինում վարկանիշի
+    //     սանդղակը կտրում էր մեծացող տախտակը);
+    //   - գլխավոր էջը արդեն կառուցված է Տիեզերքի տակ (Opacity 0). երբ կետերը հասնում են օղակին, այն
+    //     հայտնվում է, իսկ աղեղը լցվում է 0-ից;
+    //   - վերջում կտավի զինվորը ճիշտ իսկականի տեղում և չափով է, դրա համար փոխարինումը չի երևում։
     private async void OnEnterWorld(object? sender, EventArgs e)
     {
-        TabBar.Select(BottomTabBar.HomeTab);
-        await ShowTabAsync(BottomTabBar.HomeTab);
+        if (_entering)
+            return;
+
+        if (_tabs[BottomTabBar.WorldsTab] is not WorldsView worlds || worlds.Width <= 0 || HomeTab.Width <= 0)
+        {
+            TabBar.Select(BottomTabBar.HomeTab);
+            await ShowTabAsync(BottomTabBar.HomeTab);
+            return;
+        }
+
+        _entering = true;
+        try
+        {
+            TabBar.Select(BottomTabBar.HomeTab);
+
+            HomeTab.Opacity = 0;
+            HomeTab.IsVisible = true;
+            HomeTab.SetPawnHidden(true);
+            HomeTab.PrepareRingReveal();
+            EnterTransition.Prepare();
+
+            // Գլխավոր էջը և կտավը նոր են տեսանելի դարձել. թողնում ենք, որ դասավորվեն։
+            for (int frame = 0; frame < 5 && (frame == 0 || EnterTransition.Width <= 0); frame++)
+                await Task.Delay(FrameMs);
+
+            // Բոլոր դիրքերը հաշվում ենք Root-ի նկատմամբ, հետո անցնում կտավի կոորդինատներին. ներդիրները
+            // սկսվում են կարգավիճակի գոտուց ներքև (անվտանգ գոտի), իսկ կտավը՝ իր սեփական տեղից։
+            float dx = -(float)EnterTransition.X, dy = -(float)EnterTransition.Y;
+            EnterScene scene = worlds.EnterGeometry(Root).Shift(dx, dy);
+            Point pawn = HomeTab.PawnCenterIn(Root);
+            worlds.HideBoardForEnter();
+
+            Task transition = EnterTransition.PlayAsync(scene,
+                new PointF((float)pawn.X + dx, (float)pawn.Y + dy),
+                (float)HomeTab.RingRadius,
+                (float)HomeView.PawnSquare,
+                HomeTab.RingColor);
+            _ = worlds.FadeToAsync(0, 260, Easing.CubicOut);
+
+            await Task.Delay(ConstellationTransition.HomeRevealMs);
+            _ = HomeTab.FadeToAsync(1, 320, Easing.CubicOut);
+            _ = HomeTab.ShowAsync();   // տվյալները և աղեղը (0 → առաջընթաց)
+
+            await transition;
+
+            HomeTab.SetPawnHidden(false);
+            EnterTransition.Clear();
+            worlds.IsVisible = false;
+            worlds.Opacity = 1;   // տախտակը նորից կերևա Տիեզերքը բացելիս (WorldsView.ShowAsync)
+        }
+        finally
+        {
+            _entering = false;
+        }
     }
 
     private async Task ShowTabAsync(int tab)

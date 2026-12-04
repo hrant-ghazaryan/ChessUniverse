@@ -7,7 +7,19 @@ namespace ChessUniverse.Mobile.Controls;
 // և ամեն քայլին բավական է կանչել Invalidate()։
 public sealed class ProgressRingView : GraphicsView
 {
+    public const float StrokeThickness = 10;
+
     private readonly RingDrawable _ring = new();
+
+    public Color ArcColor => _ring.Arc;
+
+    // Առանց անիմացիայի (օր. Տիեզերքից «Մտնել»-ի ժամանակ աղեղը սկսում է 0-ից և լցվում աչքի առաջ)։
+    public void SetProgress(double progress)
+    {
+        this.AbortAnimation(nameof(AnimateToAsync));
+        _ring.Progress = Math.Clamp(progress, 0, 1);
+        Invalidate();
+    }
 
     public ProgressRingView()
     {
@@ -44,7 +56,7 @@ public sealed class ProgressRingView : GraphicsView
 
     private sealed class RingDrawable : IDrawable
     {
-        private const float Thickness = 10;
+        private const float Thickness = StrokeThickness;
 
         public double Progress { get; set; }
         public Color Track { get; set; } = Colors.Gray;

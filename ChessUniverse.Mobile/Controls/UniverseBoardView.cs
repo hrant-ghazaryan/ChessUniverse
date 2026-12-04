@@ -66,15 +66,11 @@ public sealed class UniverseBoardView : ContentView
         // Երեք շերտ իրար վրա. վանդակներ, ընտրության շրջանակ, զինվոր։
         _board = new Grid { Children = { _squares, _selection, _pawn } };
 
-        // «Մտնել»-ի ժամանակ մեծացնում ենք ամբողջ շրջանակը (տես ZoomIntoAsync)։
-        // Anchor = 0. մեծացման կետը վերևի ձախ անկյունն է։
         _frame = new Border
         {
             StrokeThickness = 0,
             StrokeShape = new RoundRectangle { CornerRadius = 6 },
             Content = _board,
-            AnchorX = 0,
-            AnchorY = 0,
         };
 
         Content = _frame;
@@ -129,84 +125,30 @@ public sealed class UniverseBoardView : ContentView
         UpdateSelection();
     }
 
-    // «Մտնել». «տեսախցիկը» թռչում է դեպի ընտրված վանդակը, մինչև այն լցնում է տախտակի տեղը,
-    // հետո տախտակը անհետանում է, կարծես մտնում ենք աշխարհի ներսը։
-    //
-    // Մտածում ենք «տեսախցիկի» մասին. այն նայում է տախտակի մի քառակուսի մասի (center, size).
-    // սկզբում ամբողջ տախտակին (կենտրոն W/2, չափ W), վերջում միայն վանդակին (նրա կենտրոն, չափ cell)։
-    //   - կենտրոնը շարժվում է արագ (1 − (1 − v)³). վանդակը շուտ է գալիս տախտակի մեջտեղ;
-    //   - չափը փոքրանում է «լոգարիթմական» (W · (cell / W)^v). մեծացումը աչքին հավասարաչափ է։
-    // Տեսախցիկի մասը տախտակի տեղը բերելու համար.
-    //   Scale = W / size,   Translation = −Scale · (մասի վերևի ձախ անկյուն)
-    // Ստուգում. v = 1 → size = cell, Scale = 8, իսկ վանդակը ճշգրիտ զբաղեցնում է տախտակի տեղը։
-    //
-    // Ինչու ենք մեծացնում ամբողջ շրջանակը (_frame), ոչ թե ներսի տախտակը.
-    //   Border-ը կտրում է իր բովանդակությունը կլորացված ձևով (clip)։ Windows-ում այդ ձևը շարժվում է
-    //   բովանդակության հետ, իսկ Android-ում մնում է տեղում. տախտակը կտրվում էր, և եզրին մուգ շերտ
-    //   էր հայտնվում։ Երբ մեծացնում ենք հենց Border-ը, բոլոր հարթակներում արդյունքը նույնն է։
-    //
-    // Pivot-ը միշտ վերևի ձախ անկյունն է (Anchor = 0, իսկ Android-ում՝ նաև native pivot = 0
-    // ամեն կադրում, որովհետև MAUI-ն այնտեղ pivot-ը ինքն է հաշվում)։
-    public Task ZoomIntoAsync(int world)
+    // «Մտնել»-ի անցման սկզբնական պատկերը (ConstellationTransition). բոլոր վանդակները իրենց գույնով և
+    // զինվորի քառակուսին՝ ancestor-ի կոորդինատներով։ Վանդակները նույն չափի են, ինչ Square-ում (Margin 1),
+    // իսկ զինվորը՝ նույն չափի, ինչ _pawn-ում (վանդակի 1.15-ը)։
+    public EnterScene EnterGeometry(VisualElement ancestor)
     {
-        const uint durationMs = 650;
-        const double fadeStart = 0.85;   // անհետանում է միայն վերջին 15%-ում
+        Point origin = ViewGeometry.PositionIn(_frame, ancestor);
+        float cell = (float)_cell;
+        var squares = new List<(RectF, Color)>(Rows * 8);
 
-        PiecePosition square = UniverseMap.SquareOf(world);
-        double boardSize = _frame.Width;
-        double cell = boardSize / 8;
-        double startCenterX = boardSize / 2;
-        double startCenterY = _frame.Height / 2;      // տախտակը 8 × 7 է, ոչ քառակուսի
-        double targetX = (square.Col + 0.5) * cell;   // վանդակի կենտրոնը
-        double targetY = (square.Row + 0.5) * cell;
-
-        var done = new TaskCompletionSource();
-        var zoom = new Animation(v =>
+        for (int row = 0; row < Rows; row++)
         {
-            double move = 1 - Math.Pow(1 - v, 3);
-            double centerX = startCenterX + move * (targetX - startCenterX);
-            double centerY = startCenterY + move * (targetY - startCenterY);
-
-            double size = boardSize * Math.Pow(cell / boardSize, v);
-            double scale = boardSize / size;
-
-            _frame.Scale = scale;
-            _frame.TranslationX = -scale * (centerX - size / 2);
-            _frame.TranslationY = -scale * (centerY - size / 2);
-            SetNativePivotToCorner();
-
-            _frame.Opacity = v < fadeStart ? 1 : 1 - (v - fadeStart) / (1 - fadeStart);
-        });
-
-        zoom.Commit(this, "ZoomIntoWorld", length: durationMs, easing: Easing.SinInOut,
-            finished: (_, _) => done.TrySetResult());
-
-        return done.Task;
-    }
-
-    // #if ANDROID. այս կոդը կոմպիլյացվում է միայն Android-ի համար։ Handler.PlatformView-ը
-    // MAUI View-ի «իսկական» Android View-ն է. նրա PivotX/PivotY-ը մեծացման կետն է պիքսելներով։
-    // Այլ հարթակներում մեթոդը դատարկ է, և աշխատում է Anchor = 0-ն։
-    private void SetNativePivotToCorner()
-    {
-#if ANDROID
-        if (_frame.Handler?.PlatformView is Android.Views.View native)
-        {
-            native.PivotX = 0;
-            native.PivotY = 0;
+            for (int col = 0; col < 8; col++)
+            {
+                var rect = new RectF((float)origin.X + col * cell + 1, (float)origin.Y + row * cell + 1, cell - 2, cell - 2);
+                squares.Add((rect, ChapterColors.Background(col)));
+            }
         }
-#endif
-    }
 
-    public void ResetZoom()
-    {
-        this.AbortAnimation("ZoomIntoWorld");
-        _frame.Scale = 1;
-        _frame.TranslationX = 0;
-        _frame.TranslationY = 0;
-        _frame.Opacity = 1;
-    }
+        PiecePosition square = UniverseMap.SquareOf(_current);
+        float pawnSize = cell * 1.15f;
+        var center = new PointF((float)origin.X + (square.Col + 0.5f) * cell, (float)origin.Y + (square.Row + 0.5f) * cell);
 
+        return new EnterScene(squares, new RectF(center.X - pawnSize / 2, center.Y - pawnSize / 2, pawnSize, pawnSize));
+    }
     protected override void OnSizeAllocated(double width, double height)
     {
         base.OnSizeAllocated(width, height);

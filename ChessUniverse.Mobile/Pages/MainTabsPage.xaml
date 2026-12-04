@@ -24,6 +24,12 @@
             Opacity="0"
             TabSelected="OnTabSelected" />
 
+        <!-- Տիեզերքից «Մտնել»-ի անցումը (վանդակները դառնում են գլխավոր էջի օղակ, զինվորը թռչում է դրա
+             կենտրոն)։ Ամբողջ էջի վրա է, և անցման ընթացքում հպումները չեն հասնում ներդիրներին։ -->
+        <controls:ConstellationTransition
+            x:Name="EnterTransition"
+            Grid.RowSpan="2" />
+
         <views:SplashView
             x:Name="Splash"
             Grid.RowSpan="2"

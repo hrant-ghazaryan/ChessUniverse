@@ -107,6 +107,21 @@ public partial class HomeView : ContentView, ITabView
     public static double PawnHeight => PawnCell * PieceViews.PawnFill;
     public double PawnDiscRadius => PawnDisc.WidthRequest / 2;
 
+    // Զինվորի քառակուսին (PieceViews.Draw-ի համար). Տիեզերքից «Մտնել»-ի անցումը զինվորին բերում է այս չափով։
+    public static double PawnSquare => PawnCell;
+
+    // Օղակի գծի կենտրոնական շառավիղը (նույն կենտրոնն ունի, ինչ զինվորը)։
+    public double RingRadius => (Math.Min(Ring.Width, Ring.Height) - ProgressRingView.StrokeThickness) / 2;
+
+    // Անցման ժամանակ զինվորը նկարում է անցման կտավը. իսկականը թաքցված է, որ երկուսը միաժամանակ չերևան։
+    public void SetPawnHidden(bool hidden) => PawnView.Opacity = hidden ? 0 : 1;
+
+    // Օղակի աղեղի գույնը (թեմայի հիմնական, իսկ 8-րդ շարքում՝ ոսկեգույն). անցման կետերը այս գույնն են ստանում։
+    public Color RingColor => Ring.ArcColor;
+
+    // Աղեղը 0-ից. հաջորդ ShowAsync-ը այն կլցնի անիմացիայով (կետերը «դառնում են» օղակ)։
+    public void PrepareRingReveal() => Ring.SetProgress(0);
+
     // Զինվորի կենտրոնը տրված ծնողի կոորդինատներով։ Ամեն View-ի X/Y-ը իր ծնողի նկատմամբ է, դրա համար
     // գումարում ենք դեպի վեր՝ մինչև ancestor։ ScrollView-ի դեպքում հանում ենք նաև ոլորված չափը։
     public Point PawnCenterIn(VisualElement ancestor)

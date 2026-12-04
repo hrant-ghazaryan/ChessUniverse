@@ -173,7 +173,7 @@ public partial class WorldsView : ContentView, ITabView
         await ProgressService.Instance.LoadAsync();
         PawnJourney journey = ProgressService.Instance.Journey;
 
-        Board.ResetZoom();
+        Board.Opacity = 1;   // «Մտնել»-ի անցման ժամանակ տախտակը թաքցված էր (տես HideBoardForEnter)
 
         // Եթե վահանակը բաց էր (օր. դրանից բացել ենք պահված խնդիր և հիմա «հետ» ենք եկել),
         // թողնում ենք այն բաց և միայն թարմացնում պարունակությունը (պահվածները կարող էին փոխվել)։
@@ -251,12 +251,19 @@ public partial class WorldsView : ContentView, ITabView
         Sheet.IsVisible = false;
     }
 
+    // «Մտնել». վահանակը իջնում է, իսկ անցումը (վանդակները դառնում են գլխավոր էջի օղակ, զինվորը թռչում է
+    // դրա կենտրոն) կատարում է MainTabsPage-ը, որովհետև այն տեսնում է երկու ներդիրն էլ։
     private async Task EnterAsync(int world)
     {
         await HideSheetAsync();
-        await Board.ZoomIntoAsync(world);
         EnterWorldRequested?.Invoke(this, EventArgs.Empty);
     }
+
+    // Անցման սկզբնական պատկերը (տախտակի վանդակները և զինվորը) ancestor-ի կոորդինատներով։
+    public EnterScene EnterGeometry(VisualElement ancestor) => Board.EnterGeometry(ancestor);
+
+    // Անցման կտավը նկարում է տախտակի ճշգրիտ պատճենը նույն տեղում, դրա համար իսկական տախտակը թաքցնում ենք։
+    public void HideBoardForEnter() => Board.Opacity = 0;
 
     private void FillSheet(int world)
     {
