@@ -33,7 +33,7 @@ public partial class MainTabsPage : ContentPage
             () => new ShopView(),
             CreateWorldsView,
             () => HomeTab,
-            () => new ComingSoonView((color, size) => AppIcons.Study(color, size), "Tab_Study", "Study_Soon"),
+            () => new StudyView(),
             () => new SettingsView(),
         ];
 

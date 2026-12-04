@@ -527,10 +527,436 @@
   <data name="Purchase_Buy" xml:space="preserve"><value>Գնել · {0}</value></data>
   <data name="Purchase_Unavailable" xml:space="preserve"><value>Գնումները դեռ հասանելի չեն։</value></data>
   <data name="Purchase_Failed" xml:space="preserve"><value>Գնումը չհաջողվեց։ Փորձիր նորից։</value></data>
-  <data name="Study_Soon" xml:space="preserve">
-    <value>Շուտով։</value>
-  </data>
   <data name="Tab_Settings" xml:space="preserve">
     <value>Կարգավորում</value>
+  </data>
+  <data name="Study_Subtitle" xml:space="preserve">
+    <value>{0} բաժին՝ զրոյից մինչև վարպետ</value>
+  </data>
+  <data name="Study_All" xml:space="preserve">
+    <value>Բոլորը</value>
+  </data>
+  <data name="Study_StartHere" xml:space="preserve">
+    <value>Սկսիր այստեղից</value>
+  </data>
+  <data name="Study_SectionN" xml:space="preserve">
+    <value>Բաժին {0}</value>
+  </data>
+  <data name="Study_Completed" xml:space="preserve">
+    <value>Անցած</value>
+  </data>
+  <data name="Study_Open" xml:space="preserve">
+    <value>Բացել</value>
+  </data>
+  <data name="Study_Continue" xml:space="preserve">
+    <value>Շարունակել</value>
+  </data>
+  <data name="Study_TestBadge" xml:space="preserve">
+    <value>Թեստ</value>
+  </data>
+  <data name="Study_FinalTest" xml:space="preserve">
+    <value>Բաժնի թեստ</value>
+  </data>
+  <data name="Study_FinalTestSub" xml:space="preserve">
+    <value>6 առաջադրանք · առանց օգնության</value>
+  </data>
+  <data name="Study_FinalWorld" xml:space="preserve">
+    <value>Բաժնի եզրափակիչ</value>
+  </data>
+  <data name="Study_FinalWorldSub" xml:space="preserve">
+    <value>8 խառը խնդիր · {0}</value>
+  </data>
+  <data name="Study_Practice" xml:space="preserve">
+    <value>Վարժվել · {0}</value>
+  </data>
+  <data name="Study_LessonSoon" xml:space="preserve">
+    <value>Դասի բովանդակությունը կավելանա հաջորդ թարմացմամբ։</value>
+  </data>
+  <data name="Study_PracticeHint" xml:space="preserve">
+    <value>Մինչ այդ այս թեման կարող ես վարժել Տիեզերքի {0} աշխարհում։</value>
+  </data>
+  <data name="Study_Section_Beginners" xml:space="preserve">
+    <value>Սկսնակների համար</value>
+  </data>
+  <data name="Study_Section_Openings" xml:space="preserve">
+    <value>Սկզբնախաղեր</value>
+  </data>
+  <data name="Study_Section_Middlegame" xml:space="preserve">
+    <value>Միջնախաղ</value>
+  </data>
+  <data name="Study_Section_Tactics" xml:space="preserve">
+    <value>Տակտիկա</value>
+  </data>
+  <data name="Study_Section_Mates" xml:space="preserve">
+    <value>Մատային նախշեր</value>
+  </data>
+  <data name="Study_Section_Endgames" xml:space="preserve">
+    <value>Վերջնախաղեր</value>
+  </data>
+  <data name="Study_Section_Interesting" xml:space="preserve">
+    <value>Հետաքրքիր</value>
+  </data>
+  <data name="Study_SectionShort_Beginners" xml:space="preserve">
+    <value>Սկսնակ</value>
+  </data>
+  <data name="Study_SectionShort_Openings" xml:space="preserve">
+    <value>Սկզբնախաղ</value>
+  </data>
+  <data name="Study_SectionShort_Middlegame" xml:space="preserve">
+    <value>Միջնախաղ</value>
+  </data>
+  <data name="Study_SectionShort_Tactics" xml:space="preserve">
+    <value>Տակտիկա</value>
+  </data>
+  <data name="Study_SectionShort_Mates" xml:space="preserve">
+    <value>Մատեր</value>
+  </data>
+  <data name="Study_SectionShort_Endgames" xml:space="preserve">
+    <value>Վերջնախաղ</value>
+  </data>
+  <data name="Study_SectionShort_Interesting" xml:space="preserve">
+    <value>Հետաքրքիր</value>
+  </data>
+  <data name="Study_Group_Pieces" xml:space="preserve">
+    <value>Տախտակ և խաղաքարեր</value>
+  </data>
+  <data name="Study_Group_Rules" xml:space="preserve">
+    <value>Խաղի կանոններ</value>
+  </data>
+  <data name="Study_Group_FirstSteps" xml:space="preserve">
+    <value>Առաջին քայլերը խաղում</value>
+  </data>
+  <data name="Study_Group_BasicTactics" xml:space="preserve">
+    <value>Հիմնական հնարքներ</value>
+  </data>
+  <data name="Study_Group_AdvancedTactics" xml:space="preserve">
+    <value>Բարդ հնարքներ</value>
+  </data>
+  <data name="Study_Group_FamousGames" xml:space="preserve">
+    <value>Հայտնի պարտիաներ</value>
+  </data>
+  <data name="Study_Group_BeautifulPuzzles" xml:space="preserve">
+    <value>Գեղեցիկ խնդիրներ</value>
+  </data>
+  <data name="Study_Lesson_Board" xml:space="preserve">
+    <value>Տախտակ և վանդակներ</value>
+  </data>
+  <data name="Study_Lesson_Board_Sub" xml:space="preserve">
+    <value>a1-ից մինչև h8</value>
+  </data>
+  <data name="Study_Lesson_Rook" xml:space="preserve">
+    <value>Նավակ</value>
+  </data>
+  <data name="Study_Lesson_Rook_Sub" xml:space="preserve">
+    <value>Քայլում է ուղիղ գծերով</value>
+  </data>
+  <data name="Study_Lesson_Bishop" xml:space="preserve">
+    <value>Փիղ</value>
+  </data>
+  <data name="Study_Lesson_Bishop_Sub" xml:space="preserve">
+    <value>Քայլում է անկյունագծերով</value>
+  </data>
+  <data name="Study_Lesson_Queen" xml:space="preserve">
+    <value>Թագուհի</value>
+  </data>
+  <data name="Study_Lesson_Queen_Sub" xml:space="preserve">
+    <value>Նավակ և փիղ միասին</value>
+  </data>
+  <data name="Study_Lesson_King" xml:space="preserve">
+    <value>Արքա</value>
+  </data>
+  <data name="Study_Lesson_King_Sub" xml:space="preserve">
+    <value>Մեկ վանդակ ցանկացած կողմ</value>
+  </data>
+  <data name="Study_Lesson_Knight" xml:space="preserve">
+    <value>Ձի</value>
+  </data>
+  <data name="Study_Lesson_Knight_Sub" xml:space="preserve">
+    <value>«Գ» տառով, թռչում է</value>
+  </data>
+  <data name="Study_Lesson_Pawn" xml:space="preserve">
+    <value>Զինվոր</value>
+  </data>
+  <data name="Study_Lesson_Pawn_Sub" xml:space="preserve">
+    <value>Առաջ է գնում, վերցնում է շեղ</value>
+  </data>
+  <data name="Study_Lesson_Capture" xml:space="preserve">
+    <value>Վերցնել</value>
+  </data>
+  <data name="Study_Lesson_Capture_Sub" xml:space="preserve">
+    <value>Ով ում կարող է վերցնել</value>
+  </data>
+  <data name="Study_Lesson_Check" xml:space="preserve">
+    <value>Շախ և պաշտպանություն</value>
+  </data>
+  <data name="Study_Lesson_Check_Sub" xml:space="preserve">
+    <value>Փախչել, ծածկել կամ վերցնել</value>
+  </data>
+  <data name="Study_Lesson_Mate" xml:space="preserve">
+    <value>Մատ</value>
+  </data>
+  <data name="Study_Lesson_Mate_Sub" xml:space="preserve">
+    <value>Երբ փրկություն չկա</value>
+  </data>
+  <data name="Study_Lesson_Castling" xml:space="preserve">
+    <value>Փոխատեղում</value>
+  </data>
+  <data name="Study_Lesson_Castling_Sub" xml:space="preserve">
+    <value>Արքան և նավակը միասին</value>
+  </data>
+  <data name="Study_Lesson_Promotion" xml:space="preserve">
+    <value>Փոխակերպում</value>
+  </data>
+  <data name="Study_Lesson_Promotion_Sub" xml:space="preserve">
+    <value>Զինվորը վերջին շարքում</value>
+  </data>
+  <data name="Study_Lesson_EnPassant" xml:space="preserve">
+    <value>Անցողիկ վերցնում</value>
+  </data>
+  <data name="Study_Lesson_EnPassant_Sub" xml:space="preserve">
+    <value>Զինվորի հատուկ վերցնում</value>
+  </data>
+  <data name="Study_Lesson_Stalemate" xml:space="preserve">
+    <value>Պատ և ոչ-ոքի</value>
+  </data>
+  <data name="Study_Lesson_Stalemate_Sub" xml:space="preserve">
+    <value>Երբ քայլ չկա</value>
+  </data>
+  <data name="Study_Lesson_Values" xml:space="preserve">
+    <value>Խաղաքարերի արժեքը</value>
+  </data>
+  <data name="Study_Lesson_Values_Sub" xml:space="preserve">
+    <value>1 · 3 · 3 · 5 · 9</value>
+  </data>
+  <data name="Study_Lesson_Hanging" xml:space="preserve">
+    <value>Անպաշտպան խաղաքար</value>
+  </data>
+  <data name="Study_Lesson_MateInOne" xml:space="preserve">
+    <value>Մատ մեկ քայլում</value>
+  </data>
+  <data name="Study_Lesson_BackRank" xml:space="preserve">
+    <value>Վերջին շարքի մատ</value>
+  </data>
+  <data name="Study_Lesson_QueenMate" xml:space="preserve">
+    <value>Թագուհով մատ</value>
+  </data>
+  <data name="Study_Lesson_QueenMate_Sub" xml:space="preserve">
+    <value>Արքան օգնում է</value>
+  </data>
+  <data name="Study_Lesson_RookMate" xml:space="preserve">
+    <value>Նավակով մատ</value>
+  </data>
+  <data name="Study_Lesson_RookMate_Sub" xml:space="preserve">
+    <value>Տուփի մեթոդ</value>
+  </data>
+  <data name="Study_Lesson_OpeningPrinciples" xml:space="preserve">
+    <value>Բացման 3 սկզբունք</value>
+  </data>
+  <data name="Study_Lesson_OpeningPrinciples_Sub" xml:space="preserve">
+    <value>Կենտրոն, զարգացում, փոխատեղում</value>
+  </data>
+  <data name="Study_Lesson_OpeningTraps" xml:space="preserve">
+    <value>Բացման թակարդներ</value>
+  </data>
+  <data name="Study_Lesson_OpeningTraps_Sub" xml:space="preserve">
+    <value>Մանկական և Լեգալի մատ</value>
+  </data>
+  <data name="Study_Lesson_Italian" xml:space="preserve">
+    <value>Իտալական խաղ</value>
+  </data>
+  <data name="Study_Lesson_Italian_Sub" xml:space="preserve">
+    <value>1.e4 e5 2.Nf3 Nc6 3.Bc4</value>
+  </data>
+  <data name="Study_Lesson_Spanish" xml:space="preserve">
+    <value>Իսպանական խաղ</value>
+  </data>
+  <data name="Study_Lesson_Spanish_Sub" xml:space="preserve">
+    <value>3.Bb5 · գլխավոր գծեր</value>
+  </data>
+  <data name="Study_Lesson_Sicilian" xml:space="preserve">
+    <value>Սիցիլիական պաշտպանություն</value>
+  </data>
+  <data name="Study_Lesson_Sicilian_Sub" xml:space="preserve">
+    <value>1.e4 c5 · սևերի պայքար</value>
+  </data>
+  <data name="Study_Lesson_French" xml:space="preserve">
+    <value>Ֆրանսիական պաշտպանություն</value>
+  </data>
+  <data name="Study_Lesson_French_Sub" xml:space="preserve">
+    <value>1.e4 e6 · կառուցվածք</value>
+  </data>
+  <data name="Study_Lesson_CaroKann" xml:space="preserve">
+    <value>Կարո-Կանն</value>
+  </data>
+  <data name="Study_Lesson_CaroKann_Sub" xml:space="preserve">
+    <value>1.e4 c6 · ամուր խաղ</value>
+  </data>
+  <data name="Study_Lesson_QueensGambit" xml:space="preserve">
+    <value>Թագուհու գամբիտ</value>
+  </data>
+  <data name="Study_Lesson_QueensGambit_Sub" xml:space="preserve">
+    <value>1.d4 d5 2.c4</value>
+  </data>
+  <data name="Study_Lesson_Plan" xml:space="preserve">
+    <value>Պլան կազմել</value>
+  </data>
+  <data name="Study_Lesson_Plan_Sub" xml:space="preserve">
+    <value>Ինչ անել, երբ տակտիկա չկա</value>
+  </data>
+  <data name="Study_Lesson_Activity" xml:space="preserve">
+    <value>Խաղաքարերի ակտիվություն</value>
+  </data>
+  <data name="Study_Lesson_Activity_Sub" xml:space="preserve">
+    <value>Բարելավիր վատ խաղաքարը</value>
+  </data>
+  <data name="Study_Lesson_OpenFiles" xml:space="preserve">
+    <value>Բաց գծեր և նավակներ</value>
+  </data>
+  <data name="Study_Lesson_OpenFiles_Sub" xml:space="preserve">
+    <value>Նավակը բաց գծում</value>
+  </data>
+  <data name="Study_Lesson_GoodBadBishop" xml:space="preserve">
+    <value>Լավ և վատ փիղ</value>
+  </data>
+  <data name="Study_Lesson_GoodBadBishop_Sub" xml:space="preserve">
+    <value>Զինվորների գույնը</value>
+  </data>
+  <data name="Study_Lesson_PawnStructure" xml:space="preserve">
+    <value>Զինվորային կառուցվածք</value>
+  </data>
+  <data name="Study_Lesson_PawnStructure_Sub" xml:space="preserve">
+    <value>Կրկնակի, մեկուսի, անցած</value>
+  </data>
+  <data name="Study_Lesson_WeakSquares" xml:space="preserve">
+    <value>Թույլ վանդակներ</value>
+  </data>
+  <data name="Study_Lesson_WeakSquares_Sub" xml:space="preserve">
+    <value>Ձիու ամրոց</value>
+  </data>
+  <data name="Study_Lesson_KingAttack" xml:space="preserve">
+    <value>Հարձակում արքայի վրա</value>
+  </data>
+  <data name="Study_Lesson_KingAttack_Sub" xml:space="preserve">
+    <value>Երբ և ինչպես</value>
+  </data>
+  <data name="Study_Lesson_Fork" xml:space="preserve">
+    <value>Պատառաքաղ</value>
+  </data>
+  <data name="Study_Lesson_Pin" xml:space="preserve">
+    <value>Կապ</value>
+  </data>
+  <data name="Study_Lesson_Skewer" xml:space="preserve">
+    <value>Շամփուր</value>
+  </data>
+  <data name="Study_Lesson_Discovered" xml:space="preserve">
+    <value>Բաց հարձակում</value>
+  </data>
+  <data name="Study_Lesson_DoubleCheck" xml:space="preserve">
+    <value>Կրկնակի շախ</value>
+  </data>
+  <data name="Study_Lesson_Deflection" xml:space="preserve">
+    <value>Շեղում</value>
+  </data>
+  <data name="Study_Lesson_Attraction" xml:space="preserve">
+    <value>Ներգրավում</value>
+  </data>
+  <data name="Study_Lesson_Interference" xml:space="preserve">
+    <value>Միջամտություն</value>
+  </data>
+  <data name="Study_Lesson_Clearance" xml:space="preserve">
+    <value>Գծի ազատում</value>
+  </data>
+  <data name="Study_Lesson_XRay" xml:space="preserve">
+    <value>Ռենտգեն</value>
+  </data>
+  <data name="Study_Lesson_Overloading" xml:space="preserve">
+    <value>Ծանրաբեռնում</value>
+  </data>
+  <data name="Study_Lesson_Intermezzo" xml:space="preserve">
+    <value>Միջանկյալ քայլ</value>
+  </data>
+  <data name="Study_Lesson_QuietMove" xml:space="preserve">
+    <value>Լուռ քայլ</value>
+  </data>
+  <data name="Study_Lesson_MateInTwo" xml:space="preserve">
+    <value>Մատ երկու քայլում</value>
+  </data>
+  <data name="Study_Lesson_Smothered" xml:space="preserve">
+    <value>Խեղդված մատ</value>
+  </data>
+  <data name="Study_Lesson_Anastasia" xml:space="preserve">
+    <value>Անաստասիայի մատ</value>
+  </data>
+  <data name="Study_Lesson_Arabian" xml:space="preserve">
+    <value>Արաբական մատ</value>
+  </data>
+  <data name="Study_Lesson_MateInThree" xml:space="preserve">
+    <value>Մատ երեք քայլում</value>
+  </data>
+  <data name="Study_Lesson_Boden" xml:space="preserve">
+    <value>Բոդենի մատ</value>
+  </data>
+  <data name="Study_Lesson_Hook" xml:space="preserve">
+    <value>Կեռիկ մատ</value>
+  </data>
+  <data name="Study_Lesson_TwoBishops" xml:space="preserve">
+    <value>Երկու փղով մատ</value>
+  </data>
+  <data name="Study_Lesson_Opposition" xml:space="preserve">
+    <value>Օպոզիցիա</value>
+  </data>
+  <data name="Study_Lesson_SquareRule" xml:space="preserve">
+    <value>Քառակուսու կանոն</value>
+  </data>
+  <data name="Study_Lesson_PawnToQueen" xml:space="preserve">
+    <value>Զինվորը դեպի թագուհի</value>
+  </data>
+  <data name="Study_Lesson_LucenaPhilidor" xml:space="preserve">
+    <value>Լուսենա և Ֆիլիդոր</value>
+  </data>
+  <data name="Study_Lesson_QueenEndgame" xml:space="preserve">
+    <value>Թագուհու վերջնախաղ</value>
+  </data>
+  <data name="Study_Lesson_Zugzwang" xml:space="preserve">
+    <value>Ցուգցվանգ</value>
+  </data>
+  <data name="Study_Lesson_Underpromotion" xml:space="preserve">
+    <value>Թույլ փոխակերպում</value>
+  </data>
+  <data name="Study_Lesson_OperaGame" xml:space="preserve">
+    <value>Օպերային պարտիա</value>
+  </data>
+  <data name="Study_Lesson_OperaGame_Sub" xml:space="preserve">
+    <value>Մորֆի, Փարիզ, 1858</value>
+  </data>
+  <data name="Study_Lesson_ImmortalGame" xml:space="preserve">
+    <value>Անմահ պարտիա</value>
+  </data>
+  <data name="Study_Lesson_ImmortalGame_Sub" xml:space="preserve">
+    <value>Անդերսեն, Լոնդոն, 1851</value>
+  </data>
+  <data name="Study_Lesson_GameOfTheCentury" xml:space="preserve">
+    <value>Դարի պարտիա</value>
+  </data>
+  <data name="Study_Lesson_GameOfTheCentury_Sub" xml:space="preserve">
+    <value>13-ամյա Ֆիշեր, 1956</value>
+  </data>
+  <data name="Study_Lesson_Petrosian" xml:space="preserve">
+    <value>Պետրոսյանի կանխարգելումը</value>
+  </data>
+  <data name="Study_Lesson_Petrosian_Sub" xml:space="preserve">
+    <value>Պաշտպանության արվեստ</value>
+  </data>
+  <data name="Study_Lesson_Reti" xml:space="preserve">
+    <value>Ռետիի էտյուդ</value>
+  </data>
+  <data name="Study_Lesson_Reti_Sub" xml:space="preserve">
+    <value>Արքան հասնում է երկու տեղ</value>
+  </data>
+  <data name="Study_Lesson_Sacrifice" xml:space="preserve">
+    <value>Զոհաբերության արվեստ</value>
+  </data>
+  <data name="Study_Lesson_LongCombination" xml:space="preserve">
+    <value>Շատ երկար կոմբինացիաներ</value>
   </data>
 </root>

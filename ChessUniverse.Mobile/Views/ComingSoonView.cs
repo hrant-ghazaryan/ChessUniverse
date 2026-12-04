@@ -4,7 +4,7 @@ using ChessUniverse.Mobile.Settings;
 
 namespace ChessUniverse.Mobile.Views;
 
-// Դեռ պատրաստ չեղած ներդիր (Խանութ, Ուսուցում). մեծ պատկերակ, վերնագիր և «Շուտով» տեքստ։
+// Դեռ պատրաստ չեղած ներդիր (Խանութ). մեծ պատկերակ, վերնագիր և «Շուտով» տեքստ։
 // Երբ բաժինը պատրաստ լինի, այս դասը կփոխարինվի իրական ներդիրով (MainTabsPage-ում)։
 public sealed class ComingSoonView : ContentView, ITabView
 {

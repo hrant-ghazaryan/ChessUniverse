@@ -39,7 +39,7 @@ public sealed class LocalizationResourceTests
         Assert.True(empty.Length == 0, $"{fileName} has empty values: {string.Join(", ", empty)}");
     }
 
-    private static Dictionary<string, string> ReadEntries(string fileName) =>
+    internal static Dictionary<string, string> ReadEntries(string fileName) =>
         XDocument.Load(Path.Combine(StringsFolder, fileName))
             .Root!
             .Elements("data")
