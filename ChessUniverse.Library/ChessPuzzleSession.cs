@@ -97,7 +97,15 @@ public sealed class ChessPuzzleSession
         MoveInfo expectedMove =
             _puzzle.SolutionMoves[_nextSolutionMoveIndex];
 
-        if (!expectedMove.Equals(moveInfo) && !IsAlternativeMate(moveInfo))
+        // MoveInfo.Equals-ը համեմատում է միայն վանդակները։ Եթե խաղացողը փոխակերպման խաղաքարը արդեն
+        // ընտրել է (UI-ն այն փոխանցում է քայլի հետ), այն նույնպես պետք է համընկնի լուծման հետ, թե չէ
+        // քայլը «ճիշտ» չէ, և ստուգում ենք՝ գուցե այլընտրանքային մատ է։ Օր. A4 #25. b7×c8=Q# լուծման
+        // կողքին b7×c8=R#-ն էլ է մատ (8-րդ շարքում), և նախկինում այն մերժվում էր որպես սխալ։
+        bool exact = expectedMove.Equals(moveInfo) &&
+            (moveInfo.PromotionType is null || moveInfo.PromotionType == expectedMove.PromotionType);
+        bool alternativeMate = !exact && IsAlternativeMate(moveInfo);
+
+        if (!exact && !alternativeMate)
             return new PuzzleMoveResult(PuzzleMoveStatus.IncorrectMove);
 
         MoveResult gameMoveResult = _game.TryMove(moveInfo);
@@ -107,14 +115,16 @@ public sealed class ChessPuzzleSession
 
         if (gameMoveResult.MoveType == MoveType.PawnPromotion)
         {
-            if (expectedMove.PromotionType is null)
+            if (!alternativeMate && expectedMove.PromotionType is null)
             {
                 return new PuzzleMoveResult(
                     PuzzleMoveStatus.InvalidPuzzle,
                     gameMoveResult);
             }
 
-            _pendingPromotionMove = new MoveInfo(expectedMove);
+            // Այլընտրանքային մատի դեպքում սպասում ենք խաղացողի ընտրած խաղաքարին (որով մատ է ստացվում),
+            // ոչ թե լուծման մեջ գրվածին։
+            _pendingPromotionMove = new MoveInfo(alternativeMate ? moveInfo : expectedMove);
 
             return new PuzzleMoveResult(
                 PuzzleMoveStatus.PromotionRequired,

@@ -34,7 +34,9 @@ public sealed class PuzzleBoardView : ContentView
     private const string PositionAnimation = "PositionSwap";
 
     // Քաշելիս խաղաքարը բարձրանում է մատից վեր (վանդակի այս մասով), որ մատը չծածկի այն։
-    private const double LiftCells = 0.85;
+    // 0.2. նախկին 0.85-ով խաղաքարը գրեթե մեկ վանդակ վեր էր թռչում և կարծես կտրվում էր մատից։
+    // Մեծացումը (DragScale) արդեն թողնում է, որ խաղաքարի վերին մասը երևա մատի կողքից։
+    private const double LiftCells = 0.2;
     private const double DragScale = 1.35;
     private const uint LiftMs = 90;
 

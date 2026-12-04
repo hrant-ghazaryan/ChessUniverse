@@ -249,7 +249,12 @@ public partial class TimedRunPage : ContentPage
 
         if (IsOwnPiece(square))
         {
-            Select(square);
+            // Արդեն ընտրված խաղաքարին կրկին հպելը փակում է կետերը (բացառություն՝ նույն հպումը հենց նոր
+            // ընտրեց խաղաքարը քաշման սկզբով, տե՛ս DragJustSelected)։
+            if (square.Equals(_selected) && !DragJustSelected(square))
+                Deselect();
+            else
+                Select(square);
             return;
         }
 
@@ -257,10 +262,33 @@ public partial class TimedRunPage : ContentPage
             await PlayAsync(from, square);
     }
 
+    private PiecePosition? _dragSelected;
+    private long _dragSelectedAt;
+    private const long TapAfterDragMs = 500;
+
     private void OnDragStarted(object? sender, PiecePosition square)
     {
-        if (!_busy && !_finished && IsOwnPiece(square))
-            Select(square);
+        if (_busy || _finished || !IsOwnPiece(square))
+            return;
+
+        if (!square.Equals(_selected))
+        {
+            _dragSelected = square;
+            _dragSelectedAt = Environment.TickCount64;
+        }
+
+        Select(square);
+    }
+
+    // Մի փոքր սահող հպումը կարող է նախ սկսել քաշումը (ընտրում է), հետո նաև հպում համարվել. այդ
+    // հպումը չպետք է նույն պահին փակի հենց նոր բացված կետերը։
+    private bool DragJustSelected(PiecePosition square) =>
+        square.Equals(_dragSelected) && Environment.TickCount64 - _dragSelectedAt < TapAfterDragMs;
+
+    private void Deselect()
+    {
+        _selected = null;
+        Board.SetMarks(new BoardMarks { LastMove = _lastMove });
     }
 
     // Խաղաքարը վերցրեց, բայց հետ դրեց նույն վանդակում. ընտրությունը և կետերը հանվում են։
@@ -270,8 +298,7 @@ public partial class TimedRunPage : ContentPage
         if (_busy || _finished || !square.Equals(_selected))
             return;
 
-        _selected = null;
-        Board.SetMarks(new BoardMarks { LastMove = _lastMove });
+        Deselect();
     }
 
     private async void OnPieceDropped(object? sender, (PiecePosition From, PiecePosition To) drop)

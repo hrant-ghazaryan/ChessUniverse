@@ -59,18 +59,14 @@ public static class StudyDrawables
         public void Draw(ICanvas canvas, RectF rect)
         {
             // Կեղծ պատահական, բայց կայուն դասավորություն (ամեն նկարելիս նույնը)։
+            // Միայն մանր կետեր. նախկին լուսապսակով «մեծ» աստղերը (12 px շրջան) ընկնում էին վերնագրերի
+            // տառերի վրա և կարծես տեքստի մեջ մտած բծեր լինեին։
             for (int k = 0; k < 70; k++)
             {
                 float x = (k * 89 + 13) % Math.Max(rect.Width, 1);
                 float y = (k * 113 + 6) % Math.Max(rect.Height, 1);
-                float size = k % 7 == 0 ? 3f : k % 3 == 0 ? 2f : 1.5f;
+                float size = k % 7 == 0 ? 2.4f : k % 3 == 0 ? 2f : 1.5f;
                 float alpha = (k % 3) switch { 0 => 0.15f, 1 => 0.35f, _ => 0.6f };
-
-                if (k % 7 == 0)
-                {
-                    canvas.FillColor = Color.WithAlpha(alpha * 0.25f);
-                    canvas.FillCircle(x, y, size * 2);
-                }
 
                 canvas.FillColor = Color.WithAlpha(alpha);
                 canvas.FillCircle(x, y, size / 2);

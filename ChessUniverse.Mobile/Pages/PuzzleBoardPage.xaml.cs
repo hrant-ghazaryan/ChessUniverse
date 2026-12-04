@@ -319,7 +319,12 @@ public partial class PuzzleBoardPage : ContentPage
 
         if (_viewModel.IsOwnPiece(square))
         {
-            Select(square);
+            // Արդեն ընտրված խաղաքարին կրկին հպելը փակում է կետերը։ Բացառություն՝ եթե այս նույն հպումը
+            // մի փոքր սահեց և հենց նոր ընտրեց խաղաքարը քաշման սկզբով (OnDragStarted)։
+            if (square.Equals(_selected) && !DragJustSelected(square))
+                Deselect();
+            else
+                Select(square);
             return;
         }
 
@@ -327,11 +332,29 @@ public partial class PuzzleBoardPage : ContentPage
             await PlayAsync(from, square);
     }
 
+    private PiecePosition? _dragSelected;
+    private long _dragSelectedAt;
+
     private void OnDragStarted(object? sender, PiecePosition square)
     {
-        if (!_busy && _viewModel.IsOwnPiece(square))
-            Select(square);
+        if (_busy || !_viewModel.IsOwnPiece(square))
+            return;
+
+        if (!square.Equals(_selected))
+        {
+            _dragSelected = square;
+            _dragSelectedAt = Environment.TickCount64;
+        }
+
+        Select(square);
     }
+
+    // Հպումը, որը մի քիչ սահում է, կարող է նախ սկսել քաշումը (ընտրում է խաղաքարը), հետո նաև հպում
+    // համարվել։ Այդ դեպքում հպումը չպետք է նույն պահին փակի հենց նոր բացված կետերը։
+    private bool DragJustSelected(PiecePosition square) =>
+        square.Equals(_dragSelected) && Environment.TickCount64 - _dragSelectedAt < TapAfterDragMs;
+
+    private const long TapAfterDragMs = 500;
 
     // Խաղաքարը վերցրեց, բայց հետ դրեց նույն վանդակում. ընտրությունը և կետերը հանվում են։
     private void OnDragCanceled(object? sender, PiecePosition square)

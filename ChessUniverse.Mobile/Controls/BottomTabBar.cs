@@ -24,6 +24,10 @@ public sealed class BottomTabBar : ContentView
     private const double CenterItemWidth = 72;    // կենտրոնական ներդիրի լայնությունը (կոճակը 58 է)
     private const double MaxBarWidth = 520;       // լայն էկրանին ներդիրները իրարից չեն հեռանում
 
+    // Որքանով է կենտրոնի կոճակը դուրս գալիս գոտուց վերև (ներդիրի պարունակության մեջ)։ Ներդիրները,
+    // որոնց ներքևում կոճակներ կամ տեքստ կա, այսքան լրացուցիչ տեղ են թողնում, որ զինվորը դրանք չծածկի։
+    public const double CenterOverhang = CenterSize / 2 - 6;
+
     // Կողային ներդիրները. պատկերակը նորից է ստեղծվում գույնը փոխելիս (UpdateColors)։
     private readonly (int Tab, ContentView Icon, Label Label, Func<Color, double, View> Create)[] _sideItems;
     private readonly Label _homeLabel = TabLabel("Tab_Home");
@@ -52,7 +56,7 @@ public sealed class BottomTabBar : ContentView
             StrokeThickness = 4,
             HorizontalOptions = LayoutOptions.Center,
             // Կոճակը կիսով չափ դուրս է գալիս գոտուց վերև։
-            TranslationY = -CenterSize / 2 + 6,
+            TranslationY = -CenterOverhang,
         };
 
         // Կողային չորս ներդիրը կիսում են մնացած լայնությունը հավասար (Star), կենտրոնականը ֆիքսված է։

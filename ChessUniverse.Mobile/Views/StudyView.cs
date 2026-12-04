@@ -26,6 +26,7 @@ public sealed class StudyView : ContentView, ITabView
     private const double PathColumn = 112;
     private const double RowHeight = 78;
     private const double DividerHeight = 44;
+    private const double RingSize = 64;
 
     // Կետերի կենտրոնները ճանապարհի սյունակում՝ համաստեղության պես անկանոն։
     private static readonly float[] NodeX = [40, 78, 58, 92, 48, 26, 64];
@@ -48,19 +49,20 @@ public sealed class StudyView : ContentView, ITabView
 
     public StudyView()
     {
-        _ringView = StudyDrawables.View(_ring, 56, 56);
+        // 64, ոչ 56. մեծ տառաչափով «0» և «/70» թվերը 56-ի մեջ մտնում էին օղակի գծի վրա։
+        _ringView = StudyDrawables.View(_ring, RingSize, RingSize);
 
         var ring = new Grid
         {
-            WidthRequest = 56,
-            HeightRequest = 56,
+            WidthRequest = RingSize,
+            HeightRequest = RingSize,
             VerticalOptions = LayoutOptions.Center,
             Children =
             {
                 _ringView,
                 new VerticalStackLayout
                 {
-                    Spacing = -2,
+                    Spacing = 0,
                     HorizontalOptions = LayoutOptions.Center,
                     VerticalOptions = LayoutOptions.Center,
                     Children = { _ringCount, _ringTotal },
@@ -71,14 +73,16 @@ public sealed class StudyView : ContentView, ITabView
         var header = new Grid
         {
             ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)],
+            ColumnSpacing = 12,
             Padding = new Thickness(20, 24, 20, 12),
         };
         header.Add(new VerticalStackLayout { Spacing = 2, VerticalOptions = LayoutOptions.Center, Children = { _title, _subtitle } }, 0, 0);
         header.Add(ring, 1, 0);
 
+        // Ներքևի լրացուցիչ տեղը՝ ներքևի գոտու կենտրոնի զինվորի համար, որը դուրս է գալիս գոտուց վերև։
         var selector = new Grid
         {
-            Padding = new Thickness(0, 10, 0, 12),
+            Padding = new Thickness(0, 10, 0, 8 + BottomTabBar.CenterOverhang),
             Children =
             {
                 _selectorLine,
@@ -288,8 +292,13 @@ public sealed class StudyView : ContentView, ITabView
 
     private static View DividerRow(string label, float? lineX, Color lineColor, BoardTheme theme)
     {
-        var row = new Grid { ColumnDefinitions = [new(PathColumn), new(GridLength.Auto), new(GridLength.Star)], HeightRequest = DividerHeight };
-        row.Add(StudyDrawables.View(new StudyDrawables.PathSegment { Straight = true, TopX = lineX, Color = lineColor }, PathColumn, DividerHeight), 0, 0);
+        // Երկար անունը երկու տող է դառնում, և տողը բարձրանում է. ուղիղ գիծը նկարվում է տողի իրական բարձրությամբ։
+        var row = new Grid { ColumnDefinitions = [new(PathColumn), new(GridLength.Auto), new(GridLength.Star)], MinimumHeightRequest = DividerHeight };
+        row.Add(StudyDrawables.View(new StudyDrawables.PathSegment { Straight = true, TopX = lineX, Color = lineColor }, PathColumn, -1), 0, 0);
+        // Auto սյունակը տեքստը չափում է առանց սահմանի, և երկար անունը դուրս էր գալիս էկրանից. սահմանում
+        // ենք առավելագույն լայնությունը (էկրանի լայնություն − ճանապարհի սյունակ − լուսանցքներ)։
+        DisplayInfo display = DeviceDisplay.MainDisplayInfo;
+        double screenWidth = display.Density > 0 ? display.Width / display.Density : 360;
         row.Add(new Label
         {
             Text = label,
@@ -298,7 +307,10 @@ public sealed class StudyView : ContentView, ITabView
             CharacterSpacing = 0.4,
             TextColor = theme.Highlight,
             VerticalOptions = LayoutOptions.Center,
-            Margin = new Thickness(12, 0, 10, 0),
+            MaxLines = 2,
+            LineBreakMode = LineBreakMode.WordWrap,
+            Margin = new Thickness(12, 6, 10, 6),
+            MaximumWidthRequest = Math.Max(screenWidth - PathColumn - 40 - 22 - 24, 80),
         }, 1, 0);
         row.Add(new BoxView { HeightRequest = 1, Color = Track(theme.Palette), VerticalOptions = LayoutOptions.Center }, 2, 0);
         return row;
@@ -345,13 +357,18 @@ public sealed class StudyView : ContentView, ITabView
     {
         AppPalette palette = theme.Palette;
 
-        var pathCell = new Grid { WidthRequest = PathColumn, HeightRequest = RowHeight };
-        pathCell.Add(StudyDrawables.View(segment, PathColumn, RowHeight));
+        // Տողի բարձրությունը ֆիքսված չէ (նվազագույնը RowHeight). նեղ էկրանին կամ մեծ տառաչափով տեքստը
+        // երկու տող է դառնում, և տողը բարձրանում է՝ առանց կտրվելու։ Գիծը (PathSegment) նկարվում է տողի
+        // իրական բարձրությամբ, իսկ կետը միշտ մեջտեղում է, դրա համար ճանապարհը չի կտրվում։
+        var pathCell = new Grid { WidthRequest = PathColumn };
+        pathCell.Add(StudyDrawables.View(segment, PathColumn, -1));
         node.HorizontalOptions = LayoutOptions.Start;
-        node.VerticalOptions = LayoutOptions.Start;
-        node.Margin = new Thickness(segment.X - node.WidthRequest / 2, RowHeight / 2 - node.HeightRequest / 2, 0, 0);
+        node.VerticalOptions = LayoutOptions.Center;
+        node.Margin = new Thickness(segment.X - node.WidthRequest / 2, 0, 0, 0);
         pathCell.Add(node);
 
+        // «Շարունակել»-ը վերնագրի տակ է, ոչ թե կողքին. կողքին այն նեղ էկրանին վերնագրից խլում էր
+        // գրեթե ամբողջ լայնությունը («Տա / խտ…»)։
         var text = new VerticalStackLayout
         {
             Spacing = 2,
@@ -359,14 +376,16 @@ public sealed class StudyView : ContentView, ITabView
             Children =
             {
                 new Label { Text = title, FontSize = 14.5, FontAttributes = FontAttributes.Bold, TextColor = titleColor, LineBreakMode = LineBreakMode.WordWrap },
-                new Label { Text = sub, FontSize = 11.5, TextColor = palette.TextMuted, LineBreakMode = LineBreakMode.TailTruncation },
+                new Label { Text = sub, FontSize = 11.5, TextColor = palette.TextMuted, LineBreakMode = LineBreakMode.WordWrap, MaxLines = 2 },
             },
         };
 
-        var cardGrid = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)], ColumnSpacing = 8 };
-        cardGrid.Add(text, 0, 0);
         if (badge is not null)
-            cardGrid.Add(badge, 1, 0);
+        {
+            badge.HorizontalOptions = LayoutOptions.Start;
+            badge.Margin = new Thickness(0, 6, 0, 0);
+            text.Add(badge);
+        }
 
         var card = new Border
         {
@@ -375,12 +394,13 @@ public sealed class StudyView : ContentView, ITabView
             StrokeThickness = 1,
             StrokeShape = new RoundRectangle { CornerRadius = 14 },
             Padding = new Thickness(12, 8),
+            Margin = new Thickness(0, 6),
             MinimumHeightRequest = 56,
             VerticalOptions = LayoutOptions.Center,
-            Content = cardGrid,
+            Content = text,
         };
 
-        var row = new Grid { ColumnDefinitions = [new(PathColumn), new(GridLength.Star)], HeightRequest = RowHeight };
+        var row = new Grid { ColumnDefinitions = [new(PathColumn), new(GridLength.Star)], MinimumHeightRequest = RowHeight };
         row.Add(pathCell, 0, 0);
         row.Add(card, 1, 0);
         return row;
@@ -509,9 +529,12 @@ public sealed class StudyView : ContentView, ITabView
             });
         }
 
+        // Լայնությունը ֆիքսված չէ. երկար անունը (օր. «Սկզբնախաղ», մեծ տառաչափով) լայնացնում է քարտը,
+        // այլ ոչ թե մտնում հարևանի տակ։
         var chip = new VerticalStackLayout
         {
-            WidthRequest = 72,
+            MinimumWidthRequest = 72,
+            Padding = new Thickness(4, 0),
             Spacing = 5,
             Children =
             {
