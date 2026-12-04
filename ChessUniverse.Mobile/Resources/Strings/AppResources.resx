@@ -520,10 +520,436 @@
   <data name="Shop_Soon" xml:space="preserve">
     <value>Coming soon.</value>
   </data>
-  <data name="Study_Soon" xml:space="preserve">
-    <value>Coming soon.</value>
-  </data>
   <data name="Tab_Settings" xml:space="preserve">
     <value>Settings</value>
+  </data>
+  <data name="Study_Subtitle" xml:space="preserve">
+    <value>{0} sections · from zero to master</value>
+  </data>
+  <data name="Study_All" xml:space="preserve">
+    <value>All</value>
+  </data>
+  <data name="Study_StartHere" xml:space="preserve">
+    <value>Start here</value>
+  </data>
+  <data name="Study_SectionN" xml:space="preserve">
+    <value>Section {0}</value>
+  </data>
+  <data name="Study_Completed" xml:space="preserve">
+    <value>Completed</value>
+  </data>
+  <data name="Study_Open" xml:space="preserve">
+    <value>Open</value>
+  </data>
+  <data name="Study_Continue" xml:space="preserve">
+    <value>Continue</value>
+  </data>
+  <data name="Study_TestBadge" xml:space="preserve">
+    <value>Test</value>
+  </data>
+  <data name="Study_FinalTest" xml:space="preserve">
+    <value>Section test</value>
+  </data>
+  <data name="Study_FinalTestSub" xml:space="preserve">
+    <value>6 tasks · no hints</value>
+  </data>
+  <data name="Study_FinalWorld" xml:space="preserve">
+    <value>Section final</value>
+  </data>
+  <data name="Study_FinalWorldSub" xml:space="preserve">
+    <value>8 mixed puzzles · {0}</value>
+  </data>
+  <data name="Study_Practice" xml:space="preserve">
+    <value>Practice · {0}</value>
+  </data>
+  <data name="Study_LessonSoon" xml:space="preserve">
+    <value>The lesson itself is coming in the next update.</value>
+  </data>
+  <data name="Study_PracticeHint" xml:space="preserve">
+    <value>Meanwhile you can practise this theme in world {0} of the Universe.</value>
+  </data>
+  <data name="Study_Section_Beginners" xml:space="preserve">
+    <value>For beginners</value>
+  </data>
+  <data name="Study_Section_Openings" xml:space="preserve">
+    <value>Openings</value>
+  </data>
+  <data name="Study_Section_Middlegame" xml:space="preserve">
+    <value>Middlegame</value>
+  </data>
+  <data name="Study_Section_Tactics" xml:space="preserve">
+    <value>Tactics</value>
+  </data>
+  <data name="Study_Section_Mates" xml:space="preserve">
+    <value>Mating patterns</value>
+  </data>
+  <data name="Study_Section_Endgames" xml:space="preserve">
+    <value>Endgames</value>
+  </data>
+  <data name="Study_Section_Interesting" xml:space="preserve">
+    <value>Interesting</value>
+  </data>
+  <data name="Study_SectionShort_Beginners" xml:space="preserve">
+    <value>Beginner</value>
+  </data>
+  <data name="Study_SectionShort_Openings" xml:space="preserve">
+    <value>Openings</value>
+  </data>
+  <data name="Study_SectionShort_Middlegame" xml:space="preserve">
+    <value>Middlegame</value>
+  </data>
+  <data name="Study_SectionShort_Tactics" xml:space="preserve">
+    <value>Tactics</value>
+  </data>
+  <data name="Study_SectionShort_Mates" xml:space="preserve">
+    <value>Mates</value>
+  </data>
+  <data name="Study_SectionShort_Endgames" xml:space="preserve">
+    <value>Endgames</value>
+  </data>
+  <data name="Study_SectionShort_Interesting" xml:space="preserve">
+    <value>Interesting</value>
+  </data>
+  <data name="Study_Group_Pieces" xml:space="preserve">
+    <value>Board and pieces</value>
+  </data>
+  <data name="Study_Group_Rules" xml:space="preserve">
+    <value>Rules of the game</value>
+  </data>
+  <data name="Study_Group_FirstSteps" xml:space="preserve">
+    <value>First steps in a game</value>
+  </data>
+  <data name="Study_Group_BasicTactics" xml:space="preserve">
+    <value>Basic tricks</value>
+  </data>
+  <data name="Study_Group_AdvancedTactics" xml:space="preserve">
+    <value>Advanced tricks</value>
+  </data>
+  <data name="Study_Group_FamousGames" xml:space="preserve">
+    <value>Famous games</value>
+  </data>
+  <data name="Study_Group_BeautifulPuzzles" xml:space="preserve">
+    <value>Beautiful puzzles</value>
+  </data>
+  <data name="Study_Lesson_Board" xml:space="preserve">
+    <value>Board and squares</value>
+  </data>
+  <data name="Study_Lesson_Board_Sub" xml:space="preserve">
+    <value>From a1 to h8</value>
+  </data>
+  <data name="Study_Lesson_Rook" xml:space="preserve">
+    <value>Rook</value>
+  </data>
+  <data name="Study_Lesson_Rook_Sub" xml:space="preserve">
+    <value>Moves in straight lines</value>
+  </data>
+  <data name="Study_Lesson_Bishop" xml:space="preserve">
+    <value>Bishop</value>
+  </data>
+  <data name="Study_Lesson_Bishop_Sub" xml:space="preserve">
+    <value>Moves along diagonals</value>
+  </data>
+  <data name="Study_Lesson_Queen" xml:space="preserve">
+    <value>Queen</value>
+  </data>
+  <data name="Study_Lesson_Queen_Sub" xml:space="preserve">
+    <value>Rook and bishop in one</value>
+  </data>
+  <data name="Study_Lesson_King" xml:space="preserve">
+    <value>King</value>
+  </data>
+  <data name="Study_Lesson_King_Sub" xml:space="preserve">
+    <value>One square in any direction</value>
+  </data>
+  <data name="Study_Lesson_Knight" xml:space="preserve">
+    <value>Knight</value>
+  </data>
+  <data name="Study_Lesson_Knight_Sub" xml:space="preserve">
+    <value>L-shaped jump</value>
+  </data>
+  <data name="Study_Lesson_Pawn" xml:space="preserve">
+    <value>Pawn</value>
+  </data>
+  <data name="Study_Lesson_Pawn_Sub" xml:space="preserve">
+    <value>Moves forward, captures diagonally</value>
+  </data>
+  <data name="Study_Lesson_Capture" xml:space="preserve">
+    <value>Capturing</value>
+  </data>
+  <data name="Study_Lesson_Capture_Sub" xml:space="preserve">
+    <value>Who can take whom</value>
+  </data>
+  <data name="Study_Lesson_Check" xml:space="preserve">
+    <value>Check and defence</value>
+  </data>
+  <data name="Study_Lesson_Check_Sub" xml:space="preserve">
+    <value>Run, block or capture</value>
+  </data>
+  <data name="Study_Lesson_Mate" xml:space="preserve">
+    <value>Checkmate</value>
+  </data>
+  <data name="Study_Lesson_Mate_Sub" xml:space="preserve">
+    <value>When there is no escape</value>
+  </data>
+  <data name="Study_Lesson_Castling" xml:space="preserve">
+    <value>Castling</value>
+  </data>
+  <data name="Study_Lesson_Castling_Sub" xml:space="preserve">
+    <value>King and rook together</value>
+  </data>
+  <data name="Study_Lesson_Promotion" xml:space="preserve">
+    <value>Promotion</value>
+  </data>
+  <data name="Study_Lesson_Promotion_Sub" xml:space="preserve">
+    <value>A pawn on the last rank</value>
+  </data>
+  <data name="Study_Lesson_EnPassant" xml:space="preserve">
+    <value>En passant</value>
+  </data>
+  <data name="Study_Lesson_EnPassant_Sub" xml:space="preserve">
+    <value>A special pawn capture</value>
+  </data>
+  <data name="Study_Lesson_Stalemate" xml:space="preserve">
+    <value>Stalemate and draws</value>
+  </data>
+  <data name="Study_Lesson_Stalemate_Sub" xml:space="preserve">
+    <value>When there is no move</value>
+  </data>
+  <data name="Study_Lesson_Values" xml:space="preserve">
+    <value>Piece values</value>
+  </data>
+  <data name="Study_Lesson_Values_Sub" xml:space="preserve">
+    <value>1 · 3 · 3 · 5 · 9</value>
+  </data>
+  <data name="Study_Lesson_Hanging" xml:space="preserve">
+    <value>Hanging piece</value>
+  </data>
+  <data name="Study_Lesson_MateInOne" xml:space="preserve">
+    <value>Mate in one</value>
+  </data>
+  <data name="Study_Lesson_BackRank" xml:space="preserve">
+    <value>Back-rank mate</value>
+  </data>
+  <data name="Study_Lesson_QueenMate" xml:space="preserve">
+    <value>Mate with the queen</value>
+  </data>
+  <data name="Study_Lesson_QueenMate_Sub" xml:space="preserve">
+    <value>The king helps</value>
+  </data>
+  <data name="Study_Lesson_RookMate" xml:space="preserve">
+    <value>Mate with the rook</value>
+  </data>
+  <data name="Study_Lesson_RookMate_Sub" xml:space="preserve">
+    <value>The box method</value>
+  </data>
+  <data name="Study_Lesson_OpeningPrinciples" xml:space="preserve">
+    <value>Three opening principles</value>
+  </data>
+  <data name="Study_Lesson_OpeningPrinciples_Sub" xml:space="preserve">
+    <value>Centre, development, castling</value>
+  </data>
+  <data name="Study_Lesson_OpeningTraps" xml:space="preserve">
+    <value>Opening traps</value>
+  </data>
+  <data name="Study_Lesson_OpeningTraps_Sub" xml:space="preserve">
+    <value>Scholar&apos;s mate and Légal&apos;s mate</value>
+  </data>
+  <data name="Study_Lesson_Italian" xml:space="preserve">
+    <value>Italian Game</value>
+  </data>
+  <data name="Study_Lesson_Italian_Sub" xml:space="preserve">
+    <value>1.e4 e5 2.Nf3 Nc6 3.Bc4</value>
+  </data>
+  <data name="Study_Lesson_Spanish" xml:space="preserve">
+    <value>Spanish Game</value>
+  </data>
+  <data name="Study_Lesson_Spanish_Sub" xml:space="preserve">
+    <value>3.Bb5 · main lines</value>
+  </data>
+  <data name="Study_Lesson_Sicilian" xml:space="preserve">
+    <value>Sicilian Defence</value>
+  </data>
+  <data name="Study_Lesson_Sicilian_Sub" xml:space="preserve">
+    <value>1.e4 c5 · Black fights back</value>
+  </data>
+  <data name="Study_Lesson_French" xml:space="preserve">
+    <value>French Defence</value>
+  </data>
+  <data name="Study_Lesson_French_Sub" xml:space="preserve">
+    <value>1.e4 e6 · pawn structure</value>
+  </data>
+  <data name="Study_Lesson_CaroKann" xml:space="preserve">
+    <value>Caro-Kann</value>
+  </data>
+  <data name="Study_Lesson_CaroKann_Sub" xml:space="preserve">
+    <value>1.e4 c6 · solid play</value>
+  </data>
+  <data name="Study_Lesson_QueensGambit" xml:space="preserve">
+    <value>Queen&apos;s Gambit</value>
+  </data>
+  <data name="Study_Lesson_QueensGambit_Sub" xml:space="preserve">
+    <value>1.d4 d5 2.c4</value>
+  </data>
+  <data name="Study_Lesson_Plan" xml:space="preserve">
+    <value>Making a plan</value>
+  </data>
+  <data name="Study_Lesson_Plan_Sub" xml:space="preserve">
+    <value>What to do when there is no tactic</value>
+  </data>
+  <data name="Study_Lesson_Activity" xml:space="preserve">
+    <value>Piece activity</value>
+  </data>
+  <data name="Study_Lesson_Activity_Sub" xml:space="preserve">
+    <value>Improve your worst piece</value>
+  </data>
+  <data name="Study_Lesson_OpenFiles" xml:space="preserve">
+    <value>Open files and rooks</value>
+  </data>
+  <data name="Study_Lesson_OpenFiles_Sub" xml:space="preserve">
+    <value>A rook on an open file</value>
+  </data>
+  <data name="Study_Lesson_GoodBadBishop" xml:space="preserve">
+    <value>Good and bad bishop</value>
+  </data>
+  <data name="Study_Lesson_GoodBadBishop_Sub" xml:space="preserve">
+    <value>The colour of your pawns</value>
+  </data>
+  <data name="Study_Lesson_PawnStructure" xml:space="preserve">
+    <value>Pawn structure</value>
+  </data>
+  <data name="Study_Lesson_PawnStructure_Sub" xml:space="preserve">
+    <value>Doubled, isolated, passed</value>
+  </data>
+  <data name="Study_Lesson_WeakSquares" xml:space="preserve">
+    <value>Weak squares</value>
+  </data>
+  <data name="Study_Lesson_WeakSquares_Sub" xml:space="preserve">
+    <value>An outpost for the knight</value>
+  </data>
+  <data name="Study_Lesson_KingAttack" xml:space="preserve">
+    <value>Attacking the king</value>
+  </data>
+  <data name="Study_Lesson_KingAttack_Sub" xml:space="preserve">
+    <value>When and how</value>
+  </data>
+  <data name="Study_Lesson_Fork" xml:space="preserve">
+    <value>Fork</value>
+  </data>
+  <data name="Study_Lesson_Pin" xml:space="preserve">
+    <value>Pin</value>
+  </data>
+  <data name="Study_Lesson_Skewer" xml:space="preserve">
+    <value>Skewer</value>
+  </data>
+  <data name="Study_Lesson_Discovered" xml:space="preserve">
+    <value>Discovered attack</value>
+  </data>
+  <data name="Study_Lesson_DoubleCheck" xml:space="preserve">
+    <value>Double check</value>
+  </data>
+  <data name="Study_Lesson_Deflection" xml:space="preserve">
+    <value>Deflection</value>
+  </data>
+  <data name="Study_Lesson_Attraction" xml:space="preserve">
+    <value>Attraction</value>
+  </data>
+  <data name="Study_Lesson_Interference" xml:space="preserve">
+    <value>Interference</value>
+  </data>
+  <data name="Study_Lesson_Clearance" xml:space="preserve">
+    <value>Clearance</value>
+  </data>
+  <data name="Study_Lesson_XRay" xml:space="preserve">
+    <value>X-ray attack</value>
+  </data>
+  <data name="Study_Lesson_Overloading" xml:space="preserve">
+    <value>Overloading</value>
+  </data>
+  <data name="Study_Lesson_Intermezzo" xml:space="preserve">
+    <value>In-between move</value>
+  </data>
+  <data name="Study_Lesson_QuietMove" xml:space="preserve">
+    <value>Quiet move</value>
+  </data>
+  <data name="Study_Lesson_MateInTwo" xml:space="preserve">
+    <value>Mate in two</value>
+  </data>
+  <data name="Study_Lesson_Smothered" xml:space="preserve">
+    <value>Smothered mate</value>
+  </data>
+  <data name="Study_Lesson_Anastasia" xml:space="preserve">
+    <value>Anastasia&apos;s mate</value>
+  </data>
+  <data name="Study_Lesson_Arabian" xml:space="preserve">
+    <value>Arabian mate</value>
+  </data>
+  <data name="Study_Lesson_MateInThree" xml:space="preserve">
+    <value>Mate in three</value>
+  </data>
+  <data name="Study_Lesson_Boden" xml:space="preserve">
+    <value>Boden&apos;s mate</value>
+  </data>
+  <data name="Study_Lesson_Hook" xml:space="preserve">
+    <value>Hook mate</value>
+  </data>
+  <data name="Study_Lesson_TwoBishops" xml:space="preserve">
+    <value>Two bishops mate</value>
+  </data>
+  <data name="Study_Lesson_Opposition" xml:space="preserve">
+    <value>Opposition</value>
+  </data>
+  <data name="Study_Lesson_SquareRule" xml:space="preserve">
+    <value>Rule of the square</value>
+  </data>
+  <data name="Study_Lesson_PawnToQueen" xml:space="preserve">
+    <value>Pawn to queen</value>
+  </data>
+  <data name="Study_Lesson_LucenaPhilidor" xml:space="preserve">
+    <value>Lucena and Philidor</value>
+  </data>
+  <data name="Study_Lesson_QueenEndgame" xml:space="preserve">
+    <value>Queen endgame</value>
+  </data>
+  <data name="Study_Lesson_Zugzwang" xml:space="preserve">
+    <value>Zugzwang</value>
+  </data>
+  <data name="Study_Lesson_Underpromotion" xml:space="preserve">
+    <value>Underpromotion</value>
+  </data>
+  <data name="Study_Lesson_OperaGame" xml:space="preserve">
+    <value>The Opera Game</value>
+  </data>
+  <data name="Study_Lesson_OperaGame_Sub" xml:space="preserve">
+    <value>Morphy, Paris, 1858</value>
+  </data>
+  <data name="Study_Lesson_ImmortalGame" xml:space="preserve">
+    <value>The Immortal Game</value>
+  </data>
+  <data name="Study_Lesson_ImmortalGame_Sub" xml:space="preserve">
+    <value>Anderssen, London, 1851</value>
+  </data>
+  <data name="Study_Lesson_GameOfTheCentury" xml:space="preserve">
+    <value>The Game of the Century</value>
+  </data>
+  <data name="Study_Lesson_GameOfTheCentury_Sub" xml:space="preserve">
+    <value>13-year-old Fischer, 1956</value>
+  </data>
+  <data name="Study_Lesson_Petrosian" xml:space="preserve">
+    <value>Petrosian&apos;s prophylaxis</value>
+  </data>
+  <data name="Study_Lesson_Petrosian_Sub" xml:space="preserve">
+    <value>The art of defence</value>
+  </data>
+  <data name="Study_Lesson_Reti" xml:space="preserve">
+    <value>Réti study</value>
+  </data>
+  <data name="Study_Lesson_Reti_Sub" xml:space="preserve">
+    <value>The king chases two goals</value>
+  </data>
+  <data name="Study_Lesson_Sacrifice" xml:space="preserve">
+    <value>The art of sacrifice</value>
+  </data>
+  <data name="Study_Lesson_LongCombination" xml:space="preserve">
+    <value>Very long combinations</value>
   </data>
 </root>
