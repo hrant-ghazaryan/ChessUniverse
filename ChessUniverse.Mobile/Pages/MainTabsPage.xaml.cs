@@ -30,7 +30,7 @@ public partial class MainTabsPage : ContentPage
 
         _factories =
         [
-            () => new ComingSoonView((color, size) => AppIcons.Cart(color, size), "Tab_Shop", "Shop_Soon"),
+            () => new ShopView(),
             CreateWorldsView,
             () => HomeTab,
             () => new ComingSoonView((color, size) => AppIcons.Study(color, size), "Tab_Study", "Study_Soon"),
@@ -95,6 +95,7 @@ public partial class MainTabsPage : ContentPage
             HomeView.PawnHeight,
             HomeTab.PawnDiscRadius,
             theme.Light,
+            fadePawn: theme.Pieces != PieceStyle.Classic,
             alpha => BackgroundColor = new Color(
                 themeBackground.Red + (launch.Red - themeBackground.Red) * alpha,
                 themeBackground.Green + (launch.Green - themeBackground.Green) * alpha,

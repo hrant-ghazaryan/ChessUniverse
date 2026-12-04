@@ -5,6 +5,7 @@ using ChessUniverse.Mobile.Controls;
 using ChessUniverse.Mobile.Daily;
 using ChessUniverse.Mobile.Localization;
 using ChessUniverse.Mobile.Settings;
+using ChessUniverse.Mobile.Store;
 
 namespace ChessUniverse.Mobile.Views;
 
@@ -123,6 +124,85 @@ public partial class SettingsView : ContentView, ITabView
             ThemeOptions.Add(card, i, 0);
             _themeCards.Add((theme, card));
         }
+
+        // Վճարովի ոճերը նույն շարքում են (քարտերը ստեղծվում են RefreshPremiumThemes-ում)։
+        foreach (BoardTheme _ in BoardThemes.Premium)
+            ThemeOptions.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+    }
+
+    // Վճարովի ոճերը։ Գնվածը ընտրվում է սովորական ձևով, չգնվածը մգացած է՝ կողպեքով և գնով, և հպումը
+    // բացում է գնման թերթը։ Քարտերը վերակառուցվում են ամեն թարմացման ժամանակ, որովհետև գնումը կարող էր
+    // կատարվել Խանութում, մինչ այս ներդիրը բաց չէր։
+    private readonly List<View> _premiumCards = [];
+
+    private void RefreshPremiumThemes(AppPalette palette, BoardTheme currentTheme)
+    {
+        foreach (View old in _premiumCards)
+            ThemeOptions.Remove(old);
+        _premiumCards.Clear();
+
+        IPurchaseService store = PurchaseService.Instance;
+        int column = BoardThemes.Basic.Count;
+
+        foreach (BoardTheme theme in BoardThemes.Premium)
+        {
+            bool owned = store.IsOwned(theme.ProductId!);
+
+            var board = MiniBoard(theme);
+            board.Opacity = owned ? 1 : 0.35;
+
+            var name = new Label
+            {
+                Text = LocalizationService.Instance[theme.NameKey],
+                FontSize = 12,
+                HorizontalTextAlignment = TextAlignment.Center,
+                TextColor = owned ? palette.Text : palette.TextMuted,
+            };
+
+            var content = new VerticalStackLayout { Spacing = 6, Children = { board, name } };
+            if (!owned)
+            {
+                content.Add(new HorizontalStackLayout
+                {
+                    Spacing = 3,
+                    HorizontalOptions = LayoutOptions.Center,
+                    Children =
+                    {
+                        AppIcons.Lock(palette.TextMuted, 11),
+                        new Label { Text = store.PriceOf(theme.ProductId!), FontSize = 10, TextColor = palette.TextMuted },
+                    },
+                });
+            }
+
+            var card = new Border
+            {
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
+                StrokeThickness = 2,
+                Stroke = theme == currentTheme ? palette.Accent : Colors.Transparent,
+                BackgroundColor = palette.Surface,
+                Padding = new Thickness(6, 10),
+                Content = content,
+            };
+
+            if (owned)
+                AddTap(card, () => _settings.BoardTheme = theme);
+            else
+                AddPurchaseTap(card, theme);
+
+            ThemeOptions.Add(card, column++, 0);
+            _premiumCards.Add(card);
+        }
+    }
+
+    private void AddPurchaseTap(View view, BoardTheme theme)
+    {
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += async (_, _) =>
+        {
+            if (await StylePurchaseSheet.OpenAsync(theme))
+                RefreshSelection();   // գնված ոճը արդեն կիրառված է
+        };
+        view.GestureRecognizers.Add(tap);
     }
 
     // Ամսվա ոճերը։ Քարտերը վերակառուցվում են ամեն անգամ (RefreshMonthThemes), որովհետև բաց/փակ
@@ -270,6 +350,7 @@ public partial class SettingsView : ContentView, ITabView
         foreach (Label name in _themeNames)
             name.TextColor = palette.Text;
 
+        RefreshPremiumThemes(palette, currentTheme);
         RefreshMonthThemes(palette, currentTheme);
         RefreshReminder();
 

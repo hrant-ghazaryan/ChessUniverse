@@ -512,9 +512,21 @@
   <data name="Tab_Study" xml:space="preserve">
     <value>Ուսուցում</value>
   </data>
-  <data name="Shop_Soon" xml:space="preserve">
-    <value>Շուտով։</value>
-  </data>
+  <data name="Shop_Title" xml:space="preserve"><value>Խանութ</value></data>
+  <data name="Shop_PremiumStyles" xml:space="preserve"><value>Պրեմիում ոճեր</value></data>
+  <data name="Shop_Apply" xml:space="preserve"><value>Կիրառել</value></data>
+  <data name="Shop_Active" xml:space="preserve"><value>Ակտիվ</value></data>
+  <data name="Shop_Restore" xml:space="preserve"><value>Վերականգնել գնումները</value></data>
+  <data name="Shop_Restored" xml:space="preserve"><value>Վերականգնված գնումներ՝ {0}։</value></data>
+  <data name="Shop_NothingToRestore" xml:space="preserve"><value>Գնումներ չգտնվեցին։</value></data>
+  <data name="Theme_Graphite" xml:space="preserve"><value>Գրաֆիտ</value></data>
+  <data name="Purchase_Kind" xml:space="preserve"><value>Պրեմիում ոճ</value></data>
+  <data name="Purchase_IncludesPieces" xml:space="preserve"><value>Մինիմալիստական խաղաքարեր</value></data>
+  <data name="Purchase_IncludesBoard" xml:space="preserve"><value>Խորը գրաֆիտե տախտակ</value></data>
+  <data name="Purchase_IncludesInterface" xml:space="preserve"><value>Մուգ ինտերֆեյս ամբողջ հավելվածում</value></data>
+  <data name="Purchase_Buy" xml:space="preserve"><value>Գնել · {0}</value></data>
+  <data name="Purchase_Unavailable" xml:space="preserve"><value>Գնումները դեռ հասանելի չեն։</value></data>
+  <data name="Purchase_Failed" xml:space="preserve"><value>Գնումը չհաջողվեց։ Փորձիր նորից։</value></data>
   <data name="Study_Soon" xml:space="preserve">
     <value>Շուտով։</value>
   </data>

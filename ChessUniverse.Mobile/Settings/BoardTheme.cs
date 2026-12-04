@@ -16,11 +16,16 @@ public sealed record AppPalette(
 //   Palette   — ծրագրի մնացած գույները այս թեմայի համար;
 //   Month     — ամսվա ոճերի համար (1…12). բացվում է այդ ամսվա արծաթե կնիքով (տես ThemeUnlocks);
 //   TurnCell  — խնդրի ցուցատախտակի ձախ վանդակի ֆոնը (այնտեղ երևում է քայլող կողմի զինվորը)։
-//               Եթե տրված չէ, օգտագործվում է տախտակի բաց վանդակի գույնը (Light)։
+//               Եթե տրված չէ, օգտագործվում է տախտակի բաց վանդակի գույնը (Light);
+//   Pieces    — խաղաքարերի հավաքածուն այս թեմայում (ամբողջ ծրագրում, տես PieceViews);
+//   ProductId — վճարովի ոճերի համար՝ խանութի ապրանքի id-ն (տես Store/PurchaseService). null՝ անվճար։
 public sealed record BoardTheme(string Id, string NameKey, Color Light, Color Dark, Color Highlight, AppPalette Palette,
-    int? Month = null, Color? TurnCell = null)
+    int? Month = null, Color? TurnCell = null, Controls.PieceStyle Pieces = Controls.PieceStyle.Classic,
+    string? ProductId = null)
 {
     public Color TurnBackground => TurnCell ?? Light;
+
+    public bool IsPremium => ProductId is not null;
 }
 
 public static class BoardThemes
@@ -84,7 +89,25 @@ public static class BoardThemes
         Month(12, "#F8F9FB", "#9AA3AE", "#9CC8F5", "#14171B", "#1F2329", "#F1F3F6", "#AEB6C0", "#6F7A88"),  // Ձյուն
     ];
 
-    public static IReadOnlyList<BoardTheme> All { get; } = [.. Basic, .. Monthly];
+    // «Գրաֆիտ» — առաջին վճարովի ոճը. մինիմալիստական խաղաքարեր, խորը մոխրագույն տախտակ, սաթե ընդգծում և
+    // մուգ ինտերֆեյս ամբողջ ծրագրում։ Գնվում և օգտագործվում է միայն ամբողջությամբ. այս խաղաքարերը այլ
+    // տախտակների հետ չեն խառնվում։ Id-ն և ProductId-ն պահվում են (կարգավորումներ, գնումներ). երբեք չփոխել։
+    public static BoardTheme Graphite { get; } = new(
+        "graphite", "Theme_Graphite",
+        Color.FromArgb("#D6D8DC"), Color.FromArgb("#555B64"), Color.FromArgb("#D9A441"),
+        new AppPalette(
+            Background: Color.FromArgb("#101113"),
+            Surface: Color.FromArgb("#1A1C1F"),
+            Text: Color.FromArgb("#EAEBED"),
+            TextMuted: Color.FromArgb("#979CA4"),
+            Accent: Color.FromArgb("#454B55")),
+        Pieces: Controls.PieceStyle.Graphite,
+        ProductId: "style_graphite");
+
+    // Վճարովի ոճերը (խանութում և կարգավորումներում)։ Ամսվա ոճերը վաստակվում են, դրանք երբեք չեն վաճառվում։
+    public static IReadOnlyList<BoardTheme> Premium { get; } = [Graphite];
+
+    public static IReadOnlyList<BoardTheme> All { get; } = [.. Basic, .. Monthly, .. Premium];
 
     private static BoardTheme Month(int month, string light, string dark, string highlight,
         string background, string surface, string text, string muted, string accent) => new(

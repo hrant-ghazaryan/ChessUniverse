@@ -107,8 +107,12 @@ public partial class SplashView : ContentView
     //   center     — գլխավոր էջի զինվորի կենտրոնը այս շերտի կոորդինատներով;
     //   pawnHeight — նրա բարձրությունը, discRadius/discColor — նրա տակի շրջանը;
     //   background — կանչվում է ամեն կադր ֆոնի թափանցիկությամբ (1 → 0), որ էջը իր ֆոնը փոխի նույն պահին։
-    public Task FlyToAsync(Point center, double pawnHeight, double discRadius, Color discColor, Action<float> background)
+    //   fadePawn   — գլխավոր էջի զինվորը այլ հավաքածուից է (օր. «Գրաֆիտ»). մեր զինվորը մարում է ֆոնի հետ,
+    //                որ վերջում երևա իսկականը, ոչ թե երկուսը իրար վրա։
+    public Task FlyToAsync(Point center, double pawnHeight, double discRadius, Color discColor, bool fadePawn,
+        Action<float> background)
     {
+        _drawable.FadePawn = fadePawn;
         _drawable.FlyCenter = new PointF((float)center.X, (float)center.Y);
         _drawable.FlyHeight = (float)pawnHeight;
         _drawable.DiscRadius = (float)discRadius;
@@ -220,6 +224,7 @@ public partial class SplashView : ContentView
         public float FlyHeight { get; set; }
         public float DiscRadius { get; set; }
         public Color DiscColor { get; set; } = Colors.White;
+        public bool FadePawn { get; set; }
 
         public float BackgroundAlpha => 1 - EaseInOut(FlyProgress(BackgroundStart, BackgroundMs));
 
@@ -251,6 +256,9 @@ public partial class SplashView : ContentView
 
             float form = Progress(IntroTime, FormStart, FormMs);
             DrawConstellation(canvas, startCenter, startHeight, fade: 1 - form);
+
+            if (FadePawn)
+                form *= backgroundAlpha;
 
             if (form > 0)
             {

@@ -30,6 +30,7 @@ public sealed class BottomTabBar : ContentView
     private readonly Border _centerButton;
 
     private int _selected = HomeTab;
+    private PieceStyle? _centerStyle;   // որ հավաքածուով է ստեղծված կենտրոնի զինվորը
 
     public event EventHandler<int>? TabSelected;
 
@@ -49,7 +50,6 @@ public sealed class BottomTabBar : ContentView
             HeightRequest = CenterSize,
             StrokeShape = new Ellipse(),
             StrokeThickness = 4,
-            Content = PieceViews.Create(PieceType.Pawn, PieceColor.White, CenterSize * 0.9),
             HorizontalOptions = LayoutOptions.Center,
             // Կոճակը կիսով չափ դուրս է գալիս գոտուց վերև։
             TranslationY = -CenterSize / 2 + 6,
@@ -149,6 +149,14 @@ public sealed class BottomTabBar : ContentView
         {
             icon.Content = create(ColorFor(tab), IconSize);
             label.TextColor = ColorFor(tab);
+        }
+
+        // Կենտրոնի զինվորը՝ թեմայի խաղաքարերով (օր. «Գրաֆիտ»)։ Նորից ենք ստեղծում միայն հավաքածուն փոխվելիս։
+        PieceStyle style = SettingsService.Instance.BoardTheme.Pieces;
+        if (_centerButton.Content is null || _centerStyle != style)
+        {
+            _centerStyle = style;
+            _centerButton.Content = PieceViews.Create(PieceType.Pawn, PieceColor.White, CenterSize * 0.9);
         }
 
         _homeLabel.TextColor = ColorFor(HomeTab);

@@ -15,13 +15,28 @@ namespace ChessUniverse.Mobile.Controls;
 //   Draw / CreateCanvas — կտավի վրա (մեկ native View կամ նույնիսկ ոչ մեկը, եթե նկարվում է ընդհանուր
 //                          կտավի վրա). տախտակների համար, որտեղ խաղաքարերը շատ են;
 //   Create              — սովորական View-երով (Label, Path). առանձին, մեծ պատկերների համար։
+//
+// Հավաքածուն (PieceStyle) վերցվում է ընտրված թեմայից, դրա համար ամբողջ ծրագիրը (տախտակներ, գլխավոր էջի
+// զինվոր, ներքևի գոտի, ուղեցույց) միասին է անցնում, օր., «Գրաֆիտ» խաղաքարերին։ Խանութը, որ պետք է ցույց
+// տա այլ թեմայի խաղաքարերը, հավաքածուն տալիս է բացահայտ (style պարամետր)։
 public static class PieceViews
 {
     public static readonly Color Ink = Color.FromArgb("#2C2C2A");
 
-    // Խաղաքարը կտավի վրա, տրված վանդակի մեջ։
-    public static void Draw(ICanvas canvas, PieceType type, PieceColor color, RectF square)
+    public static PieceStyle ActiveStyle => Settings.SettingsService.Instance.BoardTheme.Pieces;
+
+    // Խաղաքարը կտավի վրա, տրված վանդակի մեջ, ընտրված թեմայի հավաքածուով։
+    public static void Draw(ICanvas canvas, PieceType type, PieceColor color, RectF square) =>
+        Draw(canvas, type, color, square, ActiveStyle);
+
+    public static void Draw(ICanvas canvas, PieceType type, PieceColor color, RectF square, PieceStyle style)
     {
+        if (style == PieceStyle.Graphite)
+        {
+            GraphitePieces.Draw(canvas, type, color, square);
+            return;
+        }
+
         if (type == PieceType.Pawn)
         {
             DrawPawn(canvas, color, square);
@@ -58,7 +73,10 @@ public static class PieceViews
         public PieceType Type { get; set; }
         public PieceColor Color { get; set; }
 
-        public void Draw(ICanvas canvas, RectF rect) => PieceViews.Draw(canvas, Type, Color, rect);
+        // null՝ ընտրված թեմայի հավաքածուն (նկարելու պահին)։
+        public PieceStyle? Style { get; set; }
+
+        public void Draw(ICanvas canvas, RectF rect) => PieceViews.Draw(canvas, Type, Color, rect, Style ?? ActiveStyle);
     }
 
     // Զինվորի ուրվագիծը կտավի համար. նույն ձևն է, ինչ PawnPathData-ն (45×45 համակարգ)։
@@ -108,8 +126,26 @@ public static class PieceViews
     }
 
     // cell — վանդակի չափը. խաղաքարը չափվում է դրա համեմատ։
-    public static View Create(PieceType type, PieceColor color, double cell)
+    public static View Create(PieceType type, PieceColor color, double cell) =>
+        Create(type, color, cell, ActiveStyle);
+
+    public static View Create(PieceType type, PieceColor color, double cell, PieceStyle style)
     {
+        // «Գրաֆիտ» խաղաքարերը միայն կտավով են. վանդակի չափի կտավ, որի մեջ խաղաքարը նկարվում է ամբողջ վանդակով։
+        if (style == PieceStyle.Graphite)
+        {
+            return new GraphicsView
+            {
+                Drawable = new PieceDrawable { Type = type, Color = color, Style = style },
+                BackgroundColor = Colors.Transparent,
+                WidthRequest = cell,
+                HeightRequest = cell,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center,
+                InputTransparent = true,
+            };
+        }
+
         if (type == PieceType.Pawn)
             return CreatePawn(color, cell);
 

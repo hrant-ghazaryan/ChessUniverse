@@ -40,16 +40,25 @@ public sealed class SettingsService
         }
     }
 
+    // Թեման պահվում է նաև հիշողության մեջ. խաղաքարերը նկարելիս (ամեն խաղաքար, ամեն կադր) ծրագիրը հարցնում
+    // է թեմայի հավաքածուն (PieceViews.ActiveStyle), և ամեն անգամ Preferences կարդալը ավելորդ կլիներ։
+    private BoardTheme? _boardTheme;
+
     public BoardTheme BoardTheme
     {
-        get => BoardThemes.Find(_preferences.Get(BoardThemeKey, BoardThemes.Default.Id));
+        get => _boardTheme ??= Usable(BoardThemes.Find(_preferences.Get(BoardThemeKey, BoardThemes.Default.Id)));
         set
         {
             _preferences.Set(BoardThemeKey, value.Id);
+            _boardTheme = value;
             ThemeResources.Apply(value);   // ամբողջ ծրագրի գույները փոխվում են անմիջապես
             Changed?.Invoke(this, EventArgs.Empty);
         }
     }
+
+    // Վճարովի ոճը, որը այլևս գնված չէ (օր. գումարը վերադարձվել է), փոխարինվում է լռելյայնով։
+    private static BoardTheme Usable(BoardTheme theme) =>
+        theme.ProductId is { } product && !Store.PurchaseService.Instance.IsOwned(product) ? BoardThemes.Default : theme;
 
     public string LanguageCode
     {

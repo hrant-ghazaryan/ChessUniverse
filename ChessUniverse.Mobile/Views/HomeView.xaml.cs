@@ -103,6 +103,7 @@ public partial class HomeView : ContentView, ITabView
     // Զինվորի չափերը։ Մեկնարկային անիմացիան (SplashView) իր զինվորին բերում է ճիշտ այստեղ և այս չափով,
     // դրա համար, երբ մեկնարկային շերտը մարում է, տարբերություն չի երևում։
     private const double PawnCell = 96;
+    private PieceStyle? _pawnStyle;   // որ հավաքածուով է ստեղծված PawnView-ի զինվորը
     public static double PawnHeight => PawnCell * PieceViews.PawnFill;
     public double PawnDiscRadius => PawnDisc.WidthRequest / 2;
 
@@ -132,7 +133,13 @@ public partial class HomeView : ContentView, ITabView
     private void RefreshPawn(PawnJourney journey, BoardTheme theme)
     {
         PawnDisc.BackgroundColor = theme.Light;
-        PawnView.Content ??= PieceViews.Create(PieceType.Pawn, PieceColor.White, PawnCell);
+
+        // Զինվորը նորից ենք ստեղծում միայն, երբ թեմայի խաղաքարերի հավաքածուն փոխվել է (օր. «Գրաֆիտ»)։
+        if (PawnView.Content is null || _pawnStyle != theme.Pieces)
+        {
+            _pawnStyle = theme.Pieces;
+            PawnView.Content = PieceViews.Create(PieceType.Pawn, PieceColor.White, PawnCell);
+        }
         Ring.SetColors(theme.Palette.Surface, journey.IsAwaitingPromotion ? DailyStyle.Gold : theme.Palette.Accent);
     }
 
