@@ -118,7 +118,25 @@ public sealed class PuzzleBoardViewModel : INotifyPropertyChanged
 
     public bool IsCompleted => _session.IsCompleted;
 
-    public bool IsAssisted => _hintsUsed > 0;
+    public bool IsAssisted => _hintsUsed > 0 || _solutionWatched;
+
+    // Խնդիրը (արդեն խաղացողի կողմի համար)՝ «Դիտել լուծումը»-ի համար։
+    public ChessPuzzle Puzzle => _puzzle;
+
+    private bool _solutionWatched;
+
+    // «Դիտել լուծումը». վարժությունում (արդեն լուծված կամ այլ աշխարհի խնդիր) ոչինչ չի փոխում։ Իսկ եթե
+    // խնդիրը զինվորի ճանապարհին դեռ չլուծված է (պահվել է լուծելուց առաջ), լուծումը տեսնելուց հետո
+    // լուծելը հաշվվում է օգնությամբ («✓»), ինչպես նավակի օգնությունից հետո. այլապես լուծումը դիտելով
+    // կարելի կլիներ «անթերի» քայլեցնել զինվորին։
+    public void MarkSolutionWatched()
+    {
+        if (_solutionWatched || IsPractice || IsDaily || IsCompleted)
+            return;
+
+        _solutionWatched = true;
+        OnGradeChanged();
+    }
 
     // Լուծման ընթացիկ (սպասվող) քայլը, կամ null, եթե խնդիրը ավարտված է։
     public MoveInfo? ExpectedMove => _session.GetHint();

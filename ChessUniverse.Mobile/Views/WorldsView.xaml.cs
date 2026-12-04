@@ -401,7 +401,7 @@ public partial class WorldsView : ContentView, ITabView
             tap.Tapped += async (_, _) =>
             {
                 await SavedPuzzlesPage.PressAsync(item);
-                await AppNavigation.PushAsync(() => new PuzzleBoardPage(puzzle));
+                await AppNavigation.PushAsync(() => new PuzzleBoardPage(puzzle, saved: true));
             };
             item.GestureRecognizers.Add(tap);
             row.Add(item);

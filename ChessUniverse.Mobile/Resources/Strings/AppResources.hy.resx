@@ -527,6 +527,17 @@
   <data name="Purchase_Buy" xml:space="preserve"><value>Գնել · {0}</value></data>
   <data name="Purchase_Unavailable" xml:space="preserve"><value>Գնումները դեռ հասանելի չեն։</value></data>
   <data name="Purchase_Failed" xml:space="preserve"><value>Գնումը չհաջողվեց։ Փորձիր նորից։</value></data>
+  <data name="Saved_Note" xml:space="preserve"><value>Նշում</value></data>
+  <data name="Saved_NotePlaceholder" xml:space="preserve"><value>Ինչո՞ւ ես պահել այս խնդիրը</value></data>
+  <data name="Saved_Today" xml:space="preserve"><value>պահված է այսօր</value></data>
+  <data name="Saved_Yesterday" xml:space="preserve"><value>պահված է երեկ</value></data>
+  <data name="Saved_DaysAgo" xml:space="preserve"><value>պահված է {0} օր առաջ</value></data>
+  <data name="Replay_Watch" xml:space="preserve"><value>Դիտել լուծումը</value></data>
+  <data name="Replay_Title" xml:space="preserve"><value>Լուծում</value></data>
+  <data name="Replay_Play" xml:space="preserve"><value>Խաղալ</value></data>
+  <data name="Replay_Pause" xml:space="preserve"><value>Դադար</value></data>
+  <data name="Replay_Again" xml:space="preserve"><value>Նորից</value></data>
+  <data name="Replay_AlsoMate" xml:space="preserve"><value>Մատ է նաև՝ {0}</value></data>
   <data name="Tab_Settings" xml:space="preserve">
     <value>Կարգավորում</value>
   </data>

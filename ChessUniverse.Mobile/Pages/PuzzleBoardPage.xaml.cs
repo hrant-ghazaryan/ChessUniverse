@@ -54,10 +54,12 @@ public partial class PuzzleBoardPage : ContentPage
     // dailyDay != null → օրվա խնդիր. չկան զինվորի ուղին և օգնականները (դրանք ֆայլի ճանապարհի մասն են),
     // իսկ լուծելուց հետո «Հաջորդ»-ի փոխարեն բացվում է շարքի էջը։
     // archive = true → անցած օրվա խնդիր. ոչինչ չի գրանցվում, «Հաջորդ»-ը պարզապես վերադառնում է։
-    public PuzzleBoardPage(ChessPuzzle puzzle, DateOnly? dailyDay = null, bool archive = false)
+    // saved = true → բացվել է պահվածներից. ներքևում նշումն է և «Դիտել լուծումը» (տես PuzzleBoardPage.Saved.cs)։
+    public PuzzleBoardPage(ChessPuzzle puzzle, DateOnly? dailyDay = null, bool archive = false, bool saved = false)
     {
         _dailyDay = dailyDay;
         _archive = archive;
+        _saved = saved && dailyDay is null;
         InitializeComponent();
 
         Board.SquareTapped += OnSquareTapped;
@@ -71,6 +73,9 @@ public partial class PuzzleBoardPage : ContentPage
 
         LoadPuzzle(puzzle);
         PrepareDonePanel();
+
+        if (_saved)
+            ConfigureSaved();
 
         // Մուտքի անիմացիա (OnAppearing). պարունակությունը սկզբում թափանցիկ է և մի քիչ ներքև։
         PageRoot.Opacity = 0;
@@ -258,8 +263,12 @@ public partial class PuzzleBoardPage : ContentPage
 
     private async void OnSaveTapped(object? sender, TappedEventArgs e)
     {
+        CommitNote();
         SavedPuzzlesStore.Toggle(_viewModel.PuzzleId, ProgressService.Instance.Journey.World);
         UpdateSaveButton();
+
+        if (_saved)
+            RefreshNoteCard();
 
         await SaveIcon.ScaleToAsync(1.25, 90, Easing.CubicOut);
         await SaveIcon.ScaleToAsync(1, 140, Easing.CubicIn);

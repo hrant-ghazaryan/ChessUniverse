@@ -125,6 +125,43 @@
 
             <controls:PuzzleBoardView x:Name="Board" />
 
+            <!-- Միայն պահված խնդրի էջում (պահվածների ցանկից բացելիս). խաղացողի նշումը, իսկ «Դիտել լուծումը»-ի
+                 ժամանակ նրա տեղում՝ լուծման քայլերը։ Գույները դրվում են կոդում (ConfigureSaved)։ -->
+            <Grid x:Name="SavedPanel" IsVisible="False">
+                <Border x:Name="NoteCard" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12,8,12,2">
+                    <VerticalStackLayout Spacing="0">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
+                            <ContentView x:Name="NoteIcon" VerticalOptions="Center" />
+                            <Label Grid.Column="1" Text="{loc:Translate Saved_Note}" FontSize="12" TextColor="{DynamicResource AppTextMuted}" VerticalOptions="Center" />
+                            <Label x:Name="SavedSinceLabel" Grid.Column="2" FontSize="12" TextColor="{DynamicResource AppTextMuted}" VerticalOptions="Center" />
+                        </Grid>
+                        <Editor
+                            x:Name="NoteEditor"
+                            AutoSize="TextChanges"
+                            FontSize="14"
+                            MaxLength="300"
+                            MinimumHeightRequest="40"
+                            MaximumHeightRequest="100"
+                            BackgroundColor="Transparent"
+                            TextColor="{DynamicResource AppText}"
+                            PlaceholderColor="{DynamicResource AppTextMuted}"
+                            Placeholder="{loc:Translate Saved_NotePlaceholder}"
+                            Unfocused="OnNoteUnfocused" />
+                    </VerticalStackLayout>
+                </Border>
+                <Border x:Name="ReplayCard" IsVisible="False" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12,10" BackgroundColor="{DynamicResource AppSurface}">
+                    <VerticalStackLayout Spacing="8">
+                        <Grid ColumnDefinitions="*,Auto">
+                            <Label Text="{loc:Translate Replay_Title}" FontSize="14" FontAttributes="Bold" TextColor="{DynamicResource AppText}" VerticalOptions="Center" />
+                            <Label x:Name="ReplayCountLabel" Grid.Column="1" FontSize="12" TextColor="{DynamicResource AppTextMuted}" VerticalOptions="Center" />
+                        </Grid>
+                        <FlexLayout x:Name="ReplayMoves" Wrap="Wrap" />
+                        <Label x:Name="ReplayAltLabel" FontSize="12" TextColor="{DynamicResource AppTextMuted}" IsVisible="False" />
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+
+            <Grid>
             <Grid x:Name="ActionRow" ColumnDefinitions="*,*,*" ColumnSpacing="10">
                 <!-- Օգնություն (աստղադիտակ). սեղմելիս բացվում է 4 խաղաքարի «հովհարը»։ -->
                 <Border
@@ -137,6 +174,22 @@
                         <TapGestureRecognizer Tapped="OnHintClicked" />
                     </Border.GestureRecognizers>
                     <ContentView x:Name="HintIcon" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <!-- Պահված խնդրում աստղադիտակի տեղում՝ «Դիտել լուծումը» -->
+                <Border
+                    x:Name="WatchButton"
+                    IsVisible="False"
+                    HeightRequest="48"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 12"
+                    BackgroundColor="{DynamicResource AppSurface}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnWatchTapped" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                        <ContentView x:Name="WatchIcon" VerticalOptions="Center" />
+                        <Label Text="{loc:Translate Replay_Watch}" FontSize="14" TextColor="{DynamicResource AppText}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
                 </Border>
                 <!-- Նորից -->
                 <Border
@@ -164,6 +217,39 @@
                     </Border.GestureRecognizers>
                     <ContentView x:Name="SaveIcon" HorizontalOptions="Center" VerticalOptions="Center" />
                 </Border>
+            </Grid>
+
+            <!-- «Դիտել լուծումը»-ի կառավարումը. նախորդ քայլ · դադար/խաղալ · հաջորդ քայլ · փակել։
+                 Նույն բարձրությունն ունի, ինչ ActionRow-ը, և նրա տեղում է, դրա համար տախտակը չի շարժվում։ -->
+            <Grid x:Name="ReplayRow" ColumnDefinitions="56,*,56,56" ColumnSpacing="10" IsVisible="False">
+                <Border x:Name="ReplayPrevButton" HeightRequest="48" StrokeThickness="0" StrokeShape="RoundRectangle 12" BackgroundColor="{DynamicResource AppSurface}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnReplayPrevTapped" />
+                    </Border.GestureRecognizers>
+                    <ContentView x:Name="ReplayPrevIcon" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <Border Grid.Column="1" HeightRequest="48" StrokeThickness="0" StrokeShape="RoundRectangle 12" BackgroundColor="{DynamicResource AppSurface}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnReplayToggleTapped" />
+                    </Border.GestureRecognizers>
+                    <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
+                        <ContentView x:Name="ReplayToggleIcon" VerticalOptions="Center" />
+                        <Label x:Name="ReplayToggleLabel" FontSize="14" TextColor="{DynamicResource AppText}" VerticalOptions="Center" />
+                    </HorizontalStackLayout>
+                </Border>
+                <Border x:Name="ReplayNextButton" Grid.Column="2" HeightRequest="48" StrokeThickness="0" StrokeShape="RoundRectangle 12" BackgroundColor="{DynamicResource AppSurface}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnReplayNextTapped" />
+                    </Border.GestureRecognizers>
+                    <ContentView x:Name="ReplayNextIcon" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <Border Grid.Column="3" HeightRequest="48" StrokeThickness="0" StrokeShape="RoundRectangle 12" BackgroundColor="{DynamicResource AppSurface}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnReplayCloseTapped" />
+                    </Border.GestureRecognizers>
+                    <ContentView x:Name="ReplayCloseIcon" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+            </Grid>
             </Grid>
         </VerticalStackLayout>
 
