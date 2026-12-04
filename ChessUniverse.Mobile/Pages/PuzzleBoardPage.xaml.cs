@@ -323,7 +323,14 @@ public partial class PuzzleBoardPage : ContentPage
 
     private async void OnSquareTapped(object? sender, PiecePosition square)
     {
-        if (_busy || _viewModel.IsCompleted)
+        // Լուծելուց հետո տախտակին հպելը բացում է վահանակը (առանց սպասելու ուղու զինվորի ցատկին)։
+        if (_viewModel.IsCompleted)
+        {
+            RequestDonePanel();
+            return;
+        }
+
+        if (_busy)
             return;
 
         if (_viewModel.IsOwnPiece(square))
@@ -542,6 +549,12 @@ public partial class PuzzleBoardPage : ContentPage
         // Թափանցիկ ու «անզգա» տողը պահում է տեղը, դրա համար տախտակը մնում է նույն դիրքում։
         ActionRow.InputTransparent = true;
 
+        // Էջի ցանկացած դատարկ տեղում (վերնագիր, ցուցատախտակ, լուսանցքներ) հպումը նույնպես բացում է
+        // վահանակը։ Ավելացնում ենք միայն հիմա, որ խաղի ընթացքում այն չխանգարի տախտակի ժեստերին։
+        var pageTap = new TapGestureRecognizer();
+        pageTap.Tapped += OnPageTapped;
+        PageRoot.GestureRecognizers.Add(pageTap);
+
         Task<string> record = _viewModel.RecordSolveAsync();
         await Task.WhenAll(
             Board.ShowMateAsync(new BoardMarks { LastMove = _lastMove, Mate = matedKing }, MateFadeMs),
@@ -555,6 +568,21 @@ public partial class PuzzleBoardPage : ContentPage
         ChessPuzzle? next = ProgressService.Instance.NextPuzzle();
         PawnJourney after = ProgressService.Instance.Journey;
 
+        DoneGradeLabel.Text = _viewModel.GradeText;
+        DoneGradeLabel.TextColor = GradeAccent();
+        DonePawnLabel.Text = pawnText;
+        NextButton.IsVisible = _viewModel.IsDaily || next is not null;
+
+        // Տեքստերի փոփոխությունը վահանակի դասավորությունն է թարմացնում. թողնում ենք, որ դա կատարվի
+        // հաջորդ կադրում, նախքան շարժումը կսկսվի, այլապես անիմացիայի առաջին կադրը կուշանար։
+        await Task.Delay(FrameMs);
+
+        // Այսուհետ էկրանին հպելը բացում է վահանակը անմիջապես (ShowDonePanelAsync), իսկ զինվորը շարունակում
+        // է իր ցատկը վահանակի տակից երևացող ուղու վրա։ Եթե հպումն եղել է ավելի շուտ, վահանակը բացվում է հիմա։
+        _donePanelReady = true;
+        if (_donePanelRequested)
+            _ = ShowDonePanelAsync();
+
         if (pawnMayMove && after.File == fromFile && after.Rank > fromRank)
         {
             await Task.Delay(PawnStartDelayMs);
@@ -565,14 +593,34 @@ public partial class PuzzleBoardPage : ContentPage
             await Task.Delay(MateHoldMs);   // մատը պետք է մի պահ երևա, նախքան վահանակը կծածկի ուշադրությունը
         }
 
-        DoneGradeLabel.Text = _viewModel.GradeText;
-        DoneGradeLabel.TextColor = GradeAccent();
-        DonePawnLabel.Text = pawnText;
-        NextButton.IsVisible = _viewModel.IsDaily || next is not null;
+        // Չհպելու դեպքում վահանակը բարձրանում է ինքնուրույն, զինվորի ցատկից հետո (ինչպես նախկինում)։
+        await ShowDonePanelAsync();
+    }
 
-        // Տեքստերի փոփոխությունը վահանակի դասավորությունն է թարմացնում. թողնում ենք, որ դա կատարվի
-        // հաջորդ կադրում, նախքան շարժումը կսկսվի, այլապես անիմացիայի առաջին կադրը կուշանար։
-        await Task.Delay(FrameMs);
+    private bool _donePanelReady;      // վահանակի տեքստերը լցված են, այն կարելի է բացել
+    private bool _donePanelRequested;  // խաղացողը հպել է էկրանին, նախքան վահանակը պատրաստ էր
+    private bool _pawnStopped;         // «Հաջորդ»/«Գլխավոր». ուղու զինվորի անիմացիան այլևս պետք չէ
+
+    // Լուծելուց հետո էկրանին (տախտակին, վերնագրին, դատարկ տեղում) հպելը բացում է վահանակը՝ առանց
+    // սպասելու, որ զինվորը ավարտի իր ցատկը։
+    private void RequestDonePanel()
+    {
+        if (!_viewModel.IsCompleted || _doneShown)
+            return;
+
+        if (_donePanelReady)
+            _ = ShowDonePanelAsync();
+        else
+            _donePanelRequested = true;
+    }
+
+    private void OnPageTapped(object? sender, TappedEventArgs e) => RequestDonePanel();
+
+    // Վահանակը բարձրանում է միայն մեկ անգամ (հպումից կամ ինքնուրույն՝ որն առաջինը լինի)։
+    private async Task ShowDonePanelAsync()
+    {
+        if (_doneShown)
+            return;
 
         _doneShown = true;
         DonePanel.InputTransparent = false;
@@ -582,6 +630,14 @@ public partial class PuzzleBoardPage : ContentPage
         // ծրագիրը բացելիս. այս պահին խաղացողը հասկանում է, թե ինչի համար է հիշեցումը։
         if (_viewModel.IsDaily && !_viewModel.IsArchive)
             await Daily.ReminderService.Instance.AskPermissionOnceAsync();
+    }
+
+    // «Հաջորդ» կամ «Գլխավոր». ուղու զինվորի ցատկը (եթե դեռ ընթացքում է) կանգնում է. նոր էջում ուղին
+    // արդեն ցույց է տալիս զինվորի վերջնական տեղը։
+    private void StopPawnAnimation()
+    {
+        _pawnStopped = true;
+        this.AbortAnimation("PawnHop");
     }
 
     // Հաջորդ խնդրի «ուր կհասնի զինվորը» (ինչպես այն կերևա հաջորդ էջի ուղու վրա)՝ լավագույն գնահատականով։
@@ -671,10 +727,12 @@ public partial class PuzzleBoardPage : ContentPage
     private async Task AnimatePawnStepAsync(int fromRank, int toRank, int nextRank)
     {
         bool single = toRank - fromRank == 1;
-        for (int rank = fromRank; rank < toRank; rank++)
+        for (int rank = fromRank; rank < toRank && !_pawnStopped; rank++)
             await HopAsync(rank, rank + 1, single ? PawnHopMs : PawnDoubleHopMs);
 
         await Task.Delay(NextSquareDelayMs);
+        if (_pawnStopped)
+            return;
 
         for (int rank = toRank + 1; rank <= nextRank && rank <= PawnJourney.PromotionRank; rank++)
         {
@@ -685,7 +743,9 @@ public partial class PuzzleBoardPage : ContentPage
             _ = PulseAsync(cell.Square, 1.16, 380);
         }
 
-        await Task.Delay(PanelAfterPawnMs);
+        // Վահանակը արդեն բաց է (հպումով), ուրեմն այլևս սպասելու բան չկա։
+        if (!_doneShown)
+            await Task.Delay(PanelAfterPawnMs);
     }
 
     // Մեկ ցատկ մեկ վանդակով. զինվորը նախ թեթև «վեր է կենում», աղեղով թռչում է, վայրէջքին մի պահ
@@ -716,6 +776,9 @@ public partial class PuzzleBoardPage : ContentPage
 
         // Թողած վանդակը. անցած վանդակի գույն և իր թիվը (մեղմ մեծանալով երևում է)։
         await Task.Delay((int)(durationMs * 0.14));
+        if (_pawnStopped)
+            return;
+
         AnimateColor(from.Square, from.Square.BackgroundColor, PassedColor, "TrackFrom" + fromRank, 300);
         from.NextNumber.Opacity = 0;
         from.Number.Scale = 0.5;
@@ -724,6 +787,9 @@ public partial class PuzzleBoardPage : ContentPage
 
         // Վայրէջք. նոր վանդակը դառնում է զինվորի վանդակ (բաց գույն, թիվը թաքնվում է)։
         await Task.Delay((int)(durationMs * 0.72));
+        if (_pawnStopped)
+            return;
+
         AnimateColor(to.Square, to.Square.BackgroundColor, _theme.Light, "TrackTo" + toRank, 200);
         _ = to.NextNumber.FadeToAsync(0, 120);
         _ = to.Number.FadeToAsync(0, 120);
@@ -1131,6 +1197,8 @@ public partial class PuzzleBoardPage : ContentPage
 
     private async void OnNextClicked(object? sender, EventArgs e)
     {
+        StopPawnAnimation();
+
         if (_viewModel.IsArchive)
         {
             await Navigation.PopAsync();
@@ -1152,8 +1220,11 @@ public partial class PuzzleBoardPage : ContentPage
             Navigation.RemovePage(this);
     }
 
-    private async void OnHomeClicked(object? sender, EventArgs e) =>
+    private async void OnHomeClicked(object? sender, EventArgs e)
+    {
+        StopPawnAnimation();
         await Navigation.PopToRootAsync();
+    }
 
     // ---------------------------------------------------------------
     // Փոխակերպում
