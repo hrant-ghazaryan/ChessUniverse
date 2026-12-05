@@ -971,4 +971,15 @@
   <data name="Study_Lesson_LongCombination" xml:space="preserve">
     <value>Very long combinations</value>
   </data>
+  <data name="Lesson_Continue" xml:space="preserve"><value>Continue</value></data>
+  <data name="Lesson_DoTask" xml:space="preserve"><value>Complete the task to continue</value></data>
+  <data name="Lesson_Correct" xml:space="preserve"><value>Correct</value></data>
+  <data name="Lesson_TapWrong" xml:space="preserve"><value>Not this square</value></data>
+  <data name="Lesson_Illegal" xml:space="preserve"><value>That piece can't move there</value></data>
+  <data name="Lesson_WrongMove" xml:space="preserve"><value>That's a legal move, but not the task. Try again.</value></data>
+  <data name="Lesson_WrongAnswer" xml:space="preserve"><value>Not quite. Try again.</value></data>
+  <data name="Lesson_Done" xml:space="preserve"><value>Lesson complete</value></data>
+  <data name="Lesson_ToList" xml:space="preserve"><value>All lessons</value></data>
+  <data name="Lesson_Next" xml:space="preserve"><value>Next lesson</value></data>
+  <data name="Lesson_NextName" xml:space="preserve"><value>Next: {0}</value></data>
 </root>

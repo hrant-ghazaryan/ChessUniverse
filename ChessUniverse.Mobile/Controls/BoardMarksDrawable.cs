@@ -32,6 +32,9 @@ internal sealed class BoardMarksDrawable : IDrawable
         float cell = rect.Width / 8;
         BoardMarks marks = Marks;
 
+        foreach (PiecePosition square in marks.Highlights)
+            Fill(canvas, cell, square, HintColor, 0.45f);
+
         if (marks.LastMove is { } last)
         {
             Fill(canvas, cell, last.From, Theme.Highlight, 0.35f);
@@ -81,8 +84,29 @@ internal sealed class BoardMarksDrawable : IDrawable
             }
         }
 
+        // Գտնված վանդակներ. կանաչ կետ (մի փոքր մեծ, քան սովորական կետը)։ Խաղաքարով վանդակում՝ կանաչ օղակ։
+        foreach (PiecePosition found in marks.Found)
+        {
+            RectF square = SquareRect(cell, found);
+            if (Board?[found] is null)
+            {
+                canvas.FillColor = CorrectColor;
+                canvas.FillCircle(square.Center.X, square.Center.Y, cell * 0.2f);
+            }
+            else
+            {
+                float thickness = Math.Max(cell * 0.09f, 2);
+                canvas.StrokeColor = CorrectColor;
+                canvas.StrokeSize = thickness;
+                canvas.DrawCircle(square.Center.X, square.Center.Y, (cell - thickness) / 2);
+            }
+        }
+
         if (marks.HintArrow is { } arrow)
             DrawArrow(canvas, cell, arrow.From, arrow.To);
+
+        foreach (var (from, to) in marks.Arrows)
+            DrawArrow(canvas, cell, from, to);
     }
 
     // Տրամաբանական վանդակ → էկրանի ուղղանկյուն։ Շրջված տախտակի դեպքում (սևերով) 180° պտույտ։

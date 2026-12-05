@@ -11,4 +11,9 @@
   <ItemGroup>
     <EmbeddedResource Include="Lichess\Data\universe_puzzles.json" Condition="Exists('Lichess\Data\universe_puzzles.json')" />
   </ItemGroup>
+
+  <!-- Ուսուցման դասերի բովանդակությունը (տես Study/StudyLessons.cs)։ Ամեն բաժինը իր ֆայլով. -->
+  <ItemGroup>
+    <EmbeddedResource Include="Study\Data\*.json" />
+  </ItemGroup>
 </Project>

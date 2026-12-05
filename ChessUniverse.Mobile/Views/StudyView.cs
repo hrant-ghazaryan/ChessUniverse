@@ -459,8 +459,14 @@ public sealed class StudyView : ContentView, ITabView
 
     private static async Task OpenLessonAsync(StudyLesson lesson)
     {
-        // Դասի էջը (քայլերով տախտակ) հաջորդ փուլն է. առայժմ ասում ենք, որ շուտով կլինի,
-        // և եթե թեման Տիեզերքում աշխարհ ունի, հուշում ենք, որտեղ կարելի է վարժվել։
+        if (StudyLessons.Has(lesson.Key))
+        {
+            await AppNavigation.PushAsync(() => new Pages.StudyLessonPage(lesson));
+            return;
+        }
+
+        // Այս դասի բովանդակությունը դեռ չկա. ասում ենք, որ շուտով կլինի, և եթե թեման Տիեզերքում
+        // աշխարհ ունի, հուշում ենք, որտեղ կարելի է վարժվել։
         string message = Loc["Study_LessonSoon"];
         if (lesson.HasPractice)
             message += "\n\n" + Loc.Format("Study_PracticeHint", lesson.PracticeWorld!);

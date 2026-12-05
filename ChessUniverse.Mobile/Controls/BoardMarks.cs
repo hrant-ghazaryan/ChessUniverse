@@ -34,4 +34,12 @@ public sealed record BoardMarks
 
     // Ճիշտ քայլի վանդակը (կանաչ)։ Օգտագործվում է «Ժամի դեմ» ռեժիմում։
     public PiecePosition? Correct { get; init; }
+
+    // Ուսուցման դասեր. ընդգծված վանդակներ (օր. ձիու «Գ»-ի ճանապարհը), սլաքներ և արդեն գտնված
+    // վանդակները «նշիր վանդակները» առաջադրանքում (կանաչ կետեր)։
+    public IReadOnlyList<PiecePosition> Highlights { get; init; } = [];
+
+    public IReadOnlyList<(PiecePosition From, PiecePosition To)> Arrows { get; init; } = [];
+
+    public IReadOnlyList<PiecePosition> Found { get; init; } = [];
 }

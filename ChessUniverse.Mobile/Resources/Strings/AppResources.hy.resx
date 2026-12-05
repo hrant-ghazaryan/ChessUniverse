@@ -966,4 +966,15 @@
   <data name="Study_Lesson_LongCombination" xml:space="preserve">
     <value>Շատ երկար կոմբինացիաներ</value>
   </data>
+  <data name="Lesson_Continue" xml:space="preserve"><value>Շարունակել</value></data>
+  <data name="Lesson_DoTask" xml:space="preserve"><value>Կատարիր առաջադրանքը՝ շարունակելու համար</value></data>
+  <data name="Lesson_Correct" xml:space="preserve"><value>Ճիշտ է</value></data>
+  <data name="Lesson_TapWrong" xml:space="preserve"><value>Այս վանդակը չէ</value></data>
+  <data name="Lesson_Illegal" xml:space="preserve"><value>Այս խաղաքարը այնտեղ գնալ չի կարող</value></data>
+  <data name="Lesson_WrongMove" xml:space="preserve"><value>Այդպես քայլել կարելի է, բայց առաջադրանքը դա չէ։ Փորձիր նորից։</value></data>
+  <data name="Lesson_WrongAnswer" xml:space="preserve"><value>Ոչ։ Փորձիր նորից։</value></data>
+  <data name="Lesson_Done" xml:space="preserve"><value>Դասն անցած է</value></data>
+  <data name="Lesson_ToList" xml:space="preserve"><value>Դասերի ցանկ</value></data>
+  <data name="Lesson_Next" xml:space="preserve"><value>Հաջորդ դաս</value></data>
+  <data name="Lesson_NextName" xml:space="preserve"><value>Հաջորդը՝ {0}</value></data>
 </root>

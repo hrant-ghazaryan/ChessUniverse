@@ -1,0 +1,546 @@
+[
+  {
+    "key": "Board",
+    "summary": { "hy": "Վանդակի անունը՝ սյունակի տառը և շարքի թիվը, օրինակ՝ e4։", "en": "A square's name is its file letter and rank number, like e4." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/8/8/8/8/8/8/8 w",
+        "text": { "hy": "Շախմատի տախտակն ունի 64 վանդակ՝ 8 սյունակ և 8 շարք։ Սյունակները նշվում են a-ից h տառերով, շարքերը՝ 1-ից 8 թվերով։", "en": "The chessboard has 64 squares: 8 files and 8 ranks. Files are lettered a to h, ranks are numbered 1 to 8." }
+      },
+      {
+        "kind": "show", "fen": "8/8/8/8/8/8/8/8 w", "highlight": ["e4"],
+        "text": { "hy": "Ամեն վանդակ ունի իր անունը՝ սյունակի տառը և շարքի թիվը։ Նշված վանդակը e4-ն է։", "en": "Every square has a name: its file letter and rank number. The marked square is e4." }
+      },
+      {
+        "kind": "show", "fen": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w",
+        "text": { "hy": "Խաղի սկզբում սպիտակները 1-ին և 2-րդ շարքերում են, սևերը՝ 7-րդ և 8-րդ։ Առաջինը քայլում են սպիտակները։", "en": "At the start, White stands on ranks 1 and 2, Black on ranks 7 and 8. White moves first." }
+      },
+      {
+        "kind": "tap", "fen": "8/8/8/8/8/8/8/8 w", "goal": ["e4"],
+        "text": { "hy": "Հպիր e4 վանդակին։", "en": "Tap the e4 square." }
+      },
+      {
+        "kind": "tap", "fen": "8/8/8/8/8/8/8/8 w", "goal": ["a1", "h1", "a8", "h8"],
+        "text": { "hy": "Նշիր տախտակի չորս անկյունային վանդակները։", "en": "Mark the four corner squares of the board." },
+        "success": { "hy": "Ճիշտ է՝ a1, h1, a8 և h8։", "en": "Right: a1, h1, a8 and h8." }
+      },
+      {
+        "kind": "quiz", "fen": "8/8/8/8/8/5N2/8/8 w", "highlight": ["f3"],
+        "text": { "hy": "Ո՞ր վանդակում է ձին։", "en": "Which square is the knight on?" },
+        "options": [ { "hy": "e3", "en": "e3" }, { "hy": "f3", "en": "f3" }, { "hy": "f4", "en": "f4" } ],
+        "answer": 1
+      }
+    ]
+  },
+  {
+    "key": "Rook",
+    "summary": { "hy": "Նավակը քայլում է ուղիղ գծերով՝ ցանկացած հեռավորությամբ։", "en": "The rook moves in straight lines, any distance." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/8/8/8/3R4/8/8/8 w", "movesOf": "d4",
+        "text": { "hy": "Նավակը քայլում է ուղիղ գծերով՝ վեր, վար, աջ կամ ձախ, ցանկացած թվով վանդակ։", "en": "The rook moves in straight lines: up, down, left or right, any number of squares." }
+      },
+      {
+        "kind": "show", "fen": "8/8/3P4/8/3R2n1/8/8/8 w", "movesOf": "d4",
+        "text": { "hy": "Նավակը չի անցնում խաղաքարերի վրայով։ Հակառակորդի խաղաքարին կարող է վերցնել, իսկ իր խաղաքարի վանդակը փակ է։", "en": "The rook can't jump over pieces. It can capture an enemy piece, but its own pieces block it." }
+      },
+      {
+        "kind": "tap", "fen": "8/8/2P5/8/8/2R2b2/8/8 w", "piece": "c3",
+        "text": { "hy": "Նշիր բոլոր վանդակները, ուր կարող է գնալ նավակը։", "en": "Mark every square the rook can move to." }
+      },
+      {
+        "kind": "move", "fen": "8/4n3/8/7b/8/8/4R3/8 w", "solution": ["e2e7"],
+        "text": { "hy": "Վերցրու սև ձիուն։", "en": "Capture the black knight." }
+      },
+      {
+        "kind": "quiz", "fen": "8/8/8/8/8/8/8/R7 w", "arrows": ["a1-a8", "a8-h8"],
+        "text": { "hy": "Կարո՞ղ է նավակը մեկ քայլով հասնել h8 վանդակին։", "en": "Can the rook reach h8 in one move?" },
+        "options": [ { "hy": "Այո", "en": "Yes" }, { "hy": "Ոչ", "en": "No" } ],
+        "answer": 1,
+        "success": { "hy": "Ոչ. նավակը անկյունագծով չի քայլում։ Նրան պետք է երկու քայլ։", "en": "No. The rook doesn't move diagonally. It needs two moves." }
+      }
+    ]
+  },
+  {
+    "key": "Bishop",
+    "summary": { "hy": "Փիղը քայլում է անկյունագծերով և միշտ մնում է իր գույնի վանդակներում։", "en": "The bishop moves diagonally and always stays on its own color." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/8/8/8/3B4/8/8/8 w", "movesOf": "d4",
+        "text": { "hy": "Փիղը քայլում է անկյունագծերով՝ ցանկացած թվով վանդակ։", "en": "The bishop moves diagonally, any number of squares." }
+      },
+      {
+        "kind": "show", "fen": "8/8/8/8/8/8/8/2B2B2 w", "arrows": ["c1-h6", "f1-a6"],
+        "text": { "hy": "Փիղը երբեք չի փոխում վանդակի գույնը։ c1-ի փիղը միշտ մուգ վանդակներում է, f1-ինը՝ բաց։", "en": "A bishop never changes square color. The c1 bishop stays on dark squares, the f1 bishop on light ones." }
+      },
+      {
+        "kind": "tap", "fen": "8/6r1/8/4B3/8/2P5/8/8 w", "piece": "e5",
+        "text": { "hy": "Նշիր բոլոր վանդակները, ուր կարող է գնալ փիղը։", "en": "Mark every square the bishop can move to." }
+      },
+      {
+        "kind": "move", "fen": "8/8/8/1r3n2/8/8/8/5B2 w", "solution": ["f1b5"],
+        "text": { "hy": "Վերցրու սև նավակը։", "en": "Capture the black rook." }
+      },
+      {
+        "kind": "quiz", "fen": "8/8/8/8/8/8/8/2B5 w", "highlight": ["e4"],
+        "text": { "hy": "Կարո՞ղ է այս փիղը երբևէ հասնել e4 վանդակին։", "en": "Can this bishop ever reach e4?" },
+        "options": [ { "hy": "Այո", "en": "Yes" }, { "hy": "Ոչ", "en": "No" } ],
+        "answer": 1,
+        "success": { "hy": "Ոչ. փիղը մուգ վանդակներում է, իսկ e4-ը բաց վանդակ է։", "en": "No. The bishop is on dark squares, and e4 is a light square." }
+      }
+    ]
+  },
+  {
+    "key": "Queen",
+    "summary": { "hy": "Թագուհին քայլում է նավակի և փղի պես միասին։ Ամենաուժեղ խաղաքարն է։", "en": "The queen moves like a rook and a bishop together. It's the strongest piece." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/8/8/8/3Q4/8/8/8 w", "movesOf": "d4",
+        "text": { "hy": "Թագուհին քայլում է և՛ ուղիղ, և՛ անկյունագծով՝ ցանկացած թվով վանդակ։", "en": "The queen moves both straight and diagonally, any number of squares." }
+      },
+      {
+        "kind": "tap", "fen": "8/8/8/8/1P1P4/8/1Q2P3/8 w", "piece": "b2",
+        "text": { "hy": "Նշիր բոլոր վանդակները, ուր կարող է գնալ թագուհին։ Նրա զինվորները փակում են ճանապարհը։", "en": "Mark every square the queen can move to. Her own pawns block the way." }
+      },
+      {
+        "kind": "move", "fen": "8/8/2p5/7r/8/8/8/3Q4 w", "solution": ["d1h5"],
+        "text": { "hy": "Վերցրու սև նավակը։", "en": "Capture the black rook." }
+      },
+      {
+        "kind": "quiz", "fen": "8/8/8/8/3Q4/8/8/8 w", "movesOf": "d4",
+        "text": { "hy": "Քանի՞ վանդակ ունի թագուհին d4-ում դատարկ տախտակին։", "en": "How many squares does the queen on d4 control on an empty board?" },
+        "options": [ { "hy": "14", "en": "14" }, { "hy": "21", "en": "21" }, { "hy": "27", "en": "27" } ],
+        "answer": 2,
+        "success": { "hy": "27. նավակի 14-ը և փղի 13-ը միասին։", "en": "27: the rook's 14 plus the bishop's 13." }
+      }
+    ]
+  },
+  {
+    "key": "King",
+    "summary": { "hy": "Արքան քայլում է մեկ վանդակ ցանկացած կողմ, միայն անվտանգ վանդակներ։", "en": "The king moves one square in any direction, only to safe squares." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/8/8/8/4K3/8/8/8 w", "movesOf": "e4",
+        "text": { "hy": "Արքան քայլում է մեկ վանդակ ցանկացած ուղղությամբ։", "en": "The king moves one square in any direction." }
+      },
+      {
+        "kind": "show", "fen": "8/8/8/r7/4K3/8/8/8 w", "movesOf": "e4", "arrows": ["a5-h5"],
+        "text": { "hy": "Արքան չի կարող գնալ այն վանդակը, որի վրա հարձակվում է հակառակորդը։ Այստեղ 5-րդ շարքը պահում է նավակը։", "en": "The king can't move to a square the opponent attacks. Here the rook controls the 5th rank." }
+      },
+      {
+        "kind": "tap", "fen": "8/8/8/4n3/8/7r/3K4/8 w", "piece": "d2",
+        "text": { "hy": "Նշիր բոլոր վանդակները, ուր արքան կարող է գնալ։", "en": "Mark every square the king can move to." }
+      },
+      {
+        "kind": "move", "fen": "8/8/8/2p5/3pKp2/8/8/8 w", "solution": ["e4f4"],
+        "text": { "hy": "Արքան էլ կարող է վերցնել։ Վերցրու այն զինվորին, որին ոչ ոք չի պաշտպանում։", "en": "The king can capture too. Take the pawn that nobody defends." },
+        "success": { "hy": "Ճիշտ է. d4-ի զինվորին պաշտպանում է c5-ը, և արքան այնտեղ գնալ չի կարող։", "en": "Right. The d4 pawn is defended by c5, so the king can't go there." }
+      },
+      {
+        "kind": "quiz", "fen": "8/8/4k3/8/4K3/8/8/8 w", "highlight": ["d5", "e5", "f5"],
+        "text": { "hy": "Կարո՞ղ են երկու արքաները կանգնել կողք կողքի։", "en": "Can the two kings stand next to each other?" },
+        "options": [ { "hy": "Այո", "en": "Yes" }, { "hy": "Ոչ", "en": "No" } ],
+        "answer": 1,
+        "success": { "hy": "Ոչ. արքաների միջև միշտ գոնե մեկ վանդակ կա։ Նշված վանդակներ չի կարող գնալ ոչ մեկը։", "en": "No. There's always at least one square between the kings. Neither can step onto the marked squares." }
+      }
+    ]
+  },
+  {
+    "key": "Knight",
+    "summary": { "hy": "Ձին քայլում է «Գ» տառով և թռչում է մյուսների վրայով։", "en": "The knight moves in an L shape and jumps over other pieces." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/8/8/8/3N4/8/8/8 w", "movesOf": "d4", "highlight": ["d5", "d6"],
+        "text": { "hy": "Ձին քայլում է «Գ» տառով. երկու վանդակ մի ուղղությամբ, հետո մեկը կողքի։", "en": "The knight moves in an L: two squares one way, then one to the side." }
+      },
+      {
+        "kind": "show", "fen": "8/8/8/8/8/8/PPPP4/1N6 w", "movesOf": "b1",
+        "text": { "hy": "Ձին միակ խաղաքարն է, որ թռչում է մյուսների վրայով։ Իր զինվորների վանդակները նրա համար փակ են։", "en": "The knight is the only piece that jumps over others. Squares with its own pawns are closed to it." }
+      },
+      {
+        "kind": "tap", "fen": "8/8/8/4N3/8/8/8/8 w", "piece": "e5",
+        "text": { "hy": "Նշիր բոլոր վանդակները, ուր կարող է գնալ ձին։", "en": "Mark every square the knight can move to." },
+        "success": { "hy": "Ճիշտ է, բոլոր 8-ը։", "en": "Right, all 8 of them." }
+      },
+      {
+        "kind": "move", "fen": "8/8/2p5/8/8/5b2/4P3/6N1 w", "solution": ["g1f3"],
+        "text": { "hy": "Վերցրու սև փղին ձիով։", "en": "Capture the black bishop with the knight." }
+      },
+      {
+        "kind": "quiz", "fen": "8/8/8/8/8/8/8/N7 w", "movesOf": "a1",
+        "text": { "hy": "Քանի՞ վանդակ ունի ձին անկյունում։", "en": "How many squares does a knight in the corner have?" },
+        "options": [ { "hy": "2", "en": "2" }, { "hy": "4", "en": "4" }, { "hy": "8", "en": "8" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է՝ ընդամենը 2։ Ձին ուժեղ է կենտրոնում և թույլ՝ եզրին։", "en": "Right, only 2. A knight is strong in the center and weak on the edge." }
+      }
+    ]
+  },
+  {
+    "key": "Pawn",
+    "summary": { "hy": "Զինվորը քայլում է առաջ, վերցնում է շեղ և երբեք հետ չի գնում։", "en": "The pawn moves forward, captures diagonally and never goes back." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/8/8/8/8/8/4P3/8 w", "movesOf": "e2",
+        "text": { "hy": "Զինվորը քայլում է միայն առաջ՝ մեկ վանդակ։ Իր առաջին քայլին կարող է գնալ երկու վանդակ։", "en": "A pawn moves only forward, one square. On its first move it may go two squares." }
+      },
+      {
+        "kind": "show", "fen": "8/8/8/3npn2/4P3/8/8/8 w", "movesOf": "e4",
+        "text": { "hy": "Զինվորը վերցնում է շեղ՝ մեկ վանդակ առաջ անկյունագծով։ Եթե ուղիղ դիմացը խաղաքար կա, զինվորը առաջ գնալ չի կարող։", "en": "A pawn captures diagonally, one square forward. If a piece stands right in front of it, it can't move forward." }
+      },
+      {
+        "kind": "tap", "fen": "8/8/8/8/8/2b1r3/3P4/8 w", "piece": "d2",
+        "text": { "hy": "Նշիր բոլոր վանդակները, ուր կարող է գնալ զինվորը։", "en": "Mark every square the pawn can move to." }
+      },
+      {
+        "kind": "move", "fen": "8/8/8/3np3/4P3/8/8/8 w", "solution": ["e4d5"],
+        "text": { "hy": "Զինվորով վերցրու ձիուն։", "en": "Capture the knight with the pawn." }
+      },
+      {
+        "kind": "quiz", "fen": "8/8/8/8/4P3/8/8/8 w",
+        "text": { "hy": "Կարո՞ղ է զինվորը քայլել հետ։", "en": "Can a pawn move backward?" },
+        "options": [ { "hy": "Այո", "en": "Yes" }, { "hy": "Ոչ", "en": "No" } ],
+        "answer": 1,
+        "success": { "hy": "Ոչ. զինվորը միակ խաղաքարն է, որ երբեք հետ չի գնում։", "en": "No. The pawn is the only piece that never goes back." }
+      }
+    ]
+  },
+  {
+    "key": "Capture",
+    "summary": { "hy": "Վերցնել՝ նշանակում է գնալ հակառակորդի խաղաքարի վանդակը։", "en": "To capture is to move onto an enemy piece's square." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/8/3n4/8/8/8/8/3R4 w", "arrows": ["d1-d6"],
+        "text": { "hy": "Վերցնել՝ նշանակում է գնալ հակառակորդի խաղաքարի վանդակը, և այն հանվում է տախտակից։ Բոլոր խաղաքարերը վերցնում են այնպես, ինչպես քայլում են, բացի զինվորից։", "en": "To capture, move onto an enemy piece's square, and it leaves the board. Every piece captures the way it moves, except the pawn." }
+      },
+      {
+        "kind": "move", "fen": "8/8/8/4q3/8/5N2/1B6/8 w", "accept": "squares", "goal": ["e5"],
+        "text": { "hy": "Վերցրու սև թագուհուն։ Դա կարելի է անել երկու տարբեր խաղաքարով։", "en": "Capture the black queen. Two different pieces can do it." }
+      },
+      {
+        "kind": "tap", "fen": "8/3n4/1q6/8/p2R2br/8/8/8 w", "goal": ["d7", "a4", "g4"],
+        "text": { "hy": "Նշիր սևերի բոլոր խաղաքարերը, որոնց կարող է վերցնել նավակը։", "en": "Mark every black piece the rook can capture." },
+        "success": { "hy": "Ճիշտ է. h4-ի նավակը փակված է փղով, իսկ թագուհին նավակի գծերի վրա չէ։", "en": "Right. The h4 rook is shielded by the bishop, and the queen isn't on the rook's lines." }
+      },
+      {
+        "kind": "quiz", "fen": "8/8/8/8/P7/8/8/R7 w",
+        "text": { "hy": "Կարո՞ղ է նավակը վերցնել իր զինվորին։", "en": "Can the rook capture its own pawn?" },
+        "options": [ { "hy": "Այո", "en": "Yes" }, { "hy": "Ոչ", "en": "No" } ],
+        "answer": 1,
+        "success": { "hy": "Ոչ. վերցնել կարելի է միայն հակառակորդի խաղաքարերը։", "en": "No. You can only capture the opponent's pieces." }
+      }
+    ]
+  },
+  {
+    "key": "Check",
+    "summary": { "hy": "Շախից փրկվում են երեք ձևով՝ փախչել, ծածկել կամ վերցնել։", "en": "There are three ways out of check: move, block or capture." },
+    "steps": [
+      {
+        "kind": "show", "fen": "4k3/8/8/8/8/8/8/4R1K1 w", "arrows": ["e1-e8"],
+        "text": { "hy": "Շախը հարձակում է արքայի վրա։ Շախի տակ գտնվող արքային պետք է փրկել անմիջապես՝ հենց հաջորդ քայլով։", "en": "Check is an attack on the king. A king in check must be saved at once, on the very next move." }
+      },
+      {
+        "kind": "show", "fen": "4r1k1/8/8/8/8/8/3B4/4K3 w", "arrows": ["e8-e1"],
+        "text": { "hy": "Շախից փրկվելու երեք ձև կա. արքան փախչում է, շախը ծածկում ենք մեկ այլ խաղաքարով կամ վերցնում ենք շախ տվող խաղաքարին։", "en": "There are three ways out of check: move the king, block with another piece, or capture the checking piece." }
+      },
+      {
+        "kind": "move", "fen": "4r1k1/8/8/8/8/8/8/4K3 w", "accept": "any", "piece": "e1",
+        "text": { "hy": "Արքադ շախի տակ է։ Փախցրու այն անվտանգ վանդակ։", "en": "Your king is in check. Move it to a safe square." }
+      },
+      {
+        "kind": "move", "fen": "4r1k1/8/8/8/8/8/8/2B1K3 w", "accept": "any", "piece": "c1",
+        "text": { "hy": "Հիմա ծածկիր շախը՝ փիղը դիր արքայի և նավակի միջև։", "en": "Now block the check: put the bishop between the king and the rook." }
+      },
+      {
+        "kind": "move", "fen": "4k3/8/8/8/8/3n4/2P1P3/4K3 w", "accept": "squares", "goal": ["d3"],
+        "text": { "hy": "Ձին շախ է տալիս։ Վերցրու այն։", "en": "The knight is giving check. Capture it." }
+      }
+    ]
+  },
+  {
+    "key": "Mate",
+    "summary": { "hy": "Մատը շախ է, որից փրկություն չկա։ Մատով խաղն ավարտվում է։", "en": "Checkmate is a check with no escape. It ends the game." },
+    "steps": [
+      {
+        "kind": "show", "fen": "4R1k1/5ppp/8/8/8/8/8/6K1 w", "arrows": ["e8-g8"],
+        "text": { "hy": "Մատը շախ է, որից փրկվել հնարավոր չէ՝ ոչ փախչել, ոչ ծածկել, ոչ վերցնել։ Մատ տվողը հաղթում է։", "en": "Checkmate is a check with no way out: no escape, no block, no capture. Whoever mates wins." }
+      },
+      {
+        "kind": "quiz", "fen": "7k/6Q1/5K2/8/8/8/8/8 w",
+        "text": { "hy": "Սա շա՞խ է, թե՞ մատ։", "en": "Is this check or checkmate?" },
+        "options": [ { "hy": "Շախ", "en": "Check" }, { "hy": "Մատ", "en": "Checkmate" } ],
+        "answer": 1,
+        "success": { "hy": "Մատ. արքան չի կարող վերցնել թագուհուն (նրան պաշտպանում է սպիտակ արքան) և փախչելու տեղ չունի։", "en": "Checkmate. The king can't take the queen (White's king defends her) and has nowhere to go." }
+      },
+      {
+        "kind": "quiz", "fen": "4k3/8/8/8/8/8/8/4R1K1 w", "movesOf": "e8",
+        "text": { "hy": "Իսկ սա՞։", "en": "And this one?" },
+        "options": [ { "hy": "Շախ", "en": "Check" }, { "hy": "Մատ", "en": "Checkmate" } ],
+        "answer": 0,
+        "success": { "hy": "Շախ. արքան կարող է փախչել նշված վանդակներից մեկը։", "en": "Check. The king can escape to one of the marked squares." }
+      },
+      {
+        "kind": "move", "fen": "6k1/5ppp/8/8/8/8/5PPP/R5K1 w", "accept": "mate",
+        "text": { "hy": "Մատ տուր մեկ քայլով։", "en": "Checkmate in one move." }
+      },
+      {
+        "kind": "move", "fen": "7k/8/7K/8/8/8/1Q6/8 w", "accept": "mate",
+        "text": { "hy": "Եվս մեկը. մատ տուր թագուհով։", "en": "One more: checkmate with the queen." }
+      }
+    ]
+  },
+  {
+    "key": "Castling",
+    "summary": { "hy": "Փոխատեղում. արքան գնում է երկու վանդակ դեպի նավակը, իսկ նավակը թռչում է նրա վրայով։", "en": "Castling: the king moves two squares toward the rook, and the rook jumps over it." },
+    "steps": [
+      {
+        "kind": "show", "fen": "4k3/8/8/8/8/8/8/R3K2R w", "arrows": ["e1-g1", "h1-f1"],
+        "text": { "hy": "Փոխատեղումը միակ քայլն է, որով միանգամից շարժվում են երկու խաղաքար։ Արքան գնում է երկու վանդակ դեպի նավակը, իսկ նավակը կանգնում է նրա մյուս կողմում։", "en": "Castling is the only move with two pieces at once. The king moves two squares toward a rook, and the rook lands on its other side." }
+      },
+      {
+        "kind": "move", "fen": "4k3/8/8/8/8/8/5PPP/4K2R w", "solution": ["e1g1"],
+        "text": { "hy": "Կատարիր կարճ փոխատեղում. արքային տար g1։", "en": "Castle short: move the king to g1." }
+      },
+      {
+        "kind": "move", "fen": "4k3/8/8/8/8/8/PPP5/R3K3 w", "solution": ["e1c1"],
+        "text": { "hy": "Հիմա՝ երկար փոխատեղում. արքային տար c1։", "en": "Now castle long: move the king to c1." }
+      },
+      {
+        "kind": "quiz", "fen": "4r1k1/8/8/8/8/8/8/4K2R w", "arrows": ["e8-e1"],
+        "text": { "hy": "Արքան շախի տակ է։ Կարելի՞ է հիմա փոխատեղում անել։", "en": "The king is in check. Can it castle now?" },
+        "options": [ { "hy": "Այո", "en": "Yes" }, { "hy": "Ոչ", "en": "No" } ],
+        "answer": 1,
+        "success": { "hy": "Ոչ. փոխատեղում չի կարելի անել շախի տակ, հարձակման տակ գտնվող վանդակով, ինչպես նաև եթե արքան կամ նավակը արդեն քայլել են։", "en": "No. You can't castle out of check, through an attacked square, or if the king or rook has already moved." }
+      }
+    ]
+  },
+  {
+    "key": "Promotion",
+    "summary": { "hy": "Վերջին շարքում զինվորը դառնում է թագուհի կամ այլ խաղաքար։", "en": "On the last rank a pawn becomes a queen or another piece." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/4P3/8/8/8/8/8/8 w", "arrows": ["e7-e8"],
+        "text": { "hy": "Երբ զինվորը հասնում է վերջին շարքին, այն դառնում է թագուհի, նավակ, փիղ կամ ձի (բայց ոչ արքա)։ Գրեթե միշտ ընտրում են թագուհի։", "en": "When a pawn reaches the last rank, it becomes a queen, rook, bishop or knight (never a king). Almost always you pick the queen." }
+      },
+      {
+        "kind": "move", "fen": "k7/4P3/8/8/8/8/8/K7 w", "solution": ["e7e8q"],
+        "text": { "hy": "Տար զինվորը վերջին շարք։", "en": "Push the pawn to the last rank." },
+        "success": { "hy": "Զինվորը դարձավ թագուհի։", "en": "The pawn became a queen." }
+      },
+      {
+        "kind": "move", "fen": "6nr/6P1/8/8/8/8/8/8 w", "solution": ["g7h8q"],
+        "text": { "hy": "Զինվորի դիմացը փակ է, բայց նա կարող է հասնել վերջին շարք վերցնելով։ Վերցրու նավակին։", "en": "The pawn is blocked, but it can reach the last rank by capturing. Take the rook." },
+        "success": { "hy": "Վերցրեց և դարձավ թագուհի։", "en": "It captured and became a queen." }
+      },
+      {
+        "kind": "quiz", "fen": "8/4P3/8/8/8/8/8/8 w",
+        "text": { "hy": "Կարո՞ղ է զինվորը դառնալ արքա։", "en": "Can a pawn become a king?" },
+        "options": [ { "hy": "Այո", "en": "Yes" }, { "hy": "Ոչ", "en": "No" } ],
+        "answer": 1,
+        "success": { "hy": "Ոչ. ամեն կողմ ունի միայն մեկ արքա։", "en": "No. Each side has only one king." }
+      }
+    ]
+  },
+  {
+    "key": "EnPassant",
+    "summary": { "hy": "Անցողիկ վերցնում՝ միայն հենց հաջորդ քայլին։", "en": "En passant is only allowed on the very next move." },
+    "steps": [
+      {
+        "kind": "show", "fen": "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", "movesOf": "e5",
+        "text": { "hy": "Սև զինվորը նոր քայլեց երկու վանդակ (d7-ից d5) և կանգնեց քո զինվորի կողքին։ Կարող ես վերցնել նրան այնպես, կարծես նա քայլել էր միայն մեկ վանդակ։", "en": "The black pawn just moved two squares (d7 to d5) and stopped beside your pawn. You may capture it as if it had moved only one square." }
+      },
+      {
+        "kind": "move", "fen": "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1", "solution": ["e5d6"],
+        "text": { "hy": "Վերցրու զինվորին անցողիկ վերցնումով. քո զինվորը գնում է d6, իսկ d5-ի զինվորը հանվում է։", "en": "Capture en passant: your pawn goes to d6, and the pawn on d5 is removed." }
+      },
+      {
+        "kind": "quiz", "fen": "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1",
+        "text": { "hy": "Եթե հիմա չվերցնես, կարելի՞ է անցողիկ վերցնել ավելի ուշ։", "en": "If you don't capture now, can you capture en passant later?" },
+        "options": [ { "hy": "Այո", "en": "Yes" }, { "hy": "Ոչ", "en": "No" } ],
+        "answer": 1,
+        "success": { "hy": "Ոչ. անցողիկ վերցնումը թույլատրված է միայն անմիջապես՝ հենց հաջորդ քայլին։", "en": "No. En passant is only allowed right away, on the very next move." }
+      }
+    ]
+  },
+  {
+    "key": "Stalemate",
+    "summary": { "hy": "Պատ՝ շախ չկա, բայց քայլ էլ չկա։ Դա ոչ-ոքի է։", "en": "Stalemate: no check, but no legal move. It's a draw." },
+    "steps": [
+      {
+        "kind": "show", "fen": "k7/8/1Q6/8/8/8/8/4K3 b", "highlight": ["a7", "b7", "b8"],
+        "text": { "hy": "Պատ է, երբ քայլելու հերթը քոնն է, արքադ շախի տակ չէ, բայց ոչ մի օրինական քայլ չունես։ Այստեղ սևերի հերթն է. արքան չի կարող գնալ ոչ մի նշված վանդակ։ Պատը ոչ-ոքի է։", "en": "Stalemate is when it's your move, your king isn't in check, but you have no legal move. Here it's Black's move, and the king can't step onto any marked square. Stalemate is a draw." }
+      },
+      {
+        "kind": "quiz", "fen": "7k/5Q2/6K1/8/8/8/8/8 b",
+        "text": { "hy": "Սևերի հերթն է։ Սա մա՞տ է, թե՞ պատ։", "en": "It's Black's move. Is this checkmate or stalemate?" },
+        "options": [ { "hy": "Մատ", "en": "Checkmate" }, { "hy": "Պատ", "en": "Stalemate" } ],
+        "answer": 1,
+        "success": { "hy": "Պատ. արքան շախի տակ չէ, բայց գնալու տեղ չունի։ Ոչ-ոքի։", "en": "Stalemate. The king isn't in check but has nowhere to go. A draw." }
+      },
+      {
+        "kind": "move", "fen": "7k/5Q2/6K1/8/8/8/8/8 w", "accept": "mate",
+        "text": { "hy": "Նույն դիրքը, բայց հիմա քո հերթն է։ Մատ տուր, ոչ թե պատ։", "en": "Same position, but now it's your move. Give checkmate, not stalemate." }
+      },
+      {
+        "kind": "quiz", "fen": "k7/8/1Q6/8/8/8/8/4K3 b",
+        "text": { "hy": "Ո՞վ է հաղթում պատի դեպքում։", "en": "Who wins after a stalemate?" },
+        "options": [ { "hy": "Սպիտակները", "en": "White" }, { "hy": "Սևերը", "en": "Black" }, { "hy": "Ոչ ոք", "en": "Nobody" } ],
+        "answer": 2,
+        "success": { "hy": "Ոչ ոք. պատը ոչ-ոքի է, նույնիսկ եթե մի կողմը շատ ավելի ուժեղ է։", "en": "Nobody. Stalemate is a draw, even if one side is far stronger." }
+      }
+    ]
+  },
+  {
+    "key": "Values",
+    "summary": { "hy": "Զինվոր՝ 1, ձի և փիղ՝ 3, նավակ՝ 5, թագուհի՝ 9։ Մի՛ տուր թանկը էժանի դիմաց։", "en": "Pawn 1, knight and bishop 3, rook 5, queen 9. Don't trade a strong piece for a weak one." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/8/8/8/1PNBRQK1/8/8/8 w",
+        "text": { "hy": "Խաղաքարերի մոտավոր արժեքը. զինվոր՝ 1, ձի՝ 3, փիղ՝ 3, նավակ՝ 5, թագուհի՝ 9։ Արքան անգին է. նրան կորցնել չի կարելի։", "en": "Rough piece values: pawn 1, knight 3, bishop 3, rook 5, queen 9. The king is priceless: you can't lose it." }
+      },
+      {
+        "kind": "quiz", "fen": "8/8/8/8/2R2NP1/8/8/8 w",
+        "text": { "hy": "Ո՞րն է ավելի արժեքավոր՝ նավակը, թե՞ ձին և զինվորը միասին։", "en": "Which is worth more: the rook, or the knight and pawn together?" },
+        "options": [ { "hy": "Նավակը", "en": "The rook" }, { "hy": "Ձին և զինվորը", "en": "Knight and pawn" }, { "hy": "Հավասար են", "en": "Equal" } ],
+        "answer": 0,
+        "success": { "hy": "Նավակը. 5-ը ավելի է, քան 3 + 1։", "en": "The rook: 5 is more than 3 + 1." }
+      },
+      {
+        "kind": "move", "fen": "8/8/3r1b2/8/4N3/8/8/8 w", "accept": "squares", "goal": ["d6"],
+        "text": { "hy": "Ձին կարող է վերցնել երկու խաղաքար։ Վերցրու ավելի արժեքավորը։", "en": "The knight can take two pieces. Take the more valuable one." },
+        "success": { "hy": "Ճիշտ է. նավակը (5) արժե ավելի, քան փիղը (3)։", "en": "Right. The rook (5) is worth more than the bishop (3)." }
+      },
+      {
+        "kind": "quiz", "fen": "7r/8/8/8/8/8/8/3Q4 w",
+        "text": { "hy": "Արժե՞ տալ թագուհուն հակառակորդի նավակի դիմաց։", "en": "Is it worth giving up your queen for the opponent's rook?" },
+        "options": [ { "hy": "Այո", "en": "Yes" }, { "hy": "Ոչ", "en": "No" } ],
+        "answer": 1,
+        "success": { "hy": "Ոչ. թագուհին (9) շատ ավելի արժեքավոր է, քան նավակը (5)։", "en": "No. The queen (9) is worth much more than a rook (5)." }
+      }
+    ]
+  },
+  {
+    "key": "Hanging",
+    "summary": { "hy": "Ամեն քայլից առաջ ստուգիր, թե որ խաղաքարերն են անպաշտպան՝ քոնը և հակառակորդինը։", "en": "Before every move, check which pieces are undefended, yours and your opponent's." },
+    "steps": [
+      {
+        "kind": "show", "fen": "6k1/8/8/4n3/8/8/1B6/6K1 w", "arrows": ["b2-e5"],
+        "text": { "hy": "Անպաշտպան է այն խաղաքարը, որին իր կողմից ոչ ոք չի պաշտպանում։ Այդպիսի խաղաքարին կարելի է վերցնել անվճար։", "en": "A piece is undefended when none of its own side protects it. Such a piece can be taken for free." }
+      },
+      {
+        "kind": "tap", "fen": "5rk1/5ppp/4bn2/r7/1n6/8/8/6K1 w", "goal": ["a5", "b4"],
+        "text": { "hy": "Նշիր սևերի այն խաղաքարերը, որոնց ոչ ոք չի պաշտպանում։", "en": "Mark the black pieces that nobody defends." },
+        "success": { "hy": "Ճիշտ է. a5-ի նավակին և b4-ի ձիուն ոչ ոք չի պաշտպանում։", "en": "Right. Nothing defends the rook on a5 or the knight on b4." }
+      },
+      {
+        "kind": "move", "fen": "6k1/5ppp/4p3/3n4/b7/8/8/3Q2K1 w", "accept": "squares", "goal": ["a4"],
+        "text": { "hy": "Թագուհին կարող է վերցնել երկու խաղաքար։ Վերցրու անպաշտպանին։", "en": "The queen can take two pieces. Take the undefended one." },
+        "success": { "hy": "Ճիշտ է. d5-ի ձիուն պաշտպանում է e6-ի զինվորը, իսկ փիղը անպաշտպան էր։", "en": "Right. The e6 pawn defends the knight on d5, but the bishop was undefended." }
+      }
+    ]
+  },
+  {
+    "key": "MateInOne",
+    "summary": { "hy": "Մատ որոնելիս նախ ստուգիր բոլոր շախերը։", "en": "When looking for mate, check every check first." },
+    "steps": [
+      {
+        "kind": "show", "fen": "5rk1/5pp1/8/7Q/8/3B4/8/6K1 w", "arrows": ["h5-h7", "d3-h7"],
+        "text": { "hy": "Մատ որոնելիս նախ նայիր բոլոր շախերին։ Այստեղ թագուհին h7-ում մատ է տալիս. նրան պաշտպանում է փիղը, իսկ արքան փակված է իր խաղաքարերով։", "en": "When looking for mate, look at every check first. Here the queen mates on h7: the bishop defends her, and the king is boxed in by its own pieces." }
+      },
+      {
+        "kind": "move", "fen": "4k3/Q7/4K3/8/8/8/8/8 w", "accept": "mate",
+        "text": { "hy": "Մատ տուր մեկ քայլով։", "en": "Checkmate in one move." }
+      },
+      {
+        "kind": "move", "fen": "6rk/6pp/8/4N3/8/8/8/K7 w", "accept": "mate",
+        "text": { "hy": "Արքան շրջապատված է իր խաղաքարերով։ Մատ տուր ձիով։", "en": "The king is surrounded by its own pieces. Checkmate with the knight." }
+      },
+      {
+        "kind": "move", "fen": "6k1/5p1p/5Qp1/8/8/8/1B6/6K1 w", "accept": "mate",
+        "text": { "hy": "Մատ տուր մեկ քայլով։ Օգտագործիր փղի օգնությունը։", "en": "Checkmate in one. Use the bishop's help." }
+      }
+    ]
+  },
+  {
+    "key": "BackRank",
+    "summary": { "hy": "Վերջին շարքի մատ. արքան փակված է իր իսկ զինվորներով։", "en": "Back-rank mate: the king is trapped by its own pawns." },
+    "steps": [
+      {
+        "kind": "show", "fen": "4R1k1/5ppp/8/8/8/8/5PPP/6K1 w", "highlight": ["f7", "g7", "h7"], "arrows": ["e8-g8"],
+        "text": { "hy": "Երբ արքան վերջին շարքում է, իսկ նրա առջև կանգնած են իր զինվորները, նավակը կամ թագուհին կարող է մատ տալ հենց այդ շարքում։", "en": "When the king sits on the back rank behind its own pawns, a rook or queen can mate it right on that rank." }
+      },
+      {
+        "kind": "move", "fen": "6k1/5ppp/8/8/8/8/5PPP/3R2K1 w", "accept": "mate",
+        "text": { "hy": "Մատ տուր վերջին շարքում։", "en": "Give mate on the back rank." }
+      },
+      {
+        "kind": "move", "fen": "2r3k1/5ppp/8/8/8/8/5PPP/2R3K1 w", "accept": "mate",
+        "text": { "hy": "Սև նավակը պահում է վերջին շարքը։ Գտիր մատը։", "en": "Black's rook guards the back rank. Find the mate." }
+      },
+      {
+        "kind": "quiz", "fen": "6k1/5pp1/7p/8/8/8/5PPP/3R2K1 w", "highlight": ["h7"],
+        "text": { "hy": "Ինչպե՞ս են պաշտպանվում վերջին շարքի մատից։", "en": "How do you guard against back-rank mate?" },
+        "options": [ { "hy": "Բացում են «լուսամուտ»", "en": "Make an escape square" }, { "hy": "Արքան տանում են անկյուն", "en": "Move the king to the corner" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է. h-զինվորի մեկ քայլը արքային տալիս է փախչելու վանդակ (h7)։", "en": "Right. One step of the h-pawn gives the king an escape square (h7)." }
+      }
+    ]
+  },
+  {
+    "key": "QueenMate",
+    "summary": { "hy": "Թագուհին արքային սեղմում է եզրին, քո արքան մոտենում է, հետո՝ մատ։", "en": "The queen pins the king to the edge, your king comes closer, then mate." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/8/8/4k3/8/8/8/Q3K3 w",
+        "text": { "hy": "Միայնակ արքային կարելի է մատ տալ թագուհով։ Բայց միայն թագուհին բավական չէ. նրան պետք է օգնի քո արքան։", "en": "A lone king can be mated with a queen. But the queen can't do it alone: your king has to help." }
+      },
+      {
+        "kind": "show", "fen": "4k3/Q7/8/8/8/8/8/4K3 w", "highlight": ["b7", "c7", "d7", "e7", "f7", "g7", "h7"],
+        "text": { "hy": "Թագուհին փակում է 7-րդ շարքը, և սև արքան չի կարող հեռանալ եզրից։", "en": "The queen controls the 7th rank, so the black king can't leave the edge." }
+      },
+      {
+        "kind": "quiz", "fen": "4k3/Q7/8/8/8/8/8/4K3 w",
+        "text": { "hy": "Կարո՞ղ է թագուհին հիմա մատ տալ։", "en": "Can the queen give mate right now?" },
+        "options": [ { "hy": "Այո", "en": "Yes" }, { "hy": "Ոչ", "en": "No" } ],
+        "answer": 1,
+        "success": { "hy": "Ոչ. նախ պետք է մոտեցնել արքան։ Առանց նրա արքան կփախչի կամ կվերցնի թագուհուն։", "en": "No. First bring your king closer. Without it, the king escapes or takes the queen." }
+      },
+      {
+        "kind": "move", "fen": "4k3/Q7/4K3/8/8/8/8/8 w", "accept": "mate",
+        "text": { "hy": "Արքան մոտեցավ։ Հիմա մատ տուր։", "en": "Your king has arrived. Now give mate." }
+      },
+      {
+        "kind": "move", "fen": "8/8/8/8/5K1k/8/8/6Q1 w", "accept": "mate",
+        "text": { "hy": "Նույն գաղափարը մեկ այլ եզրին։ Մատ տուր։", "en": "The same idea on another edge. Give mate." }
+      }
+    ]
+  },
+  {
+    "key": "RookMate",
+    "summary": { "hy": "Նավակով մատ. փոքրացրու տուփը, արքաները դեմ դիմաց, հետո շախ եզրի երկայնքով։", "en": "Rook mate: shrink the box, kings face to face, then check along the edge." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/8/2k5/8/3R4/8/4K3/8 w", "arrows": ["d4-d8", "d4-a4"],
+        "text": { "hy": "Նավակը սև արքային փակում է «տուփի» մեջ. արքան չի կարող անցնել d սյունակը և 4-րդ շարքը։ Ամեն քայլով տուփը փոքրացնում ենք, մինչև արքան հասնում է եզրին։", "en": "The rook locks the black king in a box: it can't cross the d-file or the 4th rank. Shrink the box move by move until the king reaches the edge." }
+      },
+      {
+        "kind": "show", "fen": "4k3/8/4K3/8/8/8/8/R7 w", "arrows": ["a1-a8"],
+        "text": { "hy": "Վերջում սև արքան եզրին է, քո արքան կանգնած է ճիշտ նրա դիմաց (մեկ վանդակ արանքով), իսկ նավակը շախ է տալիս եզրի երկայնքով։", "en": "In the end the black king is on the edge, your king stands right in front of it (one square apart), and the rook checks along the edge." }
+      },
+      {
+        "kind": "move", "fen": "4k3/8/4K3/8/8/8/8/R7 w", "accept": "mate",
+        "text": { "hy": "Մատ տուր։", "en": "Give mate." }
+      },
+      {
+        "kind": "quiz", "fen": "R3k3/8/3K4/8/8/8/8/8 w", "movesOf": "e8",
+        "text": { "hy": "Սա մա՞տ է։", "en": "Is this mate?" },
+        "options": [ { "hy": "Շախ", "en": "Check" }, { "hy": "Մատ", "en": "Checkmate" } ],
+        "answer": 0,
+        "success": { "hy": "Շախ. արքան փախչում է f7։ Սպիտակ արքան պետք է լինի ճիշտ դիմացը՝ e6-ում։", "en": "Check. The king escapes to f7. White's king must stand right in front, on e6." }
+      },
+      {
+        "kind": "move", "fen": "8/8/8/5K1k/8/8/8/R7 w", "accept": "mate",
+        "text": { "hy": "Արքաները դեմ դիմաց են։ Մատ տուր։", "en": "The kings face each other. Give mate." }
+      }
+    ]
+  }
+]
