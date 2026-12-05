@@ -54,12 +54,14 @@ public partial class PuzzleBoardPage : ContentPage
     // dailyDay != null → օրվա խնդիր. չկան զինվորի ուղին և օգնականները (դրանք ֆայլի ճանապարհի մասն են),
     // իսկ լուծելուց հետո «Հաջորդ»-ի փոխարեն բացվում է շարքի էջը։
     // archive = true → անցած օրվա խնդիր. ոչինչ չի գրանցվում, «Հաջորդ»-ը պարզապես վերադառնում է։
-    // saved = true → բացվել է պահվածներից. ներքևում նշումն է և «Դիտել լուծումը» (տես PuzzleBoardPage.Saved.cs)։
-    public PuzzleBoardPage(ChessPuzzle puzzle, DateOnly? dailyDay = null, bool archive = false, bool saved = false)
+    // savedQueue != null → բացվել է պահվածներից (ցանկի id-ները՝ իրենց հերթականությամբ). ներքևում
+    // «Դիտել լուծումը»-ն է, իսկ «Հաջորդ»-ը բացում է ցանկի հաջորդ պահվածը (տես PuzzleBoardPage.Saved.cs)։
+    public PuzzleBoardPage(ChessPuzzle puzzle, DateOnly? dailyDay = null, bool archive = false, IReadOnlyList<int>? savedQueue = null)
     {
         _dailyDay = dailyDay;
         _archive = archive;
-        _saved = saved && dailyDay is null;
+        _saved = savedQueue is not null && dailyDay is null;
+        _savedQueue = savedQueue ?? [];
         InitializeComponent();
 
         Board.SquareTapped += OnSquareTapped;
@@ -263,12 +265,8 @@ public partial class PuzzleBoardPage : ContentPage
 
     private async void OnSaveTapped(object? sender, TappedEventArgs e)
     {
-        CommitNote();
         SavedPuzzlesStore.Toggle(_viewModel.PuzzleId, ProgressService.Instance.Journey.World);
         UpdateSaveButton();
-
-        if (_saved)
-            RefreshNoteCard();
 
         await SaveIcon.ScaleToAsync(1.25, 90, Easing.CubicOut);
         await SaveIcon.ScaleToAsync(1, 140, Easing.CubicIn);
@@ -571,7 +569,10 @@ public partial class PuzzleBoardPage : ContentPage
         DoneGradeLabel.Text = _viewModel.GradeText;
         DoneGradeLabel.TextColor = GradeAccent();
         DonePawnLabel.Text = pawnText;
-        NextButton.IsVisible = _viewModel.IsDaily || next is not null;
+        if (_saved)
+            PrepareNextSaved();
+        else
+            NextButton.IsVisible = _viewModel.IsDaily || next is not null;
 
         // Տեքստերի փոփոխությունը վահանակի դասավորությունն է թարմացնում. թողնում ենք, որ դա կատարվի
         // հաջորդ կադրում, նախքան շարժումը կսկսվի, այլապես անիմացիայի առաջին կադրը կուշանար։
@@ -1209,6 +1210,12 @@ public partial class PuzzleBoardPage : ContentPage
         {
             if (await AppNavigation.PushAsync(() => new DailyStreakPage(_viewModel.NewSeal, _dailyDay)))
                 Navigation.RemovePage(this);
+            return;
+        }
+
+        if (_saved)
+        {
+            await OpenNextSavedAsync();
             return;
         }
 

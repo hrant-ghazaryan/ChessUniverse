@@ -125,41 +125,17 @@
 
             <controls:PuzzleBoardView x:Name="Board" />
 
-            <!-- Միայն պահված խնդրի էջում (պահվածների ցանկից բացելիս). խաղացողի նշումը, իսկ «Դիտել լուծումը»-ի
-                 ժամանակ նրա տեղում՝ լուծման քայլերը։ Գույները դրվում են կոդում (ConfigureSaved)։ -->
-            <Grid x:Name="SavedPanel" IsVisible="False">
-                <Border x:Name="NoteCard" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12,8,12,2">
-                    <VerticalStackLayout Spacing="0">
-                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="6">
-                            <ContentView x:Name="NoteIcon" VerticalOptions="Center" />
-                            <Label Grid.Column="1" Text="{loc:Translate Saved_Note}" FontSize="12" TextColor="{DynamicResource AppTextMuted}" VerticalOptions="Center" />
-                            <Label x:Name="SavedSinceLabel" Grid.Column="2" FontSize="12" TextColor="{DynamicResource AppTextMuted}" VerticalOptions="Center" />
-                        </Grid>
-                        <Editor
-                            x:Name="NoteEditor"
-                            AutoSize="TextChanges"
-                            FontSize="14"
-                            MaxLength="300"
-                            MinimumHeightRequest="40"
-                            MaximumHeightRequest="100"
-                            BackgroundColor="Transparent"
-                            TextColor="{DynamicResource AppText}"
-                            PlaceholderColor="{DynamicResource AppTextMuted}"
-                            Placeholder="{loc:Translate Saved_NotePlaceholder}"
-                            Unfocused="OnNoteUnfocused" />
-                    </VerticalStackLayout>
-                </Border>
-                <Border x:Name="ReplayCard" IsVisible="False" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12,10" BackgroundColor="{DynamicResource AppSurface}">
-                    <VerticalStackLayout Spacing="8">
-                        <Grid ColumnDefinitions="*,Auto">
-                            <Label Text="{loc:Translate Replay_Title}" FontSize="14" FontAttributes="Bold" TextColor="{DynamicResource AppText}" VerticalOptions="Center" />
-                            <Label x:Name="ReplayCountLabel" Grid.Column="1" FontSize="12" TextColor="{DynamicResource AppTextMuted}" VerticalOptions="Center" />
-                        </Grid>
-                        <FlexLayout x:Name="ReplayMoves" Wrap="Wrap" />
-                        <Label x:Name="ReplayAltLabel" FontSize="12" TextColor="{DynamicResource AppTextMuted}" IsVisible="False" />
-                    </VerticalStackLayout>
-                </Border>
-            </Grid>
+            <!-- Միայն պահված խնդրի էջում. «Դիտել լուծումը»-ի ժամանակ տախտակի տակ՝ լուծման քայլերը։ -->
+            <Border x:Name="ReplayCard" IsVisible="False" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12,10" BackgroundColor="{DynamicResource AppSurface}">
+                <VerticalStackLayout Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <Label Text="{loc:Translate Replay_Title}" FontSize="14" FontAttributes="Bold" TextColor="{DynamicResource AppText}" VerticalOptions="Center" />
+                        <Label x:Name="ReplayCountLabel" Grid.Column="1" FontSize="12" TextColor="{DynamicResource AppTextMuted}" VerticalOptions="Center" />
+                    </Grid>
+                    <FlexLayout x:Name="ReplayMoves" Wrap="Wrap" />
+                    <Label x:Name="ReplayAltLabel" FontSize="12" TextColor="{DynamicResource AppTextMuted}" IsVisible="False" />
+                </VerticalStackLayout>
+            </Border>
 
             <Grid>
             <Grid x:Name="ActionRow" ColumnDefinitions="*,*,*" ColumnSpacing="10">

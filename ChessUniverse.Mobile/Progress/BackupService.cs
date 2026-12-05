@@ -22,7 +22,6 @@ public static class BackupService
     private static IEnumerable<string> PreferenceKeys =>
     [
         "saved_puzzles",
-        SavedPuzzlesStore.NotesKey,
         StudyProgressStore.Key,
         "player_side",
         "board_theme",

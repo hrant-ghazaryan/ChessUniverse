@@ -9,20 +9,25 @@ using Microsoft.Maui.Controls.Shapes;
 namespace ChessUniverse.Mobile.Pages;
 
 // Պահված խնդրի էջը (բացվում է պահվածների ցանկից կամ Տիեզերքի քարտեզի պահվածների ժապավենից)։
-// Վերևը և տախտակը նույնն են, ինչ Տիեզերքի խնդրում, իսկ ներքևում.
+// Վերևը և տախտակը նույնն են, ինչ Տիեզերքի խնդրում, իսկ ներքևի տողում աստղադիտակի տեղում
+// «Դիտել լուծումը»-ն է.
 //
-//   [ Նշում                       պահված է 4 օր առաջ ]   ← խաղացողի ազատ նշումը (NoteCard)
-//   [ ▶ Դիտել լուծումը ] [ ↻ ] [ 🔖 ]                     ← աստղադիտակի տեղում՝ «Դիտել լուծումը»
+//   [ ▶ Դիտել լուծումը ] [ ↻ ] [ 🔖 ]
 //
 // «Դիտել լուծումը»-ի ժամանակ տախտակը վերադառնում է սկզբնական դիրքին, և լուծման քայլերը (հակառակորդի
-// պատասխաններով) խաղում են մեկ առ մեկ։ Նշման տեղում երևում են քայլերը (ընթացիկը՝ ոսկեգույն) և այլ
+// պատասխաններով) խաղում են մեկ առ մեկ։ Տախտակի տակ երևում են քայլերը (ընթացիկը՝ ոսկեգույն) և այլ
 // մատերը, իսկ կոճակների տեղում՝ ⏮ · դադար/խաղալ · ⏭ · ✕։ ✕-ը վերադարձնում է խնդիրը սկզբին։
+//
+// Լուծելուց հետո «Հաջորդ»-ը բացում է նույն ցանկի հաջորդ պահված խնդիրը (ոչ թե Տիեզերքի հաջորդ խնդիրը),
+// իսկ վերջինից հետո կոճակը դառնում է «Դեպի պահվածներ» և վերադարձնում է ցանկ։
 public partial class PuzzleBoardPage
 {
     private const int ReplayStartDelayMs = 450;
     private const int ReplayStepPauseMs = 900;
 
     private bool _saved;
+    private IReadOnlyList<int> _savedQueue = [];   // ցանկի պահված խնդիրները (id) այն հերթականությամբ, որով երևում են
+    private ChessPuzzle? _nextSaved;
     private IReadOnlyList<ReplayStep>? _replaySteps;
     private IReadOnlyList<string> _replayAlternatives = [];
     private readonly List<(Border Chip, Label Text)> _replayChips = [];
@@ -42,50 +47,61 @@ public partial class PuzzleBoardPage
         ActionRow.ColumnDefinitions = [new(GridLength.Star), new(new GridLength(64)), new(new GridLength(64))];
         WatchIcon.Content = AppIcons.Play(palette.Text, 16);
 
-        // Նշման քարտը՝ թղթի պես թեթև ոսկեգույն երանգով (պահվածի գույնը), ցանկացած թեմայում։
-        NoteCard.BackgroundColor = Blend(palette.Surface, GradeGold, 0.14f);
-        NoteIcon.Content = AppIcons.Note(palette.TextMuted, 15);
-
         ReplayPrevIcon.Content = AppIcons.StepBack(palette.Text, 18);
         ReplayNextIcon.Content = AppIcons.StepForward(palette.Text, 18);
         ReplayCloseIcon.Content = AppIcons.Close(palette.Text, 20);
-
-        SavedPanel.IsVisible = true;
-        RefreshNoteCard();
     }
-
-    // Նշումը երևում է, քանի դեռ խնդիրը պահված է (էջանիշը հանելիս նշումն էլ է ջնջվում)։
-    private void RefreshNoteCard()
-    {
-        int id = _viewModel.PuzzleId;
-        bool saved = SavedPuzzlesStore.IsSaved(id);
-
-        NoteCard.IsVisible = saved && !_replaying;
-        NoteEditor.Text = saved ? SavedPuzzlesStore.Note(id) : string.Empty;
-
-        SavedSinceLabel.Text = SavedPuzzlesStore.SavedOn(id) is { } day
-            ? (DateOnly.FromDateTime(DateTime.Now).DayNumber - day.DayNumber) switch
-            {
-                <= 0 => Loc["Saved_Today"],
-                1 => Loc["Saved_Yesterday"],
-                var days => Loc.Format("Saved_DaysAgo", days),
-            }
-            : string.Empty;
-    }
-
-    private void CommitNote()
-    {
-        if (_saved && NoteCard.IsVisible)
-            SavedPuzzlesStore.SetNote(_viewModel.PuzzleId, NoteEditor.Text ?? string.Empty);
-    }
-
-    private void OnNoteUnfocused(object? sender, FocusEventArgs e) => CommitNote();
 
     protected override void OnDisappearing()
     {
         base.OnDisappearing();
-        CommitNote();
         _replayPlayback?.Cancel();
+    }
+
+    // ---------------------------------------------------------------
+    // «Հաջորդ» պահված խնդիրը
+    // ---------------------------------------------------------------
+
+    // Լուծելուց հետո (FinishAsync). վահանակի աջ կոճակը կամ «Հաջորդ» է, կամ «Դեպի պահվածներ»։
+    private void PrepareNextSaved()
+    {
+        _nextSaved = FindNextSaved();
+        NextButton.IsVisible = true;
+        NextButton.Text = Loc[_nextSaved is null ? "Saved_BackToList" : "Puzzle_Next"];
+    }
+
+    // Ցանկում այս խնդրից հետո առաջինը, որը դեռ պահված է (այս ընթացքում կարող էին հանել էջանիշը)
+    // և կա կատալոգում։ null՝ եթե սա վերջինն էր։
+    private ChessPuzzle? FindNextSaved()
+    {
+        IReadOnlyDictionary<int, int> saved = SavedPuzzlesStore.All;
+        int current = _viewModel.PuzzleId;
+
+        int at = -1;
+        for (int i = 0; i < _savedQueue.Count && at < 0; i++)
+        {
+            if (_savedQueue[i] == current)
+                at = i;
+        }
+
+        return _savedQueue
+            .Skip(at + 1)
+            .Where(id => id != current && saved.ContainsKey(id))
+            .Select(PuzzleCatalog.GetPuzzle)
+            .FirstOrDefault(puzzle => puzzle is not null);
+    }
+
+    private async Task OpenNextSavedAsync()
+    {
+        if (_nextSaved is not ChessPuzzle next)
+        {
+            await Navigation.PopAsync();   // վերջինն էր. վերադառնում ենք ցանկ (կամ Տիեզերքի քարտեզ)
+            return;
+        }
+
+        // Նոր էջը դնում ենք այս էջի տեղը, որ «հետ»-ը տանի ցանկ, ոչ թե նախորդ պահված խնդիր։
+        if (await AppNavigation.PushAsync(() => new PuzzleBoardPage(next, savedQueue: _savedQueue)))
+            Navigation.RemovePage(this);
     }
 
     // ---------------------------------------------------------------
@@ -98,8 +114,6 @@ public partial class PuzzleBoardPage
             return;
 
         _busy = true;   // մինչ լուծումը խաղում է, տախտակը, «Նորից»-ը և քայլերը չեն աշխատում
-        NoteEditor.Unfocus();
-        CommitNote();
         _viewModel.MarkSolutionWatched();
 
         ChessPuzzle puzzle = _viewModel.Puzzle;
@@ -115,7 +129,6 @@ public partial class PuzzleBoardPage
         _selected = null;
         ShowReplayPosition(0);
 
-        NoteCard.IsVisible = false;
         ReplayCard.IsVisible = true;
         ActionRow.IsVisible = false;
         ReplayRow.IsVisible = true;
@@ -311,7 +324,6 @@ public partial class PuzzleBoardPage
         ReplayCard.IsVisible = false;
         ReplayRow.IsVisible = false;
         ActionRow.IsVisible = true;
-        RefreshNoteCard();
         _busy = false;
     }
 

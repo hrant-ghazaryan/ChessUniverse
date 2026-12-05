@@ -83,10 +83,6 @@ public static class AppIcons
     private const string StepBackData = "M18,6 L10,12 L18,18 Z M6.5,6 L6.5,18";
     private const string StepForwardData = "M6,6 L14,12 L6,18 Z M17.5,6 L17.5,18";
 
-    // Նշման թերթ. ծալված անկյունով թուղթ և երկու տող
-    private const string NoteData =
-        "M6,3.5 L14,3.5 L18,7.5 L18,20.5 L6,20.5 Z M14,3.5 L14,7.5 L18,7.5 M9,12 L15,12 M9,15.5 L13,15.5";
-
     // Փոքր «աստիճան» (խնդիրները բարդանում են)
     private const string StepData = "M1,12 L5,12 L5,8.5 L9,8.5 L9,5 L13,5 L13,1.5 L15,1.5";
 
@@ -187,8 +183,6 @@ public static class AppIcons
     public static Path StepBack(Color color, double size) => Filled(StepBackData, color, size);
 
     public static Path StepForward(Color color, double size) => Filled(StepForwardData, color, size);
-
-    public static Path Note(Color color, double size) => Outline(NoteData, color, size);
 
     // Լցված ուրվագիծ (եռանկյունները). նույն գիծը, որ ուղիղ հատվածներն էլ (|) երևան։
     private static Path Filled(string data, Color color, double size)

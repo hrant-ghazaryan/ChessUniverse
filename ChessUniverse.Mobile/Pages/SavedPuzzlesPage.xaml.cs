@@ -136,7 +136,7 @@ public partial class SavedPuzzlesPage : ContentPage
         openTap.Tapped += async (_, _) =>
         {
             await PressAsync(card);
-            await AppNavigation.PushAsync(() => new PuzzleBoardPage(puzzle, saved: true));
+            await AppNavigation.PushAsync(() => new PuzzleBoardPage(puzzle, savedQueue: SavedPuzzlesStore.InListOrder()));
         };
         card.GestureRecognizers.Add(openTap);
 
