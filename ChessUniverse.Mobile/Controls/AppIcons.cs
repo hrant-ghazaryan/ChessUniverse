@@ -193,9 +193,11 @@ public static class AppIcons
     }
 
     // Փոքր լցված ժապավեն վանդակի անկյունում (այս աշխարհում պահված խնդիր կա)
+    private const string RibbonData = "M0,0 L11,0 L11,14 L5.5,10.4 L0,14 Z";
+
     public static Path Ribbon(Color color, double width) => new()
     {
-        Data = Parse("M0,0 L11,0 L11,14 L5.5,10.4 L0,14 Z"),
+        Data = Parse(RibbonData),
         Fill = color,
         Aspect = Stretch.Uniform,
         WidthRequest = width,
@@ -298,6 +300,21 @@ public static class AppIcons
 
     public static void DrawSnowflake(ICanvas canvas, Color color, PointF center, float size) =>
         DrawOutline(canvas, SnowflakeShape, color, center, size);
+
+    // Լցված ժապավեն (11 × 14 համամասնությամբ), վերևի ձախ անկյունը՝ topLeft, լայնությունը՝ width։
+    private static readonly PathF RibbonShape = PathBuilder.Build(RibbonData);
+
+    public static void DrawRibbon(ICanvas canvas, Color color, PointF topLeft, float width)
+    {
+        float scale = width / 11;
+
+        canvas.SaveState();
+        canvas.Translate(topLeft.X, topLeft.Y);
+        canvas.Scale(scale, scale);
+        canvas.FillColor = color;
+        canvas.FillPath(RibbonShape);
+        canvas.RestoreState();
+    }
 
     private static void DrawOutline(ICanvas canvas, PathF shape, Color color, PointF center, float size)
     {

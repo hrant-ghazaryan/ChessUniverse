@@ -104,17 +104,34 @@ public sealed class StudyView : ContentView, ITabView
         Content = root;
     }
 
-    // Ամեն ցուցադրման ժամանակ կառուցում ենք նորից, որ թեման, լեզուն և առաջընթացը միշտ ընթացիկը լինեն։
+    // Ամեն ցուցադրման ժամանակ ստուգում ենք՝ փոխվե՞լ է թեման, լեզուն կամ առաջընթացը։ Եթե ոչ, ոչինչ չենք
+    // անում. նախկինում ամբողջ ճանապարհը վերակառուցվում էր ամեն բացելիս (մոտ կես վայրկյան կանգ), և
+    // ցանկը թռչում էր վերև։ Հիմա ներդիրը բացվում է ճիշտ այնպես, ինչպես թողել էինք։
     public Task ShowAsync()
     {
         _progress = StudyProgressStore.Load();
         _selected ??= _progress.DefaultSection.Key;
-        Render();
+
+        if (RenderKey() != _renderedKey)
+            Render();
+
         return Task.CompletedTask;
     }
 
+    public void Prepare() => ShowAsync();
+
+    private string? _renderedKey;    // RenderKey()-ը վերջին Render-ի պահին
+    private string? _scrolledFor;    // բաժինը, որի համար ցանկը վերջին անգամ բերվել է սկիզբ
+
+    // Այն ամենը, ինչից կախված է նկարը. թեման համեմատում ենք անունով (ամեն թեմա մեկ օբյեկտ է)։
+    private string RenderKey() =>
+        $"{SettingsService.Instance.BoardTheme.NameKey}|{LocalizationService.Instance.LanguageCode}|{_selected}|" +
+        string.Join(",", _progress.Done.Order(StringComparer.Ordinal));
+
     private void Render()
     {
+        _renderedKey = RenderKey();
+
         BoardTheme theme = SettingsService.Instance.BoardTheme;
         AppPalette palette = theme.Palette;
         bool dark = palette.Background.GetLuminosity() < 0.5f;
@@ -163,7 +180,14 @@ public sealed class StudyView : ContentView, ITabView
         }
 
         _pathScroll.Content = stack;
-        _pathScroll.ScrollToAsync(0, 0, animated: false);
+
+        // Սկիզբ ենք բերում միայն նոր բաժին ընտրելիս։ Դասը ավարտելուց հետո (առաջընթացը փոխվել է)
+        // ցանկը մնում է նույն տեղում, որտեղ խաղացողը թողել էր։
+        if (_scrolledFor != _selected)
+        {
+            _scrolledFor = _selected;
+            _pathScroll.ScrollToAsync(0, 0, animated: false);
+        }
     }
 
     private string Eyebrow(StudySection section)

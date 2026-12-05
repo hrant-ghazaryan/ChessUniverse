@@ -9,15 +9,32 @@ namespace ChessUniverse.Mobile.Pages;
 // ITabView ինտերֆեյսը։ Այս էջը միայն որոշում է, թե որն է տեսանելի, և կանչում ShowAsync()-ը,
 // որ ներդիրը թարմացնի տվյալները։ Ինտերֆեյսի շնորհիվ էջը չգիտի, թե ինչ կա ներդիրների ներսում։
 //
-// Ներդիրները ստեղծվում են ԱՌԱՋԻՆ ԱՆԳԱՄ ԲԱՑԵԼԻՍ (բացի գլխավորից)։ Նախկինում բոլոր հինգը ստեղծվում էին
-// միանգամից, «Սկսել»-ից անմիջապես հետո. MAUI-ն native View-եր է ստեղծում նաև անտեսանելի տարրերի համար,
-// և Տիեզերքի քարտեզի, Կարգավորումների (15 թեմայի քարտ, նախադիտման տախտակ) ստեղծումն ու դասավորությունը
-// մի քանի վայրկյան սպիտակ էկրան էր տալիս։ Հիմա մեկնարկին ստեղծվում է միայն այն, ինչ երևում է։
-// Մեկ անգամ ստեղծված ներդիրը մնում է էջում (միայն թաքցվում է), դրա համար պահպանում է իր վիճակը։
+// Մեկնարկին ստեղծվում է միայն գլխավոր ներդիրը։ Նախկինում բոլոր հինգը ստեղծվում էին միանգամից,
+// «Սկսել»-ից անմիջապես հետո. MAUI-ն native View-եր է ստեղծում նաև անտեսանելի տարրերի համար, և դա մի քանի
+// վայրկյան սպիտակ էկրան էր տալիս։ Հիմա Տիեզերքը, Ուսուցումը և Խանութը ստեղծվում են նախապես՝ գլխավոր
+// էջը բացվելուց մի փոքր անց, երբ ոչինչ չի շարժվում (PreloadTabs), իսկ Կարգավորումները և այն ներդիրը,
+// որը խաղացողը բացել է մինչ այդ՝ առաջին անգամ բացելիս։
+//
+// Մեկ անգամ ստեղծված ներդիրը մնում է էջում և թաքցվում է ԷԿՐԱՆԻՑ ԴՈՒՐՍ ՏԵՂԱՓՈԽԵԼՈՎ (TranslationX), ոչ թե
+// IsVisible = false-ով։ IsVisible = false-ը Android-ում View.Gone է. նորից երևալիս ամբողջ ներդիրը նորից
+// էր չափվում ու դասավորվում, և հենց դա էր ներդիր մտնելիս զգացվող կանգը։ Էկրանից դուրս ներդիրը մնում է
+// դասավորված, էկրանին չի նկարվում և հպումներ չի ստանում, իսկ բացելը միայն դիրքի փոփոխություն է։
 public partial class MainTabsPage : ContentPage
 {
     private const uint FirstShowFadeMs = 160;
     private const int FrameMs = 16;
+    private const double OffScreen = 100_000;
+
+    // Նախապես ստեղծվող ներդիրները՝ հերթով։ Կարգավորումները նախապես ստեղծվում են միայն եթե այս սարքում
+    // դրանք արդեն գոնե մեկ անգամ հաջող բացվել են (SettingsOpenedKey). մի հեռախոսում Կարգավորումները
+    // բացելիս ծրագիրը փակվում էր, և պատճառը դեռ պարզված չէ։ Եթե դա կրկնվի, նախապես ստեղծելը կփակեր
+    // ծրագիրը ամեն մեկնարկին, ոչ թե միայն Կարգավորումները բացելիս։
+    private static readonly int[] PreloadOrder =
+        [BottomTabBar.WorldsTab, BottomTabBar.StudyTab, BottomTabBar.ShopTab, BottomTabBar.SettingsTab];
+    private const int PreloadDelayMs = 1200;   // գլխավոր էջի բացվելու անիմացիաները ավարտվում են
+    private const int PreloadGapMs = 300;      // ներդիրների միջև. ամեն մեկի դասավորությունը առանձին կադրում է
+    private const string SettingsOpenedKey = "settings_opened";
+    private const int SettingsSurviveMs = 3000;   // այսքան բաց մնալուց հետո համարում ենք, որ բացումը հաջող էր
 
     // Հերթականությունը համապատասխանում է BottomTabBar-ի ինդեքսներին.
     // 0 Խանութ, 1 Տիեզերք, 2 Գլխավոր, 3 Ուսուցում, 4 Կարգավորումներ։
@@ -57,6 +74,12 @@ public partial class MainTabsPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+
+        // Առաջին մեկնարկին ուղեցույցը բացվում է շերտի վրա (modal). այն փակվելուց հետո էջը նորից է երևում,
+        // և միայն այդ ժամանակ ենք սկսում ներդիրների նախապատրաստումը։
+        if (_splashRemoved)
+            PreloadTabs();
+
         await ShowTabAsync(TabBar.Selected);
     }
 
@@ -102,12 +125,17 @@ public partial class MainTabsPage : ContentPage
                 themeBackground.Blue + (launch.Blue - themeBackground.Blue) * alpha));
 
         RemoveSplash();
+        PreloadTabs();
     }
+
+    private bool _splashRemoved;
+    private bool _preloadStarted;
 
     // Շերտը այլևս պետք չէ. հանում ենք էջից, իսկ էջի ֆոնը նորից կապում ենք թեմային (DynamicResource),
     // որ թեման փոխելիս այն էլ փոխվի։
     private void RemoveSplash()
     {
+        _splashRemoved = true;
         Splash.Stop();
         Root.Remove(Splash);
 
@@ -144,12 +172,12 @@ public partial class MainTabsPage : ContentPage
             TabBar.Select(BottomTabBar.HomeTab);
 
             HomeTab.Opacity = 0;
-            HomeTab.IsVisible = true;
+            SetShown(HomeTab, true);
             HomeTab.SetPawnHidden(true);
             HomeTab.PrepareRingReveal();
             EnterTransition.Prepare();
 
-            // Գլխավոր էջը և կտավը նոր են տեսանելի դարձել. թողնում ենք, որ դասավորվեն։
+            // Կտավը նոր է տեսանելի դարձել. թողնում ենք, որ դասավորվի։
             for (int frame = 0; frame < 5 && (frame == 0 || EnterTransition.Width <= 0); frame++)
                 await Task.Delay(FrameMs);
 
@@ -175,7 +203,7 @@ public partial class MainTabsPage : ContentPage
 
             HomeTab.SetPawnHidden(false);
             EnterTransition.Clear();
-            worlds.IsVisible = false;
+            SetShown(worlds, false);
             worlds.Opacity = 1;   // տախտակը նորից կերևա Տիեզերքը բացելիս (WorldsView.ShowAsync)
         }
         finally
@@ -186,28 +214,30 @@ public partial class MainTabsPage : ContentPage
 
     private async Task ShowTabAsync(int tab)
     {
-        bool firstTime = _tabs[tab] is null;
+        bool fadeIn = false;
 
-        if (firstTime)
+        if (_tabs[tab] is null)
         {
             // Նախ թողնում ենք, որ ներքևի գոտին նկարի նոր ընտրությունը (հպման արձագանքը անմիջական լինի),
             // և միայն հետո ստեղծում ենք ներդիրը։
             await Task.Delay(FrameMs);
 
             // Մինչ սպասում էինք, խաղացողը կարող էր արդեն այլ ներդիր ընտրել։
-            if (TabBar.Selected != tab || _tabs[tab] is not null)
+            if (TabBar.Selected != tab)
                 return;
 
-            View created = _factories[tab]();
-            created.Opacity = 0;
-            TabHost.Add(created);
-            _tabs[tab] = created;
+            // Կամ ներդիրն արդեն ստեղծվել է նախապես (PreloadTabs). այդ դեպքում պարզապես ցույց ենք տալիս։
+            if (_tabs[tab] is null)
+            {
+                CreateTab(tab).Opacity = 0;
+                fadeIn = true;
+            }
         }
 
         for (int i = 0; i < _tabs.Length; i++)
         {
             if (_tabs[i] is View view)
-                view.IsVisible = i == tab;
+                SetShown(view, i == tab);
         }
 
         View shown = _tabs[tab]!;
@@ -215,9 +245,64 @@ public partial class MainTabsPage : ContentPage
             await tabView.ShowAsync();
 
         // Առաջին անգամ ներդիրը մեղմ հայտնվում է (պարունակությունն արդեն լցված է ShowAsync-ով)։
-        if (firstTime)
+        if (fadeIn)
             await shown.FadeToAsync(1, FirstShowFadeMs, Easing.CubicOut);
+
+        if (tab == BottomTabBar.SettingsTab)
+            _ = RememberSettingsOpenedAsync();
     }
+
+    private static async Task RememberSettingsOpenedAsync()
+    {
+        if (Preferences.Default.Get(SettingsOpenedKey, false))
+            return;
+
+        await Task.Delay(SettingsSurviveMs);
+        Preferences.Default.Set(SettingsOpenedKey, true);
+    }
+
+    // Ներդիրը ավելացվում է էջին էկրանից դուրս. երևում է միայն SetShown(…, true)-ից հետո։
+    private View CreateTab(int tab)
+    {
+        View created = _factories[tab]();
+        created.TranslationX = OffScreen;
+        TabHost.Add(created);
+        _tabs[tab] = created;
+        return created;
+    }
+
+    private static void SetShown(View view, bool shown) => view.TranslationX = shown ? 0 : OffScreen;
+
+    // Ներդիրները ստեղծում ենք հերթով, ամեն մեկը առանձին, որ մեկ երկար կանգի փոխարեն լինեն մի քանի
+    // կարճ դադար այն պահին, երբ խաղացողը դեռ նայում է գլխավոր էջին։ Եթե վրան այլ էջ է (խնդիր,
+    // ուղեցույց) կամ «Մտնել»-ի անցումն է ընթանում, սպասում ենք, որ դրանց անիմացիաները չընդհատվեն։
+    private async void PreloadTabs()
+    {
+        if (_preloadStarted)
+            return;
+        _preloadStarted = true;
+
+        await Task.Delay(PreloadDelayMs);
+
+        foreach (int tab in PreloadOrder)
+        {
+            while (!CanPreload)
+                await Task.Delay(PreloadDelayMs);
+
+            if (_tabs[tab] is not null)
+                continue;
+
+            if (tab == BottomTabBar.SettingsTab && !Preferences.Default.Get(SettingsOpenedKey, false))
+                continue;
+
+            View created = CreateTab(tab);
+            (created as ITabView)?.Prepare();
+            await Task.Delay(PreloadGapMs);
+        }
+    }
+
+    private bool CanPreload =>
+        !_entering && Navigation.ModalStack.Count == 0 && Shell.Current?.CurrentPage == this;
 
     // Android-ի «հետ» կոճակը ոչ գլխավոր ներդիրում նախ վերադարձնում է գլխավոր ներդիր,
     // և միայն գլխավորից է փակում ծրագիրը։

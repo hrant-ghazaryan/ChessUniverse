@@ -14,6 +14,11 @@ namespace ChessUniverse.Mobile.Controls;
 //   փակված  — կոորդինատը թույլ է երևում։
 // 1-ին շարքը աշխարհ չէ, դրա համար չի նկարվում։
 //
+// Վանդակները նկարվում են ՄԵԿ կտավի վրա (SquaresDrawable)։ Նախկինում ամեն վանդակ առանձին Border էր՝
+// պիտակով, ✓-ով, ժապավենով և ժեստով (մոտ 300 native View), և Տիեզերքի առաջին բացումը դրանց ստեղծման
+// ու դասավորության պատճառով մոտ մեկ վայրկյան կանգնում էր։ Կտավի վրայից միայն զինվորը և ընտրության
+// շրջանակն են առանձին View, որովհետև դրանք անիմացիայով են շարժվում։
+//
 // Control-ը ինքը ոչինչ չի բացում. հպման դեպքում հայտնում է WorldTapped-ով, իսկ էջը որոշում է, թե ինչ անել։
 public sealed class UniverseBoardView : ContentView
 {
@@ -21,7 +26,10 @@ public sealed class UniverseBoardView : ContentView
     private const int Rows = 7;              // շարքեր 8…2 (UniverseMap-ի Row 0…6)
     private const int MaxAnimatedSteps = 14;   // երկար ճանապարհի դեպքում անիմացիայով ցույց ենք տալիս միայն վերջին քայլերը
 
-    private readonly Grid _squares = new() { RowSpacing = 0, ColumnSpacing = 0 };
+    private static readonly Color SavedGold = Color.FromArgb("#FAC775");
+
+    private readonly SquaresDrawable _drawable = new();
+    private readonly GraphicsView _squares;
     private readonly Grid _board;
     private readonly Border _frame;   // կլորացված շրջանակ տախտակի շուրջ
     private readonly ContentView _pawn = new()
@@ -38,17 +46,10 @@ public sealed class UniverseBoardView : ContentView
         IsVisible = false,
     };
 
-    // Ամեն աշխարհի համար պահում ենք այն երկու View-ն, որոնք փոխվում են վիճակի հետ։
-    private readonly Dictionary<int, (View Done, Label Coordinate)> _worlds = [];
-    private readonly Dictionary<int, View> _ribbons = [];
-
-    // Աշխարհներ, որտեղ պահված խնդիր կա. դրանց վանդակի անկյունում ոսկեգույն ժապավեն է։
-    private IReadOnlySet<int> _savedWorlds = new HashSet<int>();
-
     private BoardTheme _theme = BoardThemes.Default;
-    private BoardTheme? _drawnTheme;   // թեման, որով վանդակները վերջին անգամ ստեղծվել են
+    private BoardTheme? _drawnTheme;   // թեման, որով զինվորը և ընտրության շրջանակը վերջին անգամ ստեղծվել են
     private int _current = 1;        // խաղացողի ընթացիկ աշխարհը
-    private int? _shownWorld;        // աշխարհը, որում զինվորը վերջին անգամ նկարվել է
+    private int? _shownWorld;        // աշխարհը, որում զինվորը վերջին անգամ նկարվել է (null՝ դեռ երբեք)
     private int? _selected;
     private int? _pendingStart;      // սպասող անիմացիայի սկիզբը, եթե ShowAsync-ը կանչվել է մինչև չափ ունենալը
     private double _cell;
@@ -57,11 +58,11 @@ public sealed class UniverseBoardView : ContentView
 
     public UniverseBoardView()
     {
-        // 8 սյունակ (գլուխներ A…H) և 7 շարք (8…2). 1-ին շարքը աշխարհ չէ, դրա համար չենք նկարում։
-        for (int i = 0; i < 8; i++)
-            _squares.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
-        for (int i = 0; i < Rows; i++)
-            _squares.RowDefinitions.Add(new RowDefinition(GridLength.Star));
+        _squares = new GraphicsView { BackgroundColor = Colors.Transparent, Drawable = _drawable };
+
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += OnSquaresTapped;
+        _squares.GestureRecognizers.Add(tap);
 
         // Երեք շերտ իրար վրա. վանդակներ, ընտրության շրջանակ, զինվոր։
         _board = new Grid { Children = { _squares, _selection, _pawn } };
@@ -106,17 +107,17 @@ public sealed class UniverseBoardView : ContentView
 
         for (int world = start + 1; world <= _current; world++)
         {
-            SetState(world - 1, reached: world);
+            // Նախորդ աշխարհը դառնում է անցած (✓), իսկ նորի կոորդինատը թաքնվում է, երբ զինվորը հասնում է։
+            SetReached(doneBefore: world, arrived: null);
             await MovePawnAsync(world, StepMs);
-            SetState(world, reached: world);
+            SetReached(doneBefore: world, arrived: world);
         }
     }
 
     public void SetSavedWorlds(IReadOnlySet<int> worlds)
     {
-        _savedWorlds = worlds;
-        foreach (var (world, ribbon) in _ribbons)
-            ribbon.IsVisible = worlds.Contains(world);
+        _drawable.Saved = worlds;
+        _squares.Invalidate();
     }
 
     public void Select(int? world)
@@ -126,7 +127,7 @@ public sealed class UniverseBoardView : ContentView
     }
 
     // «Մտնել»-ի անցման սկզբնական պատկերը (ConstellationTransition). բոլոր վանդակները իրենց գույնով և
-    // զինվորի քառակուսին՝ ancestor-ի կոորդինատներով։ Վանդակները նույն չափի են, ինչ Square-ում (Margin 1),
+    // զինվորի քառակուսին՝ ancestor-ի կոորդինատներով։ Վանդակները նույն չափի են, ինչ կտավում (1 px բաց),
     // իսկ զինվորը՝ նույն չափի, ինչ _pawn-ում (վանդակի 1.15-ը)։
     public EnterScene EnterGeometry(VisualElement ancestor)
     {
@@ -149,6 +150,7 @@ public sealed class UniverseBoardView : ContentView
 
         return new EnterScene(squares, new RectF(center.X - pawnSize / 2, center.Y - pawnSize / 2, pawnSize, pawnSize));
     }
+
     protected override void OnSizeAllocated(double width, double height)
     {
         base.OnSizeAllocated(width, height);
@@ -165,38 +167,29 @@ public sealed class UniverseBoardView : ContentView
             _pendingStart = null;
             _ = WalkAsync(start);
         }
-        else if (Math.Abs(width / 8 - _cell) > 0.1)
+        else if (_shownWorld is not null && Math.Abs(width / 8 - _cell) > 0.1)
         {
+            // Միայն եթե տախտակը արդեն ցույց է տրվել։ Նախապես ստեղծված ներդիրը (MainTabsPage.PreloadTabs)
+            // դասավորվում է մինչև ShowAsync-ը, և այստեղ նկարելը կնշանակեր, որ զինվորը «եղել է» 1-ին
+            // աշխարհում, և բացելիս նա կքայլեր ամբողջ ճանապարհը՝ սկզբից։
             Redraw(reached: _current);
         }
     }
 
-    // Վանդակները (64 Grid՝ պիտակներով, ժապավեններով և ժեստերով) նորից ենք ստեղծում ՄԻԱՅՆ երբ
-    // փոխվել է թեման կամ չափը։ Այլապես միայն թարմացնում ենք վիճակը (անցած/ընթացիկ/փակ), զինվորի
-    // դիրքը և ընտրությունը։ Առաջ Redraw-ը ամեն անգամ ամեն ինչ նորից էր ստեղծում, իսկ այն կանչվում է
-    // ամեն անգամ, երբ Տիեզերքը երևում է (նաև «հետ» սեղմելիս), և էկրանը ~0.6 վ սառչում էր։
+    // Կտավը միայն նորից է նկարվում (Invalidate). զինվորը և ընտրության շրջանակը նորից ենք ստեղծում
+    // ՄԻԱՅՆ երբ փոխվել է թեման կամ չափը։
     private void Redraw(int reached)
     {
         if (Width <= 0)
             return;
 
         double cell = Width / 8;
-        bool rebuild = _squares.Children.Count == 0 || !ReferenceEquals(_drawnTheme, _theme) || Math.Abs(cell - _cell) > 0.1;
+        bool rebuild = _pawn.Content is null || !ReferenceEquals(_drawnTheme, _theme) || Math.Abs(cell - _cell) > 0.1;
         _cell = cell;
 
         if (rebuild)
         {
             _drawnTheme = _theme;
-            _squares.Children.Clear();
-            _worlds.Clear();
-            _ribbons.Clear();
-
-            for (int row = 0; row < Rows; row++)
-            {
-                for (int col = 0; col < 8; col++)
-                    _squares.Add(Square(new PiecePosition(row, col)), col, row);
-            }
-
             _pawn.WidthRequest = _cell;
             _pawn.HeightRequest = _cell;
             _pawn.Content = PieceViews.Create(PieceType.Pawn, PieceColor.White, _cell * 1.15);
@@ -207,8 +200,8 @@ public sealed class UniverseBoardView : ContentView
             _selection.VerticalOptions = LayoutOptions.Start;
         }
 
-        foreach (int world in _worlds.Keys)
-            SetState(world, reached);
+        _drawable.Cell = (float)_cell;
+        SetReached(doneBefore: reached, arrived: reached);
 
         PiecePosition pawnSquare = UniverseMap.SquareOf(reached);
         _pawn.TranslationX = pawnSquare.Col * _cell;
@@ -217,73 +210,26 @@ public sealed class UniverseBoardView : ContentView
         _shownWorld = _current;
     }
 
-    // Վանդակի գույնը գլխինն է (ֆայլ A…H), ոչ թե շախմատային. բացից մուգ՝ վարկանիշի աճով։
-    // 8-րդ շարքը (գլխի եզրափակիչը) կոորդինատի փոխարեն ★ ունի։
-    private View Square(PiecePosition position)
+    // Վանդակների տեսքը կախված է նրանից, թե զինվորը որտեղ է. doneBefore-ից փոքր աշխարհները անցած են,
+    // իսկ arrived-ում կանգնած է զինվորը (կոորդինատը թաքցված է)։
+    private void SetReached(int doneBefore, int? arrived)
     {
-        if (UniverseMap.WorldAt(position) is not int world)
-            return new Grid();
-
-        Color ink = ChapterColors.Ink(position.Col);
-        bool final = position.Row == 0;
-
-        var square = new Border
-        {
-            BackgroundColor = ChapterColors.Background(position.Col),
-            StrokeThickness = 0,
-            StrokeShape = new RoundRectangle { CornerRadius = 4 },
-            // Վանդակների միջև փոքր բաց. Margin-ով, ոչ թե Grid-ի spacing-ով, որ զինվորի և ընտրության
-            // դիրքը նախկինի պես լինի col · cell, row · cell։
-            Margin = new Thickness(1),
-        };
-        var content = new Grid();
-        square.Content = content;
-
-        var coordinate = new Label
-        {
-            Text = final ? "★" : position.ToString(),
-            TextColor = ink,
-            FontSize = Math.Max(_cell * (final ? 0.3 : 0.24), 9),
-            FontAttributes = FontAttributes.Bold,
-            HorizontalOptions = LayoutOptions.Center,
-            VerticalOptions = LayoutOptions.Center,
-            InputTransparent = true,
-        };
-
-        // Անցած աշխարհ. փոքր ✓ ձախ վերևի անկյունում (կիսաթափանցիկ շերտ չենք դնում.
-        // Android-ում այն ճիշտ չի խառնվում տակի գույնի հետ)։
-        View done = AppIcons.Check(ink, Math.Max(_cell * 0.26, 9));
-        done.HorizontalOptions = LayoutOptions.Start;
-        done.VerticalOptions = LayoutOptions.Start;
-        done.Margin = new Thickness(_cell * 0.06, _cell * 0.04, 0, 0);
-
-        content.Add(coordinate);
-        content.Add(done);
-        _worlds[world] = (done, coordinate);
-
-        View ribbon = AppIcons.Ribbon(Color.FromArgb("#FAC775"), Math.Max(_cell * 0.2, 7));
-        ribbon.HorizontalOptions = LayoutOptions.End;
-        ribbon.VerticalOptions = LayoutOptions.Start;
-        ribbon.Margin = new Thickness(0, 0, _cell * 0.08, 0);
-        ribbon.IsVisible = _savedWorlds.Contains(world);
-        content.Add(ribbon);
-        _ribbons[world] = ribbon;
-
-        var tap = new TapGestureRecognizer();
-        tap.Tapped += (_, _) => WorldTapped?.Invoke(this, world);
-        square.GestureRecognizers.Add(tap);
-
-        return square;
+        _drawable.DoneBefore = doneBefore;
+        _drawable.Arrived = arrived;
+        _squares.Invalidate();
     }
 
-    // Վանդակի տեսքը կախված է նրանից, թե զինվորը որ աշխարհին է հասել (reached)։
-    private void SetState(int world, int reached)
+    private void OnSquaresTapped(object? sender, TappedEventArgs e)
     {
-        if (!_worlds.TryGetValue(world, out var views))
+        if (_cell <= 0 || e.GetPosition(_squares) is not Point point)
             return;
 
-        views.Done.IsVisible = world < reached;
-        views.Coordinate.Opacity = world > reached ? 0.35 : world == reached ? 0 : 1;
+        int col = (int)(point.X / _cell), row = (int)(point.Y / _cell);
+        if (col is < 0 or > 7 || row < 0 || row >= Rows)
+            return;
+
+        if (UniverseMap.WorldAt(new PiecePosition(row, col)) is int world)
+            WorldTapped?.Invoke(this, world);
     }
 
     private Task MovePawnAsync(int world, uint duration)
@@ -304,5 +250,68 @@ public sealed class UniverseBoardView : ContentView
         _selection.TranslationX = square.Col * _cell;
         _selection.TranslationY = square.Row * _cell;
         _selection.IsVisible = true;
+    }
+
+    // Վանդակի գույնը գլխինն է (ֆայլ A…H), ոչ թե շախմատային. բացից մուգ՝ վարկանիշի աճով։
+    // Վանդակների միջև 1 px բաց կա, իսկ զինվորի և ընտրության դիրքը col · cell, row · cell է։
+    private sealed class SquaresDrawable : IDrawable
+    {
+        public float Cell { get; set; }
+        public int DoneBefore { get; set; } = 1;
+        public int? Arrived { get; set; } = 1;
+        public IReadOnlySet<int> Saved { get; set; } = new HashSet<int>();
+
+        public void Draw(ICanvas canvas, RectF rect)
+        {
+            if (Cell <= 0)
+                return;
+
+            canvas.Font = Microsoft.Maui.Graphics.Font.DefaultBold;
+
+            for (int row = 0; row < Rows; row++)
+            {
+                for (int col = 0; col < 8; col++)
+                {
+                    var position = new PiecePosition(row, col);
+                    if (UniverseMap.WorldAt(position) is int world)
+                        DrawSquare(canvas, position, world);
+                }
+            }
+        }
+
+        private void DrawSquare(ICanvas canvas, PiecePosition position, int world)
+        {
+            var square = new RectF(position.Col * Cell + 1, position.Row * Cell + 1, Cell - 2, Cell - 2);
+            Color ink = ChapterColors.Ink(position.Col);
+            bool final = position.Row == 0;
+            bool done = world < DoneBefore;
+
+            canvas.FillColor = ChapterColors.Background(position.Col);
+            canvas.FillRoundedRectangle(square, 4);
+
+            // Կոորդինատը (8-րդ շարքում՝ ★). թույլ՝ փակված աշխարհում, թաքցված՝ զինվորի տակ։
+            float opacity = world == Arrived ? 0 : done ? 1 : 0.35f;
+            if (opacity > 0)
+            {
+                canvas.FontSize = Math.Max(Cell * (final ? 0.3f : 0.24f), 9);
+                canvas.FontColor = ink.WithAlpha(ink.Alpha * opacity);
+                canvas.DrawString(final ? "★" : position.ToString(), square, HorizontalAlignment.Center, VerticalAlignment.Center);
+            }
+
+            // Անցած աշխարհ. փոքր ✓ ձախ վերևի անկյունում։
+            if (done)
+            {
+                float size = Math.Max(Cell * 0.26f, 9);
+                var center = new PointF(square.X + Cell * 0.06f + size / 2, square.Y + Cell * 0.04f + size / 2);
+                AppIcons.DrawCheck(canvas, ink, center, size);
+            }
+
+            // Պահված խնդիր այս աշխարհում. ոսկեգույն ժապավեն աջ վերևի անկյունում։
+            if (Saved.Contains(world))
+            {
+                float width = Math.Max(Cell * 0.2f, 7);
+                AppIcons.DrawRibbon(canvas, SavedGold, new PointF(square.Right - Cell * 0.08f - width, square.Y), width);
+            }
+        }
     }
 }

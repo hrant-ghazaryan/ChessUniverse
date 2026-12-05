@@ -181,13 +181,7 @@ public partial class WorldsView : ContentView, ITabView
         if (_sheetWorld is int openWorld)
             FillSheet(openWorld);
 
-        PositionLabel.Text = UniverseMap.IsWorld(journey.World)
-            ? $"{UniverseMap.SquareOf(journey.World)} · {journey.SquareName}"
-            : journey.SquareName;
-
-        UpdateSaved();
-        UpdateChapterCard(journey);
-        UpdateModeSwitch();
+        UpdateCards(journey);
 
         // Տեսակների ցանկը կախված է առաջընթացից. թարմացնում ենք, եթե այն է երևում։
         if (_showTypes)
@@ -195,6 +189,35 @@ public partial class WorldsView : ContentView, ITabView
 
         await Board.ShowAsync(journey.World, SettingsService.Instance.BoardTheme);
     }
+
+    // Նախապես ստեղծված ներդիր (MainTabsPage.PreloadTabs). լցնում ենք քարտերը, բայց տախտակին ոչինչ
+    // չենք ասում, որ զինվորի քայլերը երևան հենց Տիեզերքը բացելիս։
+    public void Prepare() => UpdateCards(ProgressService.Instance.Journey);
+
+    private string? _cardsKey;   // CardsKey()-ը վերջին UpdateCards-ի պահին
+
+    // Վերևի տողը, պահվածները, գլխի քարտը և «Քարտեզ | Տեսակներ» կոճակները նորից ենք ստեղծում միայն եթե
+    // դրանք կախված որևէ բան փոխվել է. նախկինում դա արվում էր ամեն բացելիս։
+    private void UpdateCards(PawnJourney journey)
+    {
+        string key = CardsKey(journey);
+        if (key == _cardsKey)
+            return;
+        _cardsKey = key;
+
+        PositionLabel.Text = UniverseMap.IsWorld(journey.World)
+            ? $"{UniverseMap.SquareOf(journey.World)} · {journey.SquareName}"
+            : journey.SquareName;
+
+        UpdateSaved();
+        UpdateChapterCard(journey);
+        UpdateModeSwitch();
+    }
+
+    private string CardsKey(PawnJourney journey) =>
+        $"{SettingsService.Instance.BoardTheme.NameKey}|{LocalizationService.Instance.LanguageCode}|{_showTypes}|" +
+        $"{journey.World}|{journey.SquareName}|{UniverseMap.PuzzlesDone(journey)}|" +
+        string.Join(",", SavedPuzzlesStore.All.Keys.Order());
 
     // Վերևի էջանիշը (թիվը) և քարտեզի ժապավենները։
     private void UpdateSaved()

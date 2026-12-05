@@ -36,10 +36,38 @@ public partial class SettingsView : ContentView, ITabView
         RefreshSelection();
     }
 
+    // Ամեն բացելիս ամեն ինչ վերակառուցելը (վճարովի և ամսվա ոճերի քարտերը) ներդիր մտնելը կանգնեցնում էր։
+    // Հիմա թարմացնում ենք միայն եթե ինչ-որ բան փոխվել է այս ներդիրից դուրս (գնում, բացված ամսվա ոճ,
+    // թեմա, լեզու, …)։ Ներդիրի ներսի ընտրությունները RefreshSelection-ը կանչում են անմիջապես։
     public Task ShowAsync()
     {
-        RefreshSelection();
+        if (SelectionKey() != _selectionKey)
+            RefreshSelection();
+
         return Task.CompletedTask;
+    }
+
+    private string? _selectionKey;   // SelectionKey()-ը վերջին RefreshSelection-ի պահին
+
+    private string SelectionKey()
+    {
+        IPurchaseService store = PurchaseService.Instance;
+        ReminderService reminder = ReminderService.Instance;
+
+        var key = new System.Text.StringBuilder()
+            .Append(_settings.BoardTheme.NameKey).Append('|')
+            .Append(_settings.LanguageCode).Append('|')
+            .Append(_settings.PlayerSide).Append('|')
+            .Append(reminder.IsEnabled).Append(reminder.Time).Append('|');
+
+        foreach (BoardTheme theme in BoardThemes.Premium)
+            key.Append(store.IsOwned(theme.ProductId!) ? '1' : '0');
+        key.Append('|');
+
+        foreach (BoardTheme theme in BoardThemes.Monthly)
+            key.Append((int)ThemeUnlocks.TierOf(theme));
+
+        return key.ToString();
     }
 
     private void BuildLanguageOptions()
@@ -332,6 +360,8 @@ public partial class SettingsView : ContentView, ITabView
 
     private void RefreshSelection()
     {
+        _selectionKey = SelectionKey();
+
         BoardTheme currentTheme = _settings.BoardTheme;
         AppPalette palette = currentTheme.Palette;
 
