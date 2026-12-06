@@ -1,0 +1,188 @@
+[
+  {
+    "key": "Deflection",
+    "summary": { "hy": "Շեղում. ստիպում ես պաշտպանող խաղաքարին լքել իր տեղը, և այն, ինչ նա պաշտպանում էր, մնում է անպաշտպան։", "en": "Deflection: force a defender to leave its post, and what it guarded is left unprotected." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/1P4k1/8/8/8/8/1r4K1/8 w", "arrows": ["b2-b8"], "highlight": ["b8"],
+        "text": { "hy": "Սև նավակը պահում է b8 վանդակը, ուր զինվորը ուզում է հասնել։ Եթե նավակը ստիպված լինի լքել b սյունակը, զինվորը կդառնա թագուհի։ Պաշտպանին իր տեղից հեռացնելը կոչվում է շեղում։", "en": "Black's rook guards b8, where the pawn wants to go. If the rook is forced off the b-file, the pawn becomes a queen. Pulling a defender away from its post is called deflection." }
+      },
+      {
+        "kind": "move", "fen": "8/2PR4/8/7p/5p2/2r4k/5K2/8 w", "solution": ["d7d3", "c3d3", "c7c8q"],
+        "text": { "hy": "Սև նավակը պահում է c8 վանդակը։ Շախով ստիպիր նրան լքել c սյունակը։", "en": "Black's rook guards c8. Use a check to force it off the c-file." },
+        "success": { "hy": "Ճիշտ է. նավակը վերցրեց քո նավակին, և զինվորը դարձավ թագուհի։", "en": "Right. The rook took your rook, and the pawn became a queen." }
+      },
+      {
+        "kind": "move", "fen": "5Q2/8/4kb2/3ppr2/8/8/4K3/8 w", "solution": ["f8c8", "e6d6", "c8f5"],
+        "text": { "hy": "Սև արքան պաշտպանում է f5-ի նավակին։ Շախ տուր այնպես, որ արքան հեռանա նրանից։", "en": "The black king defends the rook on f5. Give a check that drives the king away from it." },
+        "success": { "hy": "Ճիշտ է. արքան հեռացավ, և թագուհին վերցրեց նավակին։", "en": "Right. The king stepped away, and the queen took the rook." }
+      },
+      {
+        "kind": "quiz", "fen": "5Q2/8/4kb2/3ppr2/8/8/4K3/8 w", "arrows": ["e6-f5"],
+        "text": { "hy": "Ի՞նչ է շեղումը։", "en": "What is deflection?" },
+        "options": [ { "hy": "Պաշտպանին ստիպել լքել իր տեղը", "en": "Forcing a defender to leave its post" }, { "hy": "Հարձակում երկու խաղաքարի վրա", "en": "Attacking two pieces at once" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է. շեղումը պաշտպանին հեռացնում է այն խաղաքարից կամ վանդակից, որը նա պահում էր։", "en": "Right. Deflection pulls a defender away from the piece or square it was guarding." }
+      }
+    ]
+  },
+  {
+    "key": "Attraction",
+    "summary": { "hy": "Ներգրավում. զոհաբերությամբ հակառակորդի խաղաքարը (հաճախ՝ արքան) բերում ես վատ վանդակ, որտեղ նրան սպասում է պատառաքաղ կամ մատ։", "en": "Attraction: a sacrifice lures an enemy piece, often the king, onto a bad square where a fork or mate awaits." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/5k2/4q3/8/8/5N2/8/6K1 w", "arrows": ["f3-g5"], "highlight": ["f7", "e6"],
+        "text": { "hy": "Զոհաբերությամբ սև արքան բերվեց f7։ Հիմա Ng5+-ը պատառաքաղ է տալիս արքային և թագուհուն։ Խաղաքարին վատ վանդակ բերելը կոչվում է ներգրավում։", "en": "A sacrifice has lured the black king to f7. Now Ng5+ forks the king and the queen. Luring a piece onto a bad square is called attraction." }
+      },
+      {
+        "kind": "move", "fen": "6k1/3q1ppp/8/5N2/8/8/5PPP/2R3K1 w", "solution": ["c1c8", "d7c8", "f5e7", "g8f8", "e7c8"],
+        "text": { "hy": "Զոհաբերիր նավակը, որ թագուհին գա մի վանդակ, որտեղ ձին պատառաքաղ կտա։", "en": "Sacrifice your rook so the queen lands on a square where the knight can fork it." },
+        "success": { "hy": "Ճիշտ է. թագուհին վերցրեց նավակին, իսկ ձին շախ տվեց և վերցրեց թագուհուն։", "en": "Right. The queen took the rook, then the knight checked and took the queen." }
+      },
+      {
+        "kind": "move", "fen": "8/8/8/2b1N3/7P/6P1/1r1k1PK1/2q2R2 w", "solution": ["f1c1", "d2c1", "e5d3", "c1d1", "d3b2"],
+        "text": { "hy": "Վերցրու թագուհուն և մտածիր, թե որտեղ կկանգնի արքան, երբ վերցնի նավակին։", "en": "Take the queen, and think about where the king will stand after it takes your rook." },
+        "success": { "hy": "Ճիշտ է. արքան եկավ c1, և ձին պատառաքաղ տվեց արքային և նավակին։", "en": "Right. The king came to c1, and the knight forked the king and the rook." }
+      },
+      {
+        "kind": "quiz", "fen": "8/5k2/4q3/8/8/5N2/8/6K1 w", "arrows": ["f3-g5"],
+        "text": { "hy": "Ինչի՞ համար է ներգրավման զոհաբերությունը։", "en": "What is the sacrifice in an attraction for?" },
+        "options": [ { "hy": "Խաղաքարը բերել վատ վանդակ", "en": "To bring a piece onto a bad square" }, { "hy": "Փոխանակել խաղաքարերը", "en": "To trade pieces" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է. զոհաբերությունից հետո խաղաքարը կանգնած է այնտեղ, որտեղ նրան սպասում է պատառաքաղ կամ մատ։", "en": "Right. After the sacrifice the piece stands where a fork or mate is waiting." }
+      }
+    ]
+  },
+  {
+    "key": "Interference",
+    "summary": { "hy": "Միջամտություն. քո խաղաքարը կանգնում է հակառակորդի երկու խաղաքարի միջև և կտրում նրանց կապը։", "en": "Interference: your piece steps between two enemy pieces and cuts the line that connects them." },
+    "steps": [
+      {
+        "kind": "show", "fen": "6k1/1b6/8/8/4n3/8/8/4R1K1 w", "arrows": ["b7-e4"], "highlight": ["d5"],
+        "text": { "hy": "Փիղը պաշտպանում է ձիուն անկյունագծով։ Եթե սպիտակ խաղաքարը կանգնի d5-ում, գիծը կկտրվի, և ձին կմնա առանց պաշտպանի։", "en": "The bishop defends the knight along the diagonal. If a white piece stands on d5, the line is cut and the knight is left without a defender." }
+      },
+      {
+        "kind": "move", "fen": "4k3/8/8/r3n3/2P5/5B2/6PP/4R1K1 w", "solution": ["f3d5", "e8f8", "e1e5"],
+        "text": { "hy": "e5-ի կապված ձիուն պաշտպանում է միայն a5-ի նավակը։ Կտրիր այդ պաշտպանությունը։", "en": "The pinned knight on e5 is defended only by the rook on a5. Cut that defense." },
+        "success": { "hy": "Ճիշտ է. փիղը կանգնեց նավակի և ձիու միջև, և ձին մնաց անպաշտպան։", "en": "Right. The bishop stepped between the rook and the knight, and the knight was left undefended." }
+      },
+      {
+        "kind": "quiz", "fen": "4k3/8/8/r2Bn3/2P5/8/6PP/4R1K1 b", "arrows": ["c4-d5"],
+        "text": { "hy": "Ինչո՞ւ սևերը չեն վերցնում d5-ի փղին։", "en": "Why doesn't Black just take the bishop on d5?" },
+        "options": [ { "hy": "c4-ի զինվորը կվերցնի նավակին", "en": "The c4 pawn would take the rook" }, { "hy": "Փիղը չի կարելի վերցնել", "en": "The bishop can't be taken" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է. Rxd5-ից հետո cxd5, և սևերը նավակը կտան փղի դիմաց, իսկ ձին միևնույն է կընկնի։", "en": "Right. After Rxd5 cxd5, Black gives a rook for a bishop, and the knight still falls." }
+      }
+    ]
+  },
+  {
+    "key": "Clearance",
+    "summary": { "hy": "Գծի ազատում. խաղաքարը հեռանում է՝ ազատելով վանդակ կամ գիծ մյուս խաղաքարի համար, հաճախ՝ շախով, որ հակառակորդը ժամանակ չունենա։", "en": "Clearance: a piece moves away to free a square or line for another piece, often with check so the opponent has no time." },
+    "steps": [
+      {
+        "kind": "show", "fen": "7R/7P/8/8/8/8/6K1/8 w", "highlight": ["h8"],
+        "text": { "hy": "Քո նավակը կանգնած է h8-ում՝ հենց այն վանդակում, ուր պետք է հասնի զինվորը։ Քանի դեռ նավակն այնտեղ է, զինվորը թագուհի չի դառնա։ Վանդակ կամ գիծ ազատելը կոչվում է գծի ազատում։", "en": "Your rook stands on h8, the very square the pawn needs. As long as the rook is there, the pawn can't become a queen. Freeing a square or line is called clearance." }
+      },
+      {
+        "kind": "move", "fen": "7R/r6P/3k4/8/8/8/6K1/8 w", "solution": ["h8d8", "d6e7", "h7h8q"],
+        "text": { "hy": "Նավակը խանգարում է զինվորին, իսկ a7-ի նավակը հարձակվում է նրա վրա։ Ազատիր h8-ը այնպես, որ սևերը ժամանակ չունենան։", "en": "Your rook is in the pawn's way, and the rook on a7 attacks the pawn. Free h8 without giving Black time." },
+        "success": { "hy": "Ճիշտ է. նավակը շախով ազատեց h8-ը, և զինվորը դարձավ թագուհի։", "en": "Right. The rook freed h8 with check, and the pawn became a queen." }
+      },
+      {
+        "kind": "quiz", "fen": "7R/r6P/3k4/8/8/8/6K1/8 w", "arrows": ["h8-d8"],
+        "text": { "hy": "Ինչո՞ւ է կարևոր, որ նավակը հեռանա շախով։", "en": "Why does it matter that the rook leaves with check?" },
+        "options": [ { "hy": "Որ սևերը չհասցնեն վերցնել զինվորին", "en": "So Black has no time to take the pawn" }, { "hy": "Որ նավակը պաշտպանված լինի", "en": "So the rook is protected" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է. առանց շախի սևերը կվերցնեին h7-ի զինվորին. Rxh7։", "en": "Right. Without the check, Black would take the h7 pawn: Rxh7." }
+      }
+    ]
+  },
+  {
+    "key": "XRay",
+    "summary": { "hy": "Ռենտգեն. խաղաքարը հարձակվում կամ պաշտպանում է հակառակորդի խաղաքարի «միջով»՝ նրա հետևի վանդակը։", "en": "X-ray: a piece attacks or defends a square through an enemy piece standing in the way." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/5Q2/5q2/8/8/8/8/8 w", "arrows": ["f7-f5"], "highlight": ["f5"],
+        "text": { "hy": "Քո թագուհին նայում է f սյունակով։ Սև թագուհին կանգնած է նրա ճանապարհին, բայց եթե նա գնա f5, քո թագուհին նրան կհասնի։ Խաղաքարի «միջով» պաշտպանելը կոչվում է ռենտգեն։", "en": "Your queen looks down the f-file. Black's queen stands in the way, but if she goes to f5, your queen still reaches her. Defending through a piece like this is called an x-ray." }
+      },
+      {
+        "kind": "move", "fen": "8/5Q1n/5q1k/1p3pp1/7p/1P2N2P/5PK1/8 w", "solution": ["e3f5", "f6f5", "f7f5"],
+        "text": { "hy": "Քո թագուհին սև թագուհու միջով պահում է f5 վանդակը։ Օգտագործիր դա ձիու շախով։", "en": "Your queen guards f5 through the black queen. Use that with a knight check." },
+        "success": { "hy": "Ճիշտ է. սևերի թագուհին ստիպված վերցրեց ձիուն, իսկ քո թագուհին՝ նրան։", "en": "Right. Black's queen had to take the knight, and your queen took her." }
+      },
+      {
+        "kind": "quiz", "fen": "8/5Q1n/5q1k/1p3pp1/7p/1P2N2P/5PK1/8 w", "arrows": ["f7-f5"],
+        "text": { "hy": "Ե՞րբ է աշխատում ռենտգենը։", "en": "When does an x-ray work?" },
+        "options": [ { "hy": "Երբ խանգարող խաղաքարը լքում է գիծը", "en": "When the blocking piece leaves the line" }, { "hy": "Երբ գիծը փակված է քո խաղաքարով", "en": "When your own piece blocks the line" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է. հենց որ սև թագուհին հեռացավ f6-ից, քո թագուհու գիծը բացվեց։", "en": "Right. As soon as Black's queen left f6, your queen's line opened." }
+      }
+    ]
+  },
+  {
+    "key": "Overloading",
+    "summary": { "hy": "Գերբեռնվածություն. մեկ խաղաքարը պետք է պաշտպանի երկու բան։ Ստիպիր նրան զբաղվել մեկով, և մյուսը կմնա անպաշտպան։", "en": "Overloading: one piece has two jobs. Make it do one, and the other is left undone." },
+    "steps": [
+      {
+        "kind": "show", "fen": "4r1k1/5ppp/8/4n3/8/8/8/4R1K1 w", "arrows": ["e8-e5", "e8-c8"],
+        "text": { "hy": "e8-ի նավակը երկու գործ ունի. պաշտպանում է e5-ի ձիուն և պահում է վերջին շարքը։ Այդպիսի խաղաքարը գերբեռնված է. եթե նա կատարի մեկը, մյուսը կմնա չկատարված։", "en": "The rook on e8 has two jobs: it defends the knight on e5 and guards the back rank. Such a piece is overloaded: if it does one job, the other is left undone." }
+      },
+      {
+        "kind": "move", "fen": "3q2k1/5ppp/8/8/3n4/8/3Q1PPP/4R1K1 w", "solution": ["d2d4"],
+        "text": { "hy": "Սև թագուհին պաշտպանում է d4-ի ձիուն և միաժամանակ պահում է e8-ը Re8 մատից։ Գերբեռնիր նրան։", "en": "Black's queen defends the knight on d4 and also guards e8 against Re8 mate. Overload her." },
+        "success": { "hy": "Ճիշտ է. եթե թագուհին վերցնի քո թագուհուն, Re8-ը մատ է։ Ձին պարզապես կորավ։", "en": "Right. If the queen takes back, Re8 is mate. The knight is simply lost." }
+      },
+      {
+        "kind": "quiz", "fen": "3q2k1/5ppp/8/8/3Q4/8/5PPP/4R1K1 b", "arrows": ["e1-e8"],
+        "text": { "hy": "Կարո՞ղ է սև թագուհին վերցնել d4-ում։", "en": "Can Black's queen take on d4?" },
+        "options": [ { "hy": "Այո, ոչինչ չի պատահի", "en": "Yes, nothing happens" }, { "hy": "Ոչ, Re8-ը մատ կլինի", "en": "No, Re8 would be mate" } ],
+        "answer": 1,
+        "success": { "hy": "Ճիշտ է. թագուհին չի կարող միաժամանակ վերցնել d4-ում և պահել e8-ը։", "en": "Right. The queen can't take on d4 and guard e8 at the same time." }
+      }
+    ]
+  },
+  {
+    "key": "Intermezzo",
+    "summary": { "hy": "Միջանկյալ քայլ. չես շտապում հետ վերցնել, այլ նախ անում ես ավելի ուժեղ քայլ (հաճախ՝ շախ), իսկ հետո միայն վերցնում։", "en": "Intermezzo: instead of recapturing at once, first make a stronger move, often a check, and only then take back." },
+    "steps": [
+      {
+        "kind": "show", "fen": "3r2k1/5pp1/7p/8/8/5b2/5PPP/3R2K1 w", "highlight": ["f3"], "arrows": ["f3-d1"],
+        "text": { "hy": "Սև փիղը նոր վերցրեց քո ձին f3-ում և հիմա հարձակվում է d1-ի նավակի վրա։ Ինքնաբերաբար gxf3 անելը սխալ է. սևերը կպատասխանեն Rxd1+ և կշահեն նավակը։", "en": "Black's bishop has just taken your knight on f3, and now it attacks your rook on d1. Taking back at once with gxf3 is a mistake: Black answers Rxd1+ and wins the rook." }
+      },
+      {
+        "kind": "move", "fen": "3r2k1/5pp1/7p/8/8/5b2/5PPP/3R2K1 w", "solution": ["d1d8", "g8h7", "g2f3"],
+        "text": { "hy": "Նախքան հետ վերցնելը, գտիր ավելի ուժեղ քայլ։", "en": "Before taking back, find a stronger move." },
+        "success": { "hy": "Ճիշտ է. նախ վերցրիր նավակը շախով, իսկ հետո՝ փղին։", "en": "Right. First you took the rook with check, then the bishop." }
+      },
+      {
+        "kind": "quiz", "fen": "3r2k1/5pp1/7p/8/8/5P2/5P1P/3R2K1 b", "arrows": ["d8-d1"],
+        "text": { "hy": "Ի՞նչ կլինի, եթե միանգամից gxf3 անես։", "en": "What happens if you take back with gxf3 at once?" },
+        "options": [ { "hy": "Սևերը կվերցնեն d1-ի նավակը", "en": "Black takes the rook on d1" }, { "hy": "Ոչինչ, նույնն է", "en": "Nothing, it's the same" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է. Rxd1+, և սևերը նավակով առաջ են։ Միջանկյալ շախը փոխեց ամեն ինչ։", "en": "Right. Rxd1+, and Black is a rook up. The in-between check changed everything." }
+      }
+    ]
+  },
+  {
+    "key": "QuietMove",
+    "summary": { "hy": "Հանգիստ քայլ. ոչ շախ է, ոչ վերցնում, բայց ստեղծում է սպառնալիք, որից հնարավոր չէ պաշտպանվել։", "en": "Quiet move: not a check, not a capture, but it creates a threat that can't be stopped." },
+    "steps": [
+      {
+        "kind": "show", "fen": "6k1/5pQp/5Bp1/8/8/8/8/6K1 b", "highlight": ["g7"], "arrows": ["f6-g7"],
+        "text": { "hy": "Թագուհին g7-ում, որին պաշտպանում է f6-ի փիղը, մատ է տալիս։ Բայց այնտեղ հասնելու համար թագուհուն երբեմն պետք է մեկ հանգիստ քայլ՝ առանց շախի և առանց վերցնելու։", "en": "A queen on g7, protected by the bishop on f6, is mate. But to get there, the queen sometimes needs one quiet move, with no check and no capture." }
+      },
+      {
+        "kind": "move", "fen": "5rk1/5p1p/5Bp1/8/8/8/3Q1PPP/6K1 w", "solution": ["d2h6", "f8e8", "h6g7"],
+        "text": { "hy": "Պատրաստիր մատ, որից հնարավոր չէ պաշտպանվել։ Քո քայլը պարտադիր չէ, որ շախ լինի։", "en": "Set up a mate that can't be stopped. Your move doesn't have to be a check." },
+        "success": { "hy": "Ճիշտ է. Qh6-ը հանգիստ քայլ էր, բայց Qg7 մատից սևերը պաշտպանություն չունեին։", "en": "Right. Qh6 was a quiet move, but Black had no defence against Qg7 mate." }
+      },
+      {
+        "kind": "quiz", "fen": "5rk1/5p1p/5BpQ/8/8/8/5PPP/6K1 b", "arrows": ["h6-g7"],
+        "text": { "hy": "Qh6-ը շա՞խ էր, թե՞ վերցնում։", "en": "Was Qh6 a check or a capture?" },
+        "options": [ { "hy": "Ոչ մեկը, բայց սպառնում է մատ", "en": "Neither, but it threatens mate" }, { "hy": "Շախ", "en": "A check" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է. հանգիստ քայլը ուժեղ է իր սպառնալիքով, ոչ թե ձևով։", "en": "Right. A quiet move is strong because of its threat, not its form." }
+      }
+    ]
+  }
+]

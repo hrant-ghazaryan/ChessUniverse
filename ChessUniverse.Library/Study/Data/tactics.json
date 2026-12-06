@@ -13,9 +13,9 @@
         "success": { "hy": "Ճիշտ է. շախից հետո ձին վերցրեց թագուհուն։", "en": "Right. After the check, the knight took the queen." }
       },
       {
-        "kind": "move", "fen": "6k1/5ppp/2r1n3/8/3P4/8/5PPP/6K1 w", "solution": ["d4d5", "c6c8", "d5e6"],
-        "text": { "hy": "Պատառաքաղ կարող է տալ նաև զինվորը։ Հարձակվիր միանգամից նավակի և ձիու վրա։", "en": "A pawn can fork too. Attack the rook and the knight at once." },
-        "success": { "hy": "Ճիշտ է. նավակը փախավ, և զինվորը վերցրեց ձիուն։", "en": "Right. The rook ran away, and the pawn took the knight." }
+        "kind": "move", "fen": "6k1/5ppp/2n1n3/8/3P4/8/5PPP/6K1 w", "solution": ["d4d5", "c6e5", "d5e6"],
+        "text": { "hy": "Պատառաքաղ կարող է տալ նաև զինվորը։ Հարձակվիր միանգամից երկու ձիու վրա։", "en": "A pawn can fork too. Attack both knights at once." },
+        "success": { "hy": "Ճիշտ է. մի ձին փախավ, և զինվորը վերցրեց մյուսին։", "en": "Right. One knight escaped, and the pawn took the other." }
       },
       {
         "kind": "move", "fen": "r5k1/6pp/8/8/8/8/5PPP/3Q2K1 w", "solution": ["d1d5", "g8f8", "d5a8"],
@@ -52,7 +52,7 @@
         "success": { "hy": "Ճիշտ է. կապված թագուհին կարող էր քայլել միայն e սյունակով։ Նա վերցրեց նավակին, իսկ արքան՝ նրան. թագուհի՝ նավակի դիմաց։", "en": "Right. The pinned queen could only move along the e-file. She took the rook, and your king took her: a queen for a rook." }
       },
       {
-        "kind": "move", "fen": "4k3/5ppp/2n5/1B6/3P4/8/5PPP/6K1 w", "solution": ["d4d5", "e8e7", "d5c6"],
+        "kind": "move", "fen": "4k3/1p3ppp/2n5/1B6/3P4/8/5PPP/6K1 w", "solution": ["d4d5", "e8e7", "d5c6"],
         "text": { "hy": "Կապված ձին չի կարող փախչել։ Հարձակվիր նրա վրա զինվորով։", "en": "The pinned knight can't run away. Attack it with a pawn." },
         "success": { "hy": "Ճիշտ է. ձին չհասցրեց հեռանալ, և զինվորը վերցրեց նրան։", "en": "Right. The knight had no time to escape, and the pawn took it." }
       },

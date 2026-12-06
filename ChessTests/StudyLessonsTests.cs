@@ -27,10 +27,10 @@ public sealed class StudyLessonsTests
     }
 
     [Fact]
-    public void AllBasicTacticsLessons_HaveContent()
+    public void AllTacticsLessons_HaveContent()
     {
-        StudyGroup basic = StudyCurriculum.FindSection("Tactics")!.Groups.Single(group => group.Key == "BasicTactics");
-        Assert.All(basic.Lessons, lesson => Assert.True(StudyLessons.Has(lesson.Key), lesson.Key));
+        StudySection tactics = StudyCurriculum.FindSection("Tactics")!;
+        Assert.All(tactics.Lessons, lesson => Assert.True(StudyLessons.Has(lesson.Key), lesson.Key));
     }
 
     [Fact]
@@ -203,7 +203,8 @@ public sealed class StudyLessonsTests
     {
         Assert.Equal("Rook", StudyLessons.NextAfter("Board")?.Key);
         Assert.Equal("Fork", StudyLessons.NextAfter("RookMate")?.Key);   // Սկզբնախաղերը և Միջնախաղը դեռ բովանդակություն չունեն
-        Assert.Null(StudyLessons.NextAfter("DoubleCheck"));               // բարդ մարտավարությունը նույնպես
+        Assert.Equal("Deflection", StudyLessons.NextAfter("DoubleCheck")?.Key);
+        Assert.Null(StudyLessons.NextAfter("QuietMove"));   // Մատեր և հաջորդ բաժինները դեռ բովանդակություն չունեն
     }
 
     // Մարտավարության «արա քայլը» առաջադրանքներում (Exact) ընդունվում է միայն լուծման քայլը, դրա համար
@@ -240,6 +241,50 @@ public sealed class StudyLessonsTests
         }
 
         Assert.Equal([Square(checkSquare)], winning);
+    }
+
+    // Մարտավարության բաժնի «արա քայլը» առաջադրանքները (Exact)։
+    public static TheoryData<string, int> TacticMoveSteps()
+    {
+        var data = new TheoryData<string, int>();
+        foreach (StudyLesson lesson in StudyCurriculum.FindSection("Tactics")!.Lessons)
+        {
+            if (StudyLessons.Find(lesson.Key) is not { } content)
+                continue;
+
+            for (int i = 0; i < content.Steps.Count; i++)
+            {
+                if (content.Steps[i] is { Kind: LessonStepKind.Move, MoveGoal: LessonMoveGoal.Exact })
+                    data.Add(lesson.Key, i);
+            }
+        }
+
+        return data;
+    }
+
+    // Որոնման խորությունը, եթե լռելյայինը (լուծման երկարությունը, առնվազն 4) բավական չէ. օր. Interference-ում
+    // սևերի ...Rxd5 cxd5 պատասխանը երևում է միայն 5 կիսաքայլից։
+    private static readonly Dictionary<string, int> SearchDepth = new()
+    {
+        ["Interference:1"] = 5,
+    };
+
+    // Լուծման առաջին քայլը պետք է լինի դիրքի միակ լավագույն քայլը և ինչ-որ բան շահի (TacticSearch)։
+    // Այլապես մեկ այլ, նույնքան լավ քայլի համար խաղացողը կլսեր «սխալ է»։
+    [Theory]
+    [MemberData(nameof(TacticMoveSteps))]
+    public void TacticMove_SolutionIsTheOnlyBestMove(string key, int stepIndex)
+    {
+        LessonStep step = StudyLessons.Find(key)!.Steps[stepIndex];
+        int depth = SearchDepth.GetValueOrDefault($"{key}:{stepIndex}", Math.Max(4, step.Solution.Count));
+        IReadOnlyList<TacticSearch.RootMove> moves = TacticSearch.Analyze(step.StartPosition(), depth);
+
+        int best = moves[0].Gain;
+        List<MoveInfo> bestMoves = [.. moves.Where(move => move.Gain == best).Select(move => move.Move)];
+        string report = string.Join(" ", moves.Take(6));
+
+        Assert.True(best > 0, $"{key}[{stepIndex}]: nothing is won ({report})");
+        Assert.True(bestMoves.Count == 1 && bestMoves[0].Equals(step.Solution[0]), $"{key}[{stepIndex}]: best moves {report}");
     }
 
     [Fact]
