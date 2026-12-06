@@ -38,12 +38,28 @@ public partial class PuzzleBoardPage
 
     private static LocalizationService Loc => LocalizationService.Instance;
 
+    // «Դիտել լուծումը»-ի View-երը։ Դրանք XAML-ում չեն, այլ ստեղծվում են միայն պահված խնդրի էջում
+    // (BuildSavedViews). նախկինում ամեն խնդրի էջ ստեղծում էր նաև այս ~25 անտեսանելի View-երը, և դա
+    // դանդաղեցնում էր էջի բացումը։ Անունները նույնն են, ինչ XAML-ում էին։
+    private Border WatchButton = null!;
+    private ContentView WatchIcon = null!;
+    private Border ReplayCard = null!;
+    private Label ReplayCountLabel = null!;
+    private FlexLayout ReplayMoves = null!;
+    private Label ReplayAltLabel = null!;
+    private Grid ReplayRow = null!;
+    private ContentView ReplayPrevIcon = null!;
+    private ContentView ReplayToggleIcon = null!;
+    private Label ReplayToggleLabel = null!;
+    private ContentView ReplayNextIcon = null!;
+    private ContentView ReplayCloseIcon = null!;
+
     private void ConfigureSaved()
     {
         AppPalette palette = _theme.Palette;
+        BuildSavedViews(palette);
 
         HintButton.IsVisible = false;
-        WatchButton.IsVisible = true;
         ActionRow.ColumnDefinitions = [new(GridLength.Star), new(new GridLength(64)), new(new GridLength(64))];
         WatchIcon.Content = AppIcons.Play(palette.Text, 16);
 
@@ -51,6 +67,94 @@ public partial class PuzzleBoardPage
         ReplayNextIcon.Content = AppIcons.StepForward(palette.Text, 18);
         ReplayCloseIcon.Content = AppIcons.Close(palette.Text, 20);
     }
+
+    //   ReplayCard — տախտակի տակ. «Լուծումը  2 / 5», քայլերը (FlexLayout) և այլ մատերը;
+    //   WatchButton — ActionRow-ի առաջին սյունում (աստղադիտակի տեղում). [▶ Դիտել լուծումը];
+    //   ReplayRow  — ActionRow-ի տեղում (նույն բարձրությունը, որ տախտակը չշարժվի). ⏮ · ▶/⏸ · ⏭ · ✕։
+    private void BuildSavedViews(AppPalette palette)
+    {
+        var title = new Label { Text = Loc["Replay_Title"], FontSize = 14, FontAttributes = FontAttributes.Bold, TextColor = palette.Text, VerticalOptions = LayoutOptions.Center };
+        ReplayCountLabel = new Label { FontSize = 12, TextColor = palette.TextMuted, VerticalOptions = LayoutOptions.Center };
+        var header = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Auto)] };
+        header.Add(title, 0, 0);
+        header.Add(ReplayCountLabel, 1, 0);
+
+        ReplayMoves = new FlexLayout { Wrap = Microsoft.Maui.Layouts.FlexWrap.Wrap };
+        ReplayAltLabel = new Label { FontSize = 12, TextColor = palette.TextMuted, IsVisible = false };
+
+        ReplayCard = new Border
+        {
+            IsVisible = false,
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 12 },
+            Padding = new Thickness(12, 10),
+            BackgroundColor = palette.Surface,
+            Content = new VerticalStackLayout { Spacing = 8, Children = { header, ReplayMoves, ReplayAltLabel } },
+        };
+        Body.Insert(Body.IndexOf(Board) + 1, ReplayCard);
+
+        WatchIcon = new ContentView { VerticalOptions = LayoutOptions.Center };
+        WatchButton = SavedButton(new HorizontalStackLayout
+        {
+            Spacing = 8,
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center,
+            Children =
+            {
+                WatchIcon,
+                new Label { Text = Loc["Replay_Watch"], FontSize = 14, TextColor = palette.Text, VerticalOptions = LayoutOptions.Center },
+            },
+        }, OnWatchTapped, palette);
+        ActionRow.Add(WatchButton, 0, 0);
+
+        ReplayPrevIcon = CenteredIcon();
+        ReplayNextIcon = CenteredIcon();
+        ReplayCloseIcon = CenteredIcon();
+        ReplayToggleIcon = new ContentView { VerticalOptions = LayoutOptions.Center };
+        ReplayToggleLabel = new Label { FontSize = 14, TextColor = palette.Text, VerticalOptions = LayoutOptions.Center };
+
+        ReplayRow = new Grid
+        {
+            ColumnDefinitions = [new(new GridLength(56)), new(GridLength.Star), new(new GridLength(56)), new(new GridLength(56))],
+            ColumnSpacing = 10,
+            IsVisible = false,
+        };
+        ReplayRow.Add(SavedButton(ReplayPrevIcon, OnReplayPrevTapped, palette), 0, 0);
+        ReplayRow.Add(SavedButton(new HorizontalStackLayout
+        {
+            Spacing = 8,
+            HorizontalOptions = LayoutOptions.Center,
+            VerticalOptions = LayoutOptions.Center,
+            Children = { ReplayToggleIcon, ReplayToggleLabel },
+        }, OnReplayToggleTapped, palette), 1, 0);
+        ReplayRow.Add(SavedButton(ReplayNextIcon, OnReplayNextTapped, palette), 2, 0);
+        ReplayRow.Add(SavedButton(ReplayCloseIcon, OnReplayCloseTapped, palette), 3, 0);
+        ActionHost.Add(ReplayRow);
+    }
+
+    // Նույն կոճակը, ինչ ActionRow-ում (48 բարձրություն, կլորացված, մակերեսի գույնով)։
+    private static Border SavedButton(View content, EventHandler<TappedEventArgs> tapped, AppPalette palette)
+    {
+        var button = new Border
+        {
+            HeightRequest = 48,
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 12 },
+            BackgroundColor = palette.Surface,
+            Content = content,
+        };
+
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += tapped;
+        button.GestureRecognizers.Add(tap);
+        return button;
+    }
+
+    private static ContentView CenteredIcon() => new()
+    {
+        HorizontalOptions = LayoutOptions.Center,
+        VerticalOptions = LayoutOptions.Center,
+    };
 
     protected override void OnDisappearing()
     {

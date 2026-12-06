@@ -79,10 +79,12 @@ public partial class PuzzleBoardPage : ContentPage
         if (_saved)
             ConfigureSaved();
 
-        // Մուտքի անիմացիա (OnAppearing). պարունակությունը սկզբում թափանցիկ է և մի քիչ ներքև։
+        // Մուտքի անիմացիա (OnAppearing). պարունակությունը սկզբում թափանցիկ է, իսկ անիմացիայի սկզբում՝ նաև
+        // մի քիչ ներքև (EnterOffset)։
         PageRoot.Opacity = 0;
-        PageRoot.TranslationY = 18;
     }
+
+    private const double EnterOffset = 18;
 
     // Առաջին անգամ երևալիս պարունակությունը մեղմ հայտնվում է՝ բարձրանալով իր տեղը։
     // Առանց սրա էջը «միանգամից» էր հայտնվում (հատկապես պահված խնդիրներից բացելիս)։
@@ -94,9 +96,39 @@ public partial class PuzzleBoardPage : ContentPage
             return;
 
         _entered = true;
+        await WhenDrawnAsync();
+
+        // Շեղումը դնում ենք միայն հիմա, ոչ թե կոնստրուկտորում։ MAUI-ն կարգավիճակի գոտու տակի տեղը (safe area)
+        // հաշվում է էջի էկրանային դիրքով՝ ներառյալ TranslationY-ը. եթե առաջին դասավորության պահին էջը շեղված
+        // լիներ, այն կհաշվեր 18 dp-ով պակաս, և ամբողջ էջը կմնար այդքան վերև (մինչև հաջորդ դասավորությունը)։
+        PageRoot.TranslationY = EnterOffset;
         await Task.WhenAll(
             PageRoot.FadeToAsync(1, 260, Easing.CubicOut),
             PageRoot.TranslateToAsync(0, 0, 300, Easing.CubicOut));
+    }
+
+    // OnAppearing-ը կանչվում է ՆԱԽՔԱՆ էջի native View-երի ստեղծումը, դասավորությունը և առաջին նկարը,
+    // որոնք միասին մի քանի հարյուր մվ են (հատկապես Debug-ում)։ Եթե մուտքի անիմացիան սկսվեր անմիջապես, այդ
+    // ժամանակը այն «կուտեր», և էջը կանգից հետո կհայտնվեր միանգամից՝ արդեն գրեթե վերջնական վիճակում։
+    // Դրա համար սպասում ենք, որ էջը կցվի պատուհանին (Loaded) և նկարվի առաջին կադրը, ու միայն հետո
+    // սկսում ենք. այդպես անիմացիան երևում է ամբողջությամբ և սահուն։
+    private async Task WhenDrawnAsync()
+    {
+        if (!IsLoaded)
+        {
+            var loaded = new TaskCompletionSource();
+            void OnLoaded(object? sender, EventArgs e)
+            {
+                Loaded -= OnLoaded;
+                loaded.TrySetResult();
+            }
+
+            Loaded += OnLoaded;
+            await loaded.Task;
+        }
+
+        await Task.Delay(2 * FrameMs);
+
     }
 
     private async void OnBackTapped(object? sender, TappedEventArgs e) => await Navigation.PopAsync();
@@ -118,15 +150,25 @@ public partial class PuzzleBoardPage : ContentPage
     //   ուր կհասնի լուծելու դեպքում — տախտակի մուգ գույնով (կրկնակի քայլի դեպքում՝ երկու վանդակ);
     //   առջևում մնացածը — մակերեսի գույնով, թույլ թվով։
     //
-    // Վանդակները ստեղծվում են մեկ անգամ, իսկ վիճակը (գույն, որ թիվն է երևում, զինվորի դիրք) փոխվում է
-    // միայն ֆոնի գույնով, թափանցիկությամբ և TranslationX-ով։ Այդպես լուծելիս զինվորի «ցատկը»
-    // (AnimatePawnStepAsync) կատարվում է առանց նոր View-երի և առանց layout-ի։
+    // Վանդակները նկարվում են ՄԵԿ կտավի վրա (TrackDrawable)։ Նախկինում ամեն վանդակ 4 View էր (Border,
+    // Grid, երկու Label), ընդհանուր՝ 28, և դրանց ստեղծումն ու նկարելը էջի բացման զգալի մասն էր։
+    // Վիճակը (գույն, որ թիվն է երևում, մեծացում) պահվում է TrackCell-ում, և անիմացիաները միայն այն են
+    // փոխում ու կտավը վերանկարում (Track.Invalidate)՝ առանց layout-ի։ Զինվորը առանձին View է (TrackPawn),
+    // որ ցատկի ժամանակ կարողանա դուրս գալ վանդակներից։
     // Ամեն վանդակում երկու թիվ կա. սովորական (թույլ) և հաջորդ վանդակի (սպիտակ, թավ). երևում է մեկը։
     private const double TrackSquare = 26;
     private const double TrackSpacing = 5;
+    private const double TrackBleed = 4;   // կտավը այսքանով մեծ է ամեն կողմից, որ «շնչող» վանդակը չկտրվի
     private readonly Dictionary<int, TrackCell> _trackCells = [];
 
-    private sealed record TrackCell(Border Square, Label Number, Label NextNumber);
+    private sealed class TrackCell
+    {
+        public Color Fill { get; set; } = Colors.Transparent;
+        public float Scale { get; set; } = 1;
+        public float NumberOpacity { get; set; } = 1;
+        public float NumberScale { get; set; } = 1;
+        public float NextOpacity { get; set; }
+    }
 
     private void UpdateTrack() => ApplyTrackState(_viewModel.PawnRank, _viewModel.NextRank);
 
@@ -139,12 +181,13 @@ public partial class PuzzleBoardPage : ContentPage
             TrackCell cell = _trackCells[rank];
             bool next = rank > pawnRank && rank <= nextRank;
 
-            cell.Square.BackgroundColor = TrackColor(rank, pawnRank, nextRank);
-            cell.Square.Scale = 1;
-            cell.Number.Opacity = rank == pawnRank || next ? 0 : 1;
-            cell.Number.Scale = 1;
-            cell.NextNumber.Opacity = next ? 1 : 0;
+            cell.Fill = TrackColor(rank, pawnRank, nextRank);
+            cell.Scale = 1;
+            cell.NumberOpacity = rank == pawnRank || next ? 0 : 1;
+            cell.NumberScale = 1;
+            cell.NextOpacity = next ? 1 : 0;
         }
+        Track.Invalidate();
 
         TrackPawn.TranslationX = TrackX(pawnRank);
         TrackPawn.TranslationY = 0;
@@ -166,41 +209,103 @@ public partial class PuzzleBoardPage : ContentPage
         if (_trackCells.Count > 0)
             return;
 
-        AppPalette palette = _theme.Palette;
-
         for (int rank = PawnJourney.StartRank; rank <= PawnJourney.PromotionRank; rank++)
-        {
-            var number = new Label
-            {
-                Text = rank.ToString(),
-                FontSize = 11,
-                TextColor = palette.TextMuted,
-                HorizontalOptions = LayoutOptions.Center,
-                VerticalOptions = LayoutOptions.Center,
-            };
-            var nextNumber = new Label
-            {
-                Text = rank.ToString(),
-                FontSize = 11,
-                FontAttributes = FontAttributes.Bold,
-                TextColor = Colors.White,
-                HorizontalOptions = LayoutOptions.Center,
-                VerticalOptions = LayoutOptions.Center,
-            };
-            var square = new Border
-            {
-                WidthRequest = TrackSquare,
-                HeightRequest = TrackSquare,
-                StrokeThickness = 0,
-                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 6 },
-                Content = new Grid { Children = { number, nextNumber } },
-            };
+            _trackCells[rank] = new TrackCell();
 
-            Track.Add(square);
-            _trackCells[rank] = new TrackCell(square, number, nextNumber);
-        }
+        // Կտավի չափը ուղու չափն է + TrackBleed ամեն կողմից, իսկ բացասական Margin-ը նույնքանով հետ է
+        // բերում այն, որ դասավորության մեջ ուղին զբաղեցնի ճիշտ իր չափը (զինվորի դիրքը՝ TrackX)։
+        int count = PawnJourney.PromotionRank - PawnJourney.StartRank + 1;
+        Track.WidthRequest = count * TrackSquare + (count - 1) * TrackSpacing + 2 * TrackBleed;
+        Track.HeightRequest = TrackSquare + 2 * TrackBleed;
+        Track.Margin = new Thickness(-TrackBleed);
+        Track.Drawable = new TrackDrawable(_trackCells, _theme.Palette.TextMuted);
 
         TrackPawn.Content = PieceViews.Create(PieceType.Pawn, PieceColor.White, TrackSquare);
+    }
+
+    private sealed class TrackDrawable(Dictionary<int, TrackCell> cells, Color numberColor) : IDrawable
+    {
+        public void Draw(ICanvas canvas, RectF rect)
+        {
+            const float size = (float)TrackSquare;
+
+            foreach (var (rank, cell) in cells)
+            {
+                float x = (float)(TrackBleed + TrackX(rank)) + size / 2, y = (float)TrackBleed + size / 2;
+
+                canvas.SaveState();
+                canvas.Translate(x, y);
+                canvas.Scale(cell.Scale, cell.Scale);
+
+                canvas.FillColor = cell.Fill;
+                canvas.FillRoundedRectangle(-size / 2, -size / 2, size, size, 6);
+
+                var box = new RectF(-size / 2, -size / 2, size, size);
+                canvas.FontSize = 11;
+
+                if (cell.NumberOpacity > 0)
+                {
+                    canvas.SaveState();
+                    canvas.Scale(cell.NumberScale, cell.NumberScale);
+                    canvas.Font = Microsoft.Maui.Graphics.Font.Default;
+                    canvas.FontColor = numberColor.WithAlpha(numberColor.Alpha * cell.NumberOpacity);
+                    canvas.DrawString(rank.ToString(), box, HorizontalAlignment.Center, VerticalAlignment.Center);
+                    canvas.RestoreState();
+                }
+
+                if (cell.NextOpacity > 0)
+                {
+                    canvas.Font = Microsoft.Maui.Graphics.Font.DefaultBold;
+                    canvas.FontColor = Colors.White.WithAlpha(cell.NextOpacity);
+                    canvas.DrawString(rank.ToString(), box, HorizontalAlignment.Center, VerticalAlignment.Center);
+                }
+
+                canvas.RestoreState();
+            }
+        }
+    }
+
+    // Ուղու վանդակի անիմացիա. step-ը ստանում է 0…1 (easing-ով) և փոխում վանդակի վիճակը։
+    // Անունը եզակի է ամեն վանդակի և հատկության համար. նույն անունով նոր անիմացիան կանգնեցնում է հինը։
+    private void AnimateTrack(string name, uint durationMs, Easing easing, Action<float> step) =>
+        new Animation(t =>
+        {
+            step((float)t);
+            Track.Invalidate();
+        }).Commit(this, name, 16, durationMs, easing);
+
+    private void AnimateTrackFill(int rank, Color to, uint durationMs)
+    {
+        TrackCell cell = _trackCells[rank];
+        Color from = cell.Fill;
+        AnimateTrack("TrackFill" + rank, durationMs, Easing.CubicOut, t => cell.Fill = new Color(
+            from.Red + (to.Red - from.Red) * t,
+            from.Green + (to.Green - from.Green) * t,
+            from.Blue + (to.Blue - from.Blue) * t,
+            from.Alpha + (to.Alpha - from.Alpha) * t));
+    }
+
+    private void FadeTrackNumber(int rank, float to, uint durationMs, Easing? easing = null)
+    {
+        TrackCell cell = _trackCells[rank];
+        float from = cell.NumberOpacity;
+        AnimateTrack("TrackNumber" + rank, durationMs, easing ?? Easing.Linear, t => cell.NumberOpacity = from + (to - from) * t);
+    }
+
+    private void FadeTrackNext(int rank, float to, uint durationMs)
+    {
+        TrackCell cell = _trackCells[rank];
+        float from = cell.NextOpacity;
+        AnimateTrack("TrackNextNumber" + rank, durationMs, Easing.Linear, t => cell.NextOpacity = from + (to - from) * t);
+    }
+
+    // Նույնը, ինչ PulseAsync-ը. 40%-ում մեծանում է մինչև peak, մնացածում վերադառնում է 1-ի։
+    private void PulseTrackCell(int rank, float peak, uint durationMs)
+    {
+        TrackCell cell = _trackCells[rank];
+        AnimateTrack("TrackPulse" + rank, durationMs, Easing.Linear, t => cell.Scale = t < 0.4f
+            ? 1 + (peak - 1) * (float)Easing.CubicOut.Ease(t / 0.4)
+            : peak + (1 - peak) * (float)Easing.CubicInOut.Ease((t - 0.4) / 0.6));
     }
 
     // Ամեն ինչ, ինչը կախված է կոնկրետ խնդրից. ViewModel, տախտակ, քարտեր։
@@ -737,11 +842,10 @@ public partial class PuzzleBoardPage : ContentPage
 
         for (int rank = toRank + 1; rank <= nextRank && rank <= PawnJourney.PromotionRank; rank++)
         {
-            TrackCell cell = _trackCells[rank];
-            AnimateColor(cell.Square, cell.Square.BackgroundColor, _theme.Dark, "TrackNext" + rank, 380);
-            _ = cell.Number.FadeToAsync(0, 160);
-            _ = cell.NextNumber.FadeToAsync(1, 220);
-            _ = PulseAsync(cell.Square, 1.16, 380);
+            AnimateTrackFill(rank, _theme.Dark, 380);
+            FadeTrackNumber(rank, 0, 160);
+            FadeTrackNext(rank, 1, 220);
+            PulseTrackCell(rank, 1.16f, 380);
         }
 
         // Վահանակը արդեն բաց է (հպումով), ուրեմն այլևս սպասելու բան չկա։
@@ -754,7 +858,6 @@ public partial class PuzzleBoardPage : ContentPage
     // անցած վանդակի գույնը և իր թիվը, իսկ 86%-ին (վայրէջք) նոր վանդակը դառնում է զինվորի վանդակ։
     private async Task HopAsync(int fromRank, int toRank, uint durationMs)
     {
-        TrackCell from = _trackCells[fromRank], to = _trackCells[toRank];
         double x0 = TrackX(fromRank), x1 = TrackX(toRank);
 
         var hop = new Animation
@@ -780,20 +883,25 @@ public partial class PuzzleBoardPage : ContentPage
         if (_pawnStopped)
             return;
 
-        AnimateColor(from.Square, from.Square.BackgroundColor, PassedColor, "TrackFrom" + fromRank, 300);
-        from.NextNumber.Opacity = 0;
-        from.Number.Scale = 0.5;
-        _ = from.Number.FadeToAsync(1, 280, Easing.CubicOut);
-        _ = from.Number.ScaleToAsync(1, 280, Easing.CubicOut);
+        TrackCell from = _trackCells[fromRank];
+        AnimateTrackFill(fromRank, PassedColor, 300);
+        this.AbortAnimation("TrackNextNumber" + fromRank);
+        from.NextOpacity = 0;
+        from.NumberScale = 0.5f;
+        AnimateTrack("TrackNumber" + fromRank, 280, Easing.CubicOut, t =>
+        {
+            from.NumberOpacity = t;
+            from.NumberScale = 0.5f + 0.5f * t;
+        });
 
         // Վայրէջք. նոր վանդակը դառնում է զինվորի վանդակ (բաց գույն, թիվը թաքնվում է)։
         await Task.Delay((int)(durationMs * 0.72));
         if (_pawnStopped)
             return;
 
-        AnimateColor(to.Square, to.Square.BackgroundColor, _theme.Light, "TrackTo" + toRank, 200);
-        _ = to.NextNumber.FadeToAsync(0, 120);
-        _ = to.Number.FadeToAsync(0, 120);
+        AnimateTrackFill(toRank, _theme.Light, 200);
+        FadeTrackNext(toRank, 0, 120);
+        FadeTrackNumber(toRank, 0, 120);
 
         await done.Task;
         TrackPawn.TranslationX = x1;
@@ -801,17 +909,6 @@ public partial class PuzzleBoardPage : ContentPage
         TrackPawn.ScaleX = TrackPawn.ScaleY = 1;
     }
 
-    // Ֆոնի գույնի սահուն անցում (MAUI-ում պատրաստի ColorTo չկա)։ Միայն BackgroundColor է փոխվում.
-    // native ֆոնի նկարում, առանց layout-ի։
-    private void AnimateColor(VisualElement view, Color from, Color to, string name, uint durationMs)
-    {
-        new Animation(t => view.BackgroundColor = new Color(
-                from.Red + (to.Red - from.Red) * (float)t,
-                from.Green + (to.Green - from.Green) * (float)t,
-                from.Blue + (to.Blue - from.Blue) * (float)t,
-                from.Alpha + (to.Alpha - from.Alpha) * (float)t))
-            .Commit(this, name, 16, durationMs, Easing.CubicOut);
-    }
 
     // ---------------------------------------------------------------
     // Կոճակներ
@@ -830,6 +927,70 @@ public partial class PuzzleBoardPage : ContentPage
     }
 
     private async void OnHintMenuBackgroundTapped(object? sender, TappedEventArgs e) => await HideHintMenuAsync();
+
+    // Օգնության «հովհարը» և փոխակերպման ընտրությունը էջի վրայի շերտեր են, որոնք շատ խնդիրներում երբեք
+    // չեն բացվում։ Նախկինում դրանք XAML-ում էին, և ամեն էջի բացման ժամանակ ստեղծվում էին նաև անտեսանելի.
+    // հիմա ստեղծվում են միայն առաջին անգամ պետք գալիս։ Հատկությունները նույն անուններն ունեն, ինչ XAML-ում։
+    private Grid? _hintMenu;
+    private Grid? _hintCards;
+    private Label? _hintPromotionLabel;
+    private Label? _hintHelperLabel;
+
+    private Grid HintMenu => EnsureHintMenu();
+    private Grid HintCards { get { EnsureHintMenu(); return _hintCards!; } }
+    private Label HintPromotionLabel { get { EnsureHintMenu(); return _hintPromotionLabel!; } }
+    private Label HintHelperLabel { get { EnsureHintMenu(); return _hintHelperLabel!; } }
+
+    //   Ընտրիր օգնականը
+    //   ♕ ♖ → ♕          ← ինչ փոխակերպումներ կան հիմա և ինչ կմնա
+    //   [♘] [♗] [♖] [♕]   ← քարտերը (BuildHintCards)
+    // Ֆոնին հպելը փակում է հովհարը։
+    private Grid EnsureHintMenu()
+    {
+        if (_hintMenu is not null)
+            return _hintMenu;
+
+        _hintPromotionLabel = new Label { FontSize = 13, TextColor = Color.FromArgb("#DDDDDD"), HorizontalTextAlignment = TextAlignment.Center };
+        _hintHelperLabel = new Label { FontSize = 13, TextColor = Color.FromArgb("#FAC775"), HorizontalTextAlignment = TextAlignment.Center, IsVisible = false };
+        _hintCards = new Grid { ColumnSpacing = 8, Margin = new Thickness(0, 8, 0, 0) };
+
+        _hintMenu = new Grid
+        {
+            BackgroundColor = Color.FromArgb("#99000000"),
+            IsVisible = false,
+            Children =
+            {
+                new VerticalStackLayout
+                {
+                    VerticalOptions = LayoutOptions.End,
+                    Spacing = 10,
+                    Padding = new Thickness(24, 0, 24, 96),
+                    MaximumWidthRequest = 480,
+                    Children =
+                    {
+                        new Label { Text = Loc["Hint_Choose"], FontSize = 16, FontAttributes = FontAttributes.Bold, TextColor = Colors.White, HorizontalTextAlignment = TextAlignment.Center },
+                        _hintPromotionLabel,
+                        _hintHelperLabel,
+                        _hintCards,
+                    },
+                },
+            },
+        };
+
+        AddOverlay(_hintMenu, OnHintMenuBackgroundTapped);
+        return _hintMenu;
+    }
+
+    // Շերտը ծածկում է ամբողջ էջը (երկու տողը)՝ մնացած ամեն ինչի վրայից։
+    private void AddOverlay(Grid overlay, EventHandler<TappedEventArgs> backgroundTapped)
+    {
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += backgroundTapped;
+        overlay.GestureRecognizers.Add(tap);
+
+        Grid.SetRowSpan(overlay, 2);
+        PageRoot.Add(overlay);
+    }
 
     private void BuildHintCards()
     {
@@ -985,7 +1146,7 @@ public partial class PuzzleBoardPage : ContentPage
 
     private async Task HideHintMenuAsync()
     {
-        if (!HintMenu.IsVisible)
+        if (_hintMenu is not { IsVisible: true })
             return;
 
         var cards = HintCards.Children.OfType<View>().ToList();
@@ -1256,12 +1417,51 @@ public partial class PuzzleBoardPage : ContentPage
 
     private void CompletePromotion(PieceType? piece)
     {
-        PromotionOverlay.IsVisible = false;
+        if (_promotionOverlay is not null)
+            _promotionOverlay.IsVisible = false;
+
         _promotionChoice?.TrySetResult(piece);
         _promotionChoice = null;
     }
 
     private void OnPromotionCancelled(object? sender, TappedEventArgs e) => CompletePromotion(null);
+
+    // Փոխակերպման ընտրության շերտը. ստեղծվում է առաջին փոխակերպման ժամանակ (տես EnsureHintMenu)։
+    private Grid? _promotionOverlay;
+    private HorizontalStackLayout? _promotionChoices;
+
+    private Grid PromotionOverlay => EnsurePromotionOverlay();
+    private HorizontalStackLayout PromotionChoices { get { EnsurePromotionOverlay(); return _promotionChoices!; } }
+
+    private Grid EnsurePromotionOverlay()
+    {
+        if (_promotionOverlay is not null)
+            return _promotionOverlay;
+
+        _promotionChoices = new HorizontalStackLayout { Spacing = 10 };
+        _promotionOverlay = new Grid
+        {
+            BackgroundColor = Color.FromArgb("#B3000000"),
+            IsVisible = false,
+            Children =
+            {
+                new VerticalStackLayout
+                {
+                    Spacing = 14,
+                    VerticalOptions = LayoutOptions.Center,
+                    HorizontalOptions = LayoutOptions.Center,
+                    Children =
+                    {
+                        new Label { Text = Loc["Puzzle_ChoosePromotion"], FontSize = 16, TextColor = Colors.White, HorizontalTextAlignment = TextAlignment.Center },
+                        _promotionChoices,
+                    },
+                },
+            },
+        };
+
+        AddOverlay(_promotionOverlay, OnPromotionCancelled);
+        return _promotionOverlay;
+    }
 
     private PieceColor? _promotionChoicesColor;
 

@@ -267,11 +267,24 @@ public partial class MainTabsPage : ContentPage
         View created = _factories[tab]();
         created.TranslationX = OffScreen;
         TabHost.Add(created);
+        SetShown(created, false);   // Add-ից հետո, երբ native View-ն արդեն կա
         _tabs[tab] = created;
         return created;
     }
 
-    private static void SetShown(View view, bool shown) => view.TranslationX = shown ? 0 : OffScreen;
+    private static void SetShown(View view, bool shown)
+    {
+        view.TranslationX = shown ? 0 : OffScreen;
+
+#if ANDROID
+        // Android-ը էկրանից դուրս View-երն էլ է նկարում (display list), երբ դրանք «կեղտոտ» են, օր. խնդրից
+        // վերադառնալիս ամբողջ էջը նորից է նկարվում, և առանց սրա կնկարվեին նաև բոլոր թաքնված ներդիրները։
+        // INVISIBLE-ը (ի տարբերություն GONE-ի, որ տալիս է IsVisible = false) պահում է դասավորությունը, բայց
+        // View-ը չի նկարվում և հպումներ չի ստանում։ MAUI-ն այս արժեքը չի փոխում, քանի դեռ IsVisible-ը չենք փոխում։
+        if (view.Handler?.PlatformView is Android.Views.View platform)
+            platform.Visibility = shown ? Android.Views.ViewStates.Visible : Android.Views.ViewStates.Invisible;
+#endif
+    }
 
     // Ներդիրները ստեղծում ենք հերթով, ամեն մեկը առանձին, որ մեկ երկար կանգի փոխարեն լինեն մի քանի
     // կարճ դադար այն պահին, երբ խաղացողը դեռ նայում է գլխավոր էջին։ Եթե վրան այլ էջ է (խնդիր,

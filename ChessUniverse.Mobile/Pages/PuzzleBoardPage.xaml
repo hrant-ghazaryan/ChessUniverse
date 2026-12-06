@@ -44,7 +44,7 @@
                 Grid.Column="1"
                 HorizontalOptions="Center"
                 VerticalOptions="Center">
-                <HorizontalStackLayout x:Name="Track" Spacing="5" HorizontalOptions="Start" />
+                <GraphicsView x:Name="Track" HorizontalOptions="Start" BackgroundColor="Transparent" InputTransparent="True" />
                 <ContentView
                     x:Name="TrackPawn"
                     WidthRequest="26"
@@ -58,6 +58,7 @@
         <!-- Տախտակի բլոկը ուղու տակ. ցուցատախտակ, տախտակ, կոճակներ։
              Կպած է վերևին (Start), ոչ թե մեջտեղին. այդպես լուծելուց հետո տախտակը չի շարժվում։ -->
         <VerticalStackLayout
+            x:Name="Body"
             Grid.Row="1"
             Padding="16,44,16,24"
             Spacing="14"
@@ -125,19 +126,10 @@
 
             <controls:PuzzleBoardView x:Name="Board" />
 
-            <!-- Միայն պահված խնդրի էջում. «Դիտել լուծումը»-ի ժամանակ տախտակի տակ՝ լուծման քայլերը։ -->
-            <Border x:Name="ReplayCard" IsVisible="False" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="12,10" BackgroundColor="{DynamicResource AppSurface}">
-                <VerticalStackLayout Spacing="8">
-                    <Grid ColumnDefinitions="*,Auto">
-                        <Label Text="{loc:Translate Replay_Title}" FontSize="14" FontAttributes="Bold" TextColor="{DynamicResource AppText}" VerticalOptions="Center" />
-                        <Label x:Name="ReplayCountLabel" Grid.Column="1" FontSize="12" TextColor="{DynamicResource AppTextMuted}" VerticalOptions="Center" />
-                    </Grid>
-                    <FlexLayout x:Name="ReplayMoves" Wrap="Wrap" />
-                    <Label x:Name="ReplayAltLabel" FontSize="12" TextColor="{DynamicResource AppTextMuted}" IsVisible="False" />
-                </VerticalStackLayout>
-            </Border>
-
-            <Grid>
+            <!-- Պահված խնդրի «Դիտել լուծումը»-ի View-երը (լուծման քայլերի քարտը տախտակի տակ, «Դիտել» կոճակը և
+                 կառավարման տողը) այստեղ չեն. դրանք ստեղծվում են կոդում միայն պահված խնդրի էջում
+                 (PuzzleBoardPage.Saved.cs, BuildSavedViews), որ սովորական խնդրի բացումը ավելորդ View-եր չստեղծի։ -->
+            <Grid x:Name="ActionHost">
             <Grid x:Name="ActionRow" ColumnDefinitions="*,*,*" ColumnSpacing="10">
                 <!-- Օգնություն (աստղադիտակ). սեղմելիս բացվում է 4 խաղաքարի «հովհարը»։ -->
                 <Border
@@ -150,22 +142,6 @@
                         <TapGestureRecognizer Tapped="OnHintClicked" />
                     </Border.GestureRecognizers>
                     <ContentView x:Name="HintIcon" HorizontalOptions="Center" VerticalOptions="Center" />
-                </Border>
-                <!-- Պահված խնդրում աստղադիտակի տեղում՝ «Դիտել լուծումը» -->
-                <Border
-                    x:Name="WatchButton"
-                    IsVisible="False"
-                    HeightRequest="48"
-                    StrokeThickness="0"
-                    StrokeShape="RoundRectangle 12"
-                    BackgroundColor="{DynamicResource AppSurface}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnWatchTapped" />
-                    </Border.GestureRecognizers>
-                    <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
-                        <ContentView x:Name="WatchIcon" VerticalOptions="Center" />
-                        <Label Text="{loc:Translate Replay_Watch}" FontSize="14" TextColor="{DynamicResource AppText}" VerticalOptions="Center" />
-                    </HorizontalStackLayout>
                 </Border>
                 <!-- Նորից -->
                 <Border
@@ -192,38 +168,6 @@
                         <TapGestureRecognizer Tapped="OnSaveTapped" />
                     </Border.GestureRecognizers>
                     <ContentView x:Name="SaveIcon" HorizontalOptions="Center" VerticalOptions="Center" />
-                </Border>
-            </Grid>
-
-            <!-- «Դիտել լուծումը»-ի կառավարումը. նախորդ քայլ · դադար/խաղալ · հաջորդ քայլ · փակել։
-                 Նույն բարձրությունն ունի, ինչ ActionRow-ը, և նրա տեղում է, դրա համար տախտակը չի շարժվում։ -->
-            <Grid x:Name="ReplayRow" ColumnDefinitions="56,*,56,56" ColumnSpacing="10" IsVisible="False">
-                <Border x:Name="ReplayPrevButton" HeightRequest="48" StrokeThickness="0" StrokeShape="RoundRectangle 12" BackgroundColor="{DynamicResource AppSurface}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnReplayPrevTapped" />
-                    </Border.GestureRecognizers>
-                    <ContentView x:Name="ReplayPrevIcon" HorizontalOptions="Center" VerticalOptions="Center" />
-                </Border>
-                <Border Grid.Column="1" HeightRequest="48" StrokeThickness="0" StrokeShape="RoundRectangle 12" BackgroundColor="{DynamicResource AppSurface}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnReplayToggleTapped" />
-                    </Border.GestureRecognizers>
-                    <HorizontalStackLayout Spacing="8" HorizontalOptions="Center" VerticalOptions="Center">
-                        <ContentView x:Name="ReplayToggleIcon" VerticalOptions="Center" />
-                        <Label x:Name="ReplayToggleLabel" FontSize="14" TextColor="{DynamicResource AppText}" VerticalOptions="Center" />
-                    </HorizontalStackLayout>
-                </Border>
-                <Border x:Name="ReplayNextButton" Grid.Column="2" HeightRequest="48" StrokeThickness="0" StrokeShape="RoundRectangle 12" BackgroundColor="{DynamicResource AppSurface}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnReplayNextTapped" />
-                    </Border.GestureRecognizers>
-                    <ContentView x:Name="ReplayNextIcon" HorizontalOptions="Center" VerticalOptions="Center" />
-                </Border>
-                <Border Grid.Column="3" HeightRequest="48" StrokeThickness="0" StrokeShape="RoundRectangle 12" BackgroundColor="{DynamicResource AppSurface}">
-                    <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnReplayCloseTapped" />
-                    </Border.GestureRecognizers>
-                    <ContentView x:Name="ReplayCloseIcon" HorizontalOptions="Center" VerticalOptions="Center" />
                 </Border>
             </Grid>
             </Grid>
@@ -287,33 +231,7 @@
             </VerticalStackLayout>
         </Border>
 
-        <!-- Օգնության «հովհար». 4 խաղաքար-քարտ, որոնք դուրս են թռչում աստղադիտակի կոճակից։
-             Քարտերը ստեղծվում են կոդում (BuildHintCards)։ Ֆոնին հպելը փակում է հովհարը։ -->
-        <Grid x:Name="HintMenu" Grid.RowSpan="2" BackgroundColor="#99000000" IsVisible="False">
-            <Grid.GestureRecognizers>
-                <TapGestureRecognizer Tapped="OnHintMenuBackgroundTapped" />
-            </Grid.GestureRecognizers>
-            <VerticalStackLayout
-                VerticalOptions="End"
-                Spacing="10"
-                Padding="24,0,24,96"
-                MaximumWidthRequest="480">
-                <Label Text="{loc:Translate Hint_Choose}" FontSize="16" FontAttributes="Bold" TextColor="White" HorizontalTextAlignment="Center" />
-                <Label x:Name="HintPromotionLabel" FontSize="13" TextColor="#DDDDDD" HorizontalTextAlignment="Center" />
-                <Label x:Name="HintHelperLabel" FontSize="13" TextColor="#FAC775" HorizontalTextAlignment="Center" IsVisible="False" />
-                <Grid x:Name="HintCards" ColumnSpacing="8" Margin="0,8,0,0" />
-            </VerticalStackLayout>
-        </Grid>
-
-        <!-- Փոխակերպման ընտրություն, եթե լուծումը պահանջում է զինվորի փոխակերպում -->
-        <Grid x:Name="PromotionOverlay" Grid.RowSpan="2" BackgroundColor="#B3000000" IsVisible="False">
-            <Grid.GestureRecognizers>
-                <TapGestureRecognizer Tapped="OnPromotionCancelled" />
-            </Grid.GestureRecognizers>
-            <VerticalStackLayout Spacing="14" VerticalOptions="Center" HorizontalOptions="Center">
-                <Label Text="{loc:Translate Puzzle_ChoosePromotion}" FontSize="16" TextColor="White" HorizontalTextAlignment="Center" />
-                <HorizontalStackLayout x:Name="PromotionChoices" Spacing="10" />
-            </VerticalStackLayout>
-        </Grid>
+        <!-- Օգնության «հովհարը» և փոխակերպման ընտրությունը (էջի վրայի շերտեր) ստեղծվում են կոդում՝ միայն
+             առաջին անգամ բացելիս (EnsureHintMenu, EnsurePromotionOverlay)։ -->
     </Grid>
 </ContentPage>
