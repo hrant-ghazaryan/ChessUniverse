@@ -1,6 +1,9 @@
 using ChessUniverse.Library;
+using ChessUniverse.Library.Lichess;
+using ChessUniverse.Library.Progress;
 using ChessUniverse.Library.Study;
 using ChessUniverse.Mobile.Controls;
+using ChessUniverse.Mobile.Universe;
 using ChessUniverse.Mobile.Localization;
 using ChessUniverse.Mobile.Progress;
 using ChessUniverse.Mobile.Settings;
@@ -20,14 +23,22 @@ namespace ChessUniverse.Mobile.Pages;
 // Քայլերի տեսակները և դասերի տվյալները StudyLessons-ում են (Library)։ Էջը միայն ցույց է տալիս քայլը և
 // արձագանքում է խաղացողին. սխալի համար տուգանք չկա (վանդակը մի պահ կարմրում է, և քարտում հուշում է
 // երևում)։ Վերջին քայլից հետո դասը նշվում է որպես անցած, և երևում է ավարտի քարտը։
+//
+// Նույն էջը բաժնի ավարտական թեստն է (StudySectionTest). քայլերը բաժնի դասերից են, առանց հուշումների,
+// և ամեն առաջադրանքին մեկ փորձ է. սխալ քայլը կամ պատասխանը առաջադրանքը համարում է չլուծված։
+// Գոտում լուծվածը կանաչ է, չլուծվածը՝ կարմիր, իսկ վերջում երևում է արդյունքը։
 public sealed class StudyLessonPage : ContentPage
 {
     private const double TrackSquare = 26;
     private const int WrongFlashMs = 450;
     private const int ReplyDelayMs = 450;
 
-    private readonly StudyLesson _lesson;
-    private readonly StudyLessonContent _content;
+    private readonly StudyLesson? _lesson;
+    private readonly StudyLessonContent? _content;
+    private readonly StudySection? _section;                  // թեստի ռեժիմ
+    private readonly IReadOnlyList<StudyTestTask> _tasks = [];
+    private readonly IReadOnlyList<LessonStep> _steps;
+    private readonly bool?[] _results;
     private readonly BoardTheme _theme = SettingsService.Instance.BoardTheme;
     private readonly string _language = LocalizationService.Instance.LanguageCode;
 
@@ -56,9 +67,28 @@ public sealed class StudyLessonPage : ContentPage
     private static LocalizationService Loc => LocalizationService.Instance;
 
     public StudyLessonPage(StudyLesson lesson)
+        : this(lesson, null, StudyLessons.Find(lesson.Key) ?? throw new ArgumentException($"Lesson '{lesson.Key}' has no content.", nameof(lesson)), [])
+    {
+    }
+
+    // Բաժնի ավարտական թեստը։ Ամեն անգամ նոր առաջադրանքներ (եթե seed-ը տրված չէ)։
+    public StudyLessonPage(StudySection section, int? seed = null)
+        : this(null, section, null, StudySectionTest.Build(section, seed ?? Random.Shared.Next()))
+    {
+    }
+
+    private StudyLessonPage(StudyLesson? lesson, StudySection? section, StudyLessonContent? lessonContent, IReadOnlyList<StudyTestTask> tasks)
     {
         _lesson = lesson;
-        _content = StudyLessons.Find(lesson.Key) ?? throw new ArgumentException($"Lesson '{lesson.Key}' has no content.", nameof(lesson));
+        _section = section;
+        _content = lessonContent;
+        _tasks = tasks;
+        _steps = lessonContent?.Steps ?? [.. tasks.Select(task => task.Step)];
+        _results = new bool?[_steps.Count];
+
+        string title = section is not null
+            ? Loc.Format("Test_Title", Loc[$"Study_Section_{section.Key}"])
+            : Loc[$"Study_Lesson_{lesson!.Key}"];
 
         Shell.SetNavBarIsVisible(this, false);
         SetDynamicResource(BackgroundColorProperty, ThemeResources.Background);
@@ -81,7 +111,7 @@ public sealed class StudyLessonPage : ContentPage
         };
         header.Add(new Label
         {
-            Text = Loc[$"Study_Lesson_{lesson.Key}"],
+            Text = title,
             FontSize = 15,
             FontAttributes = FontAttributes.Bold,
             TextColor = palette.Text,
@@ -154,7 +184,9 @@ public sealed class StudyLessonPage : ContentPage
         _root.TranslationY = 18;
     }
 
-    private LessonStep Step => _content.Steps[_index];
+    private LessonStep Step => _steps[_index];
+
+    private bool IsTest => _section is not null;
 
     protected override async void OnAppearing()
     {
@@ -199,9 +231,12 @@ public sealed class StudyLessonPage : ContentPage
         if (_busy)
             return;
 
-        if (_index + 1 >= _content.Steps.Count)
+        if (_index + 1 >= _steps.Count)
         {
-            ShowDone();
+            if (IsTest)
+                ShowTestResult();
+            else
+                ShowDone();
             return;
         }
 
@@ -222,7 +257,18 @@ public sealed class StudyLessonPage : ContentPage
     private void Solve(string? message = null)
     {
         _solved = true;
+        _results[_index] = true;
         ShowFeedback(message ?? Step.Success?.For(_language) ?? Loc["Lesson_Correct"], error: false);
+        RefreshMarks();
+        UpdateBottom();
+    }
+
+    // Թեստում. սխալը վերջնական է, առաջադրանքը չլուծված է, և կարելի է անցնել հաջորդին։
+    private void Fail()
+    {
+        _solved = true;
+        _results[_index] = false;
+        ShowFeedback(Loc["Test_Wrong"], error: true);
         RefreshMarks();
         UpdateBottom();
     }
@@ -260,7 +306,10 @@ public sealed class StudyLessonPage : ContentPage
         if (!Step.Goal.Contains(square))
         {
             FlashWrong(square);
-            ShowFeedback($"{Loc["Lesson_TapWrong"]} · {Counter()}", error: true);
+            if (IsTest)
+                Fail();
+            else
+                ShowFeedback($"{Loc["Lesson_TapWrong"]} · {Counter()}", error: true);
             return;
         }
 
@@ -335,7 +384,12 @@ public sealed class StudyLessonPage : ContentPage
 
             _selected = null;
             FlashWrong(to);
-            ShowFeedback(Loc[result.Status == LessonMoveStatus.Illegal ? "Lesson_Illegal" : "Lesson_WrongMove"], error: true);
+
+            // Թեստում անօրինական քայլը չի հաշվվում (խաղաքարն այդպես չի քայլում), իսկ սխալը՝ հաշվվում է։
+            if (IsTest && result.Status == LessonMoveStatus.Wrong)
+                Fail();
+            else
+                ShowFeedback(Loc[result.Status == LessonMoveStatus.Illegal ? "Lesson_Illegal" : "Lesson_WrongMove"], error: true);
             return;
         }
 
@@ -485,6 +539,15 @@ public sealed class StudyLessonPage : ContentPage
             return;
         }
 
+        if (IsTest)
+        {
+            // Ցույց ենք տալիս ճիշտ պատասխանը։
+            if (_options.Children.ElementAtOrDefault(Step.Answer) is Border right)
+                right.Stroke = CorrectInk;
+            Fail();
+            return;
+        }
+
         ShowFeedback(Loc["Lesson_WrongAnswer"], error: true);
         await border.TranslateToAsync(-5, 0, 50);
         await border.TranslateToAsync(5, 0, 70);
@@ -512,7 +575,7 @@ public sealed class StudyLessonPage : ContentPage
 
     private void BuildTrack()
     {
-        for (int i = 0; i < _content.Steps.Count; i++)
+        for (int i = 0; i < _steps.Count; i++)
         {
             _track.Add(new Border
             {
@@ -541,8 +604,11 @@ public sealed class StudyLessonPage : ContentPage
             var label = (Label)cell.Content!;
             bool done = allDone || i < _index, current = !allDone && i == _index;
 
-            cell.BackgroundColor = done ? _theme.Dark : current ? _theme.Light : palette.Surface;
-            label.Text = done ? "✓" : (i + 1).ToString();
+            bool failed = IsTest && _results[i] == false;
+            cell.BackgroundColor = !done ? (current ? _theme.Light : palette.Surface)
+                : IsTest ? (failed ? WrongInk : CorrectInk)
+                : _theme.Dark;
+            label.Text = done ? (failed ? "✗" : "✓") : (i + 1).ToString();
             label.TextColor = done ? Colors.White : current ? Color.FromArgb("#2E2419") : palette.TextMuted;
             label.FontAttributes = current ? FontAttributes.Bold : FontAttributes.None;
         }
@@ -551,7 +617,8 @@ public sealed class StudyLessonPage : ContentPage
     // Դասն անցած է. նշում ենք առաջընթացում և ցույց ենք տալիս ավարտի քարտը։
     private void ShowDone()
     {
-        StudyProgressStore.MarkDone(_lesson.Key);
+        StudyLesson lesson = _lesson!;
+        StudyProgressStore.MarkDone(lesson.Key);
         UpdateTrack(allDone: true);
 
         _card.IsVisible = false;
@@ -588,7 +655,7 @@ public sealed class StudyLessonPage : ContentPage
             Children =
             {
                 new Label { Text = Loc["Lesson_Done"], FontSize = 17, FontAttributes = FontAttributes.Bold, TextColor = palette.Text },
-                new Label { Text = _content.Summary.For(_language), FontSize = 14, TextColor = palette.TextMuted, LineBreakMode = LineBreakMode.WordWrap },
+                new Label { Text = _content!.Summary.For(_language), FontSize = 14, TextColor = palette.TextMuted, LineBreakMode = LineBreakMode.WordWrap },
             },
         }, 1, 0);
 
@@ -602,16 +669,8 @@ public sealed class StudyLessonPage : ContentPage
             Content = summary,
         });
 
-        if (_lesson.HasPractice)
-        {
-            _done.Add(new Label
-            {
-                Text = Loc.Format("Study_PracticeHint", _lesson.PracticeWorld!),
-                FontSize = 13,
-                TextColor = palette.TextMuted,
-                Margin = new Thickness(4, 0),
-            });
-        }
+        if (lesson.HasPractice)
+            _done.Add(PracticeCard(lesson.PracticeWorld!));
 
         var buttons = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)], ColumnSpacing = 10 };
         var toList = new Button
@@ -627,7 +686,7 @@ public sealed class StudyLessonPage : ContentPage
         toList.Clicked += async (_, _) => await Navigation.PopAsync();
         buttons.Add(toList, 0, 0);
 
-        if (StudyLessons.NextAfter(_lesson.Key) is { } next)
+        if (StudyLessons.NextAfter(lesson.Key) is { } next)
         {
             var nextButton = new Button
             {
@@ -660,6 +719,229 @@ public sealed class StudyLessonPage : ContentPage
             Grid.SetColumnSpan(toList, 2);
         }
 
+        _done.Add(buttons);
+        _done.IsVisible = true;
+    }
+
+    // «Վարժվիր C4 աշխարհում». բաց աշխարհը բացվում է «Բոլոր խնդիրներ» էջում, իսկ փակը ցույց է
+    // տրվում կողպեքով (այն կբացվի Տիեզերքում առաջ գնալով)։
+    private View PracticeCard(string square)
+    {
+        AppPalette palette = _theme.Palette;
+        int world = StudyCurriculum.WorldOf(square);
+        bool open = WorldPuzzlesPage.IsOpen(world);
+        int file = UniverseMap.SquareOf(world).Col;
+
+        View badgeContent = open
+            ? new Label
+            {
+                Text = square,
+                FontSize = 13,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = ChapterColors.Ink(file),
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center,
+            }
+            : new ContentView { Content = AppIcons.Lock(palette.TextMuted, 18), HorizontalOptions = LayoutOptions.Center, VerticalOptions = LayoutOptions.Center };
+
+        var badge = new Border
+        {
+            WidthRequest = 40,
+            HeightRequest = 40,
+            BackgroundColor = open ? ChapterColors.Background(file) : Colors.Transparent,
+            Stroke = open ? Colors.Transparent : palette.TextMuted,
+            StrokeThickness = open ? 0 : 1,
+            StrokeShape = new RoundRectangle { CornerRadius = 10 },
+            Content = badgeContent,
+        };
+
+        string sub;
+        if (open)
+        {
+            IReadOnlyList<ChessPuzzle> puzzles = UniversePuzzles.ForWorld(world);
+            int solved = puzzles.Count(puzzle => ProgressService.Instance.Journey.IsSolved(puzzle.Id));
+            sub = Loc.Format("Study_PracticeCount", puzzles.Count, solved);
+        }
+        else
+        {
+            sub = Loc["Study_PracticeLockedSub"];
+        }
+
+        var grid = new Grid { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)], ColumnSpacing = 12 };
+        grid.Add(badge, 0, 0);
+        grid.Add(new VerticalStackLayout
+        {
+            Spacing = 2,
+            VerticalOptions = LayoutOptions.Center,
+            Children =
+            {
+                new Label
+                {
+                    Text = Loc.Format(open ? "Study_PracticeIn" : "Study_PracticeLocked", square),
+                    FontSize = 14,
+                    FontAttributes = FontAttributes.Bold,
+                    TextColor = open ? palette.Text : palette.TextMuted,
+                },
+                new Label { Text = sub, FontSize = 12, TextColor = palette.TextMuted },
+            },
+        }, 1, 0);
+        if (open)
+            grid.Add(new ContentView { Content = AppIcons.ChevronRight(palette.Text, 18), VerticalOptions = LayoutOptions.Center }, 2, 0);
+
+        var card = new Border
+        {
+            BackgroundColor = Colors.Transparent,
+            Stroke = open ? palette.Accent : palette.TextMuted.WithAlpha(0.5f),
+            StrokeThickness = 1,
+            StrokeDashArray = open ? null : [4, 3],
+            StrokeShape = new RoundRectangle { CornerRadius = 12 },
+            Padding = new Thickness(12, 10),
+            Content = grid,
+        };
+
+        if (open)
+        {
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += async (_, _) => await AppNavigation.PushAsync(() => new WorldPuzzlesPage(world));
+            card.GestureRecognizers.Add(tap);
+        }
+
+        return card;
+    }
+
+    // Թեստի արդյունքը. միավորը օղակում, անցած է թե ոչ, չլուծված առաջադրանքների դասերը (հպելով՝ կրկնել),
+    // և կոճակներ. «Կրկին» (նոր առաջադրանքներով) և «Հաջորդ բաժինը» կամ «Բոլոր դասերը»։
+    private void ShowTestResult()
+    {
+        StudySection section = _section!;
+        int score = _results.Count(result => result == true);
+        bool passed = StudySectionTest.Passed(score, _steps.Count);
+        if (passed)
+            StudyProgressStore.MarkTestPassed(section.Key);
+
+        UpdateTrack(allDone: true);
+        _card.IsVisible = false;
+        _board.IsVisible = false;
+        _options.IsVisible = false;
+        _continue.IsVisible = false;
+        _taskHint.IsVisible = false;
+
+        AppPalette palette = _theme.Palette;
+        Color ink = passed ? CorrectInk : WrongInk;
+        _done.Children.Clear();
+
+        _done.Add(new Border
+        {
+            WidthRequest = 112,
+            HeightRequest = 112,
+            Margin = new Thickness(0, 28, 0, 0),
+            HorizontalOptions = LayoutOptions.Center,
+            BackgroundColor = Colors.Transparent,
+            Stroke = ink,
+            StrokeThickness = 7,
+            StrokeShape = new Ellipse(),
+            Content = new Label
+            {
+                Text = $"{score}/{_steps.Count}",
+                FontSize = 28,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = palette.Text,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center,
+            },
+        });
+
+        _done.Add(new Label
+        {
+            Text = Loc[passed ? "Test_Passed" : "Test_Failed"],
+            FontSize = 18,
+            FontAttributes = FontAttributes.Bold,
+            TextColor = palette.Text,
+            HorizontalTextAlignment = TextAlignment.Center,
+        });
+        _done.Add(new Label
+        {
+            Text = Loc.Format("Test_Need", Math.Min(StudySectionTest.PassScore, _steps.Count), _steps.Count),
+            FontSize = 13,
+            TextColor = palette.TextMuted,
+            HorizontalTextAlignment = TextAlignment.Center,
+        });
+
+        for (int i = 0; i < _tasks.Count; i++)
+        {
+            if (_results[i] == true || StudyCurriculum.FindLesson(_tasks[i].LessonKey) is not { } missed)
+                continue;
+
+            var row = new Grid { ColumnDefinitions = [new(GridLength.Auto), new(GridLength.Star), new(GridLength.Auto)], ColumnSpacing = 10 };
+            row.Add(new ContentView { Content = AppIcons.Close(WrongInk, 14), VerticalOptions = LayoutOptions.Center }, 0, 0);
+            row.Add(new Label
+            {
+                Text = $"{Loc[$"Study_Lesson_{missed.Key}"]} · {Loc["Test_Review"]}",
+                FontSize = 13,
+                TextColor = palette.Text,
+                VerticalOptions = LayoutOptions.Center,
+            }, 1, 0);
+            row.Add(new ContentView { Content = AppIcons.ChevronRight(palette.TextMuted, 16), VerticalOptions = LayoutOptions.Center }, 2, 0);
+
+            var item = new Border
+            {
+                BackgroundColor = palette.Surface,
+                StrokeThickness = 0,
+                StrokeShape = new RoundRectangle { CornerRadius = 10 },
+                Padding = new Thickness(12, 10),
+                Content = row,
+            };
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += async (_, _) => await AppNavigation.PushAsync(() => new StudyLessonPage(missed));
+            item.GestureRecognizers.Add(tap);
+            _done.Add(item);
+        }
+
+        var buttons = new Grid { ColumnDefinitions = [new(GridLength.Star), new(GridLength.Star)], ColumnSpacing = 10, Margin = new Thickness(0, 8, 0, 0) };
+        var retry = new Button
+        {
+            Text = Loc["Test_Retry"],
+            HeightRequest = 48,
+            CornerRadius = 12,
+            BackgroundColor = passed ? Colors.Transparent : palette.Accent,
+            BorderColor = palette.Accent,
+            BorderWidth = 1,
+            TextColor = passed ? palette.Text : Colors.White,
+            FontAttributes = passed ? FontAttributes.None : FontAttributes.Bold,
+        };
+        retry.Clicked += async (_, _) =>
+        {
+            if (await AppNavigation.PushAsync(() => new StudyLessonPage(section)))
+                Navigation.RemovePage(this);
+        };
+
+        // Հաջորդ բաժնի առաջին դասը (եթե կա), այլապես՝ դասերի ցանկ։
+        StudyLesson? nextLesson = section.Lessons.LastOrDefault() is { } last ? StudyLessons.NextAfter(last.Key) : null;
+        var forward = new Button
+        {
+            Text = Loc[passed && nextLesson is not null ? "Test_NextSection" : "Lesson_ToList"],
+            HeightRequest = 48,
+            CornerRadius = 12,
+            BackgroundColor = passed ? palette.Accent : Colors.Transparent,
+            BorderColor = palette.Accent,
+            BorderWidth = 1,
+            TextColor = passed ? Colors.White : palette.Text,
+            FontAttributes = passed ? FontAttributes.Bold : FontAttributes.None,
+        };
+        forward.Clicked += async (_, _) =>
+        {
+            if (passed && nextLesson is not null)
+            {
+                if (await AppNavigation.PushAsync(() => new StudyLessonPage(nextLesson)))
+                    Navigation.RemovePage(this);
+                return;
+            }
+
+            await Navigation.PopAsync();
+        };
+
+        buttons.Add(retry, 0, 0);
+        buttons.Add(forward, 1, 0);
         _done.Add(buttons);
         _done.IsVisible = true;
     }

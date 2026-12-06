@@ -158,7 +158,11 @@ public static class StudyLessons
             ? parsed
             : throw new FormatException($"{where}: unknown step kind '{dto.Kind}'.");
 
-        FenPosition position = FenNotation.ParsePosition(dto.Fen);
+        // «line». դիրքը տրված է ոչ թե FEN-ով, այլ սկզբնական դիրքից խաղացված քայլերով (սկզբնախաղեր)։
+        string fen = dto.Line is null ? dto.Fen
+            : dto.Fen.Length == 0 ? FenAfter(dto.Line, where)
+            : throw new FormatException($"{where}: both 'fen' and 'line'.");
+        FenPosition position = FenNotation.ParsePosition(fen);
 
         // «movesOf». կետերը՝ տվյալ խաղաքարի բոլոր քայլերը (հաշվվում են, որ ձեռքով չգրենք և չսխալվենք)։
         List<PiecePosition> dots = Squares(dto.Dots, where);
@@ -173,7 +177,7 @@ public static class StudyLessons
         return new LessonStep
         {
             Kind = kind,
-            Fen = dto.Fen,
+            Fen = fen,
             Text = new LessonText(dto.Text),
             Success = dto.Success is null ? null : new LessonText(dto.Success),
             Dots = dots,
@@ -203,6 +207,32 @@ public static class StudyLessons
         return parts.Length == 2
             ? (Square(parts[0], where), Square(parts[1], where))
             : throw new FormatException($"{where}: bad arrow '{text}'.");
+    }
+
+    private const string StartFen = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+
+    // "e2e4 e7e5 g1f3" → FEN սկզբնական դիրքից այս քայլերից հետո։ Ամեն քայլ պետք է լինի օրինական և
+    // հերթով (սպիտակ, սև, …), այլապես դասը չի բեռնվում։
+    private static string FenAfter(string line, string where)
+    {
+        ChessBoard board = FenNotation.ParsePosition(StartFen).Board;
+        PieceColor turn = PieceColor.White;
+        MoveInfo? previous = null;
+        int plies = 0;
+
+        foreach (string text in line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+        {
+            MoveInfo move = Uci(text, where);
+            if (board[move.Start!]?.Color != turn || !LessonMoves.TryPlay(board, move, previous, out ChessBoard after))
+                throw new FormatException($"{where}: illegal move '{text}' in line.");
+
+            board = after;
+            previous = move;
+            turn = ChessRules.Opposite(turn);
+            plies++;
+        }
+
+        return FenNotation.ToFen(board, turn, previous, 0, 1 + plies / 2);
     }
 
     // "e2e4", "e7e8q"
@@ -238,6 +268,7 @@ public static class StudyLessons
     {
         public string Kind { get; set; } = string.Empty;
         public string Fen { get; set; } = string.Empty;
+        public string? Line { get; set; }
         public Dictionary<string, string> Text { get; set; } = [];
         public Dictionary<string, string>? Success { get; set; }
         public List<string>? Dots { get; set; }

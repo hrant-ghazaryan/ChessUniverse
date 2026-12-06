@@ -23,6 +23,7 @@ public static class BackupService
     [
         "saved_puzzles",
         StudyProgressStore.Key,
+        StudyProgressStore.TestsKey,
         "player_side",
         "board_theme",
         "app_language",

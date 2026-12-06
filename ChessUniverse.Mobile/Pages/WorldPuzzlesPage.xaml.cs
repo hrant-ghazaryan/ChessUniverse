@@ -27,13 +27,17 @@ public partial class WorldPuzzlesPage : ContentPage
     // Ցանկի մեկ տողը. CollectionView-ի ձևանմուշը կապվում է (binding) այս հատկություններին։
     public sealed record PuzzleRow(ChessPuzzle Puzzle, string Title, string Kind, IDrawable Board, bool Solved);
 
-    public WorldPuzzlesPage()
+    // world. որ աշխարհով բացել (օր. Ուսուցման «Վարժվիր C4-ում»). եթե չկա կամ դեռ փակ է՝ ընթացիկ աշխարհով։
+    public WorldPuzzlesPage(int? world = null)
     {
         InitializeComponent();
         BackButton.Content = AppIcons.Back(_theme.Palette.Text, 24);
         PuzzleList.ItemTemplate = new DataTemplate(CreateRowView);
-        _world = Math.Clamp(ProgressService.Instance.Journey.World, 1, UniverseMap.WorldCount);
+        int reached = Math.Clamp(ProgressService.Instance.Journey.World, 1, UniverseMap.WorldCount);
+        _world = world is { } chosen && chosen >= 1 && chosen <= reached ? chosen : reached;
     }
+
+    public static bool IsOpen(int world) => world >= 1 && world <= ProgressService.Instance.Journey.World;
 
     // Ամեն անգամ երևալիս թարմացնում ենք (խնդիր լուծելուց հետո ✓-երը փոխվում են)։
     protected override void OnAppearing()

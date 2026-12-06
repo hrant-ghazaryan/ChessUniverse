@@ -44,6 +44,7 @@ public sealed class StudyView : ContentView, ITabView
 
     private string? _selected;          // ընտրած բաժնի բանալին կամ AllKey (null՝ դեռ չի ընտրվել)
     private StudyProgress _progress = StudyProgress.Empty;
+    private IReadOnlySet<string> _passedTests = new HashSet<string>();
 
     private static LocalizationService Loc => LocalizationService.Instance;
 
@@ -110,6 +111,7 @@ public sealed class StudyView : ContentView, ITabView
     public Task ShowAsync()
     {
         _progress = StudyProgressStore.Load();
+        _passedTests = StudyProgressStore.PassedTests();
         _selected ??= _progress.DefaultSection.Key;
 
         if (RenderKey() != _renderedKey)
@@ -126,7 +128,8 @@ public sealed class StudyView : ContentView, ITabView
     // Այն ամենը, ինչից կախված է նկարը. թեման համեմատում ենք անունով (ամեն թեմա մեկ օբյեկտ է)։
     private string RenderKey() =>
         $"{SettingsService.Instance.BoardTheme.NameKey}|{LocalizationService.Instance.LanguageCode}|{_selected}|" +
-        string.Join(",", _progress.Done.Order(StringComparer.Ordinal));
+        string.Join(",", _progress.Done.Order(StringComparer.Ordinal)) + "|" +
+        string.Join(",", _passedTests.Order(StringComparer.Ordinal));
 
     private void Render()
     {
@@ -367,13 +370,19 @@ public sealed class StudyView : ContentView, ITabView
     private View FinalRow(StudySection section, StudyDrawables.PathSegment segment, BoardTheme theme)
     {
         bool test = section.Final == StudyFinalKind.Test;
+        bool passed = test && _passedTests.Contains(section.Key);
         string title = Loc[test ? "Study_FinalTest" : "Study_FinalWorld"];
         string sub = test ? Loc["Study_FinalTestSub"] : Loc.Format("Study_FinalWorldSub", section.FinalWorld!);
 
-        View star = StudyDrawables.View(new StudyDrawables.Star { Color = theme.Highlight }, 17, 17);
-        View node = Node(36, theme.Palette.Background, theme.Highlight, star, glow: theme.Highlight);
-        View row = Row(segment, node, false, title, sub, theme.Palette.TextMuted, Pill(Loc["Study_TestBadge"], theme.Highlight, theme.Highlight, filled: false), theme);
-        AddTap(row, () => Shell.Current.DisplayAlertAsync(title, Loc["Study_LessonSoon"], Loc["Common_Ok"]));
+        View star = StudyDrawables.View(new StudyDrawables.Star { Color = passed ? theme.Palette.Background : theme.Highlight }, 17, 17);
+        View node = passed
+            ? Node(36, theme.Highlight, null, star, glow: theme.Highlight)
+            : Node(36, theme.Palette.Background, theme.Highlight, star, glow: theme.Highlight);
+        View badge = passed
+            ? Pill(Loc["Study_TestPassed"], theme.Palette.Background, theme.Highlight, filled: true)
+            : Pill(test ? Loc["Study_TestBadge"] : section.FinalWorld!, theme.Highlight, theme.Highlight, filled: false);
+        View row = Row(segment, node, false, title, sub, passed ? theme.Highlight : theme.Palette.TextMuted, badge, theme);
+        AddTap(row, () => test ? OpenTestAsync(section) : OpenWorldAsync(section.FinalWorld!));
         return row;
     }
 
@@ -480,6 +489,22 @@ public sealed class StudyView : ContentView, ITabView
     }
 
     private static Color Track(AppPalette palette) => palette.TextMuted.WithAlpha(0.22f);
+
+    private static async Task OpenTestAsync(StudySection section) =>
+        await AppNavigation.PushAsync(() => new Pages.StudyLessonPage(section));
+
+    // Բաժնի եզրափակիչ աշխարհը. բացում ենք նրա խնդիրները, իսկ եթե աշխարհը դեռ փակ է, ասում ենք դա։
+    private static async Task OpenWorldAsync(string square)
+    {
+        int world = StudyCurriculum.WorldOf(square);
+        if (Pages.WorldPuzzlesPage.IsOpen(world))
+        {
+            await AppNavigation.PushAsync(() => new Pages.WorldPuzzlesPage(world));
+            return;
+        }
+
+        await Shell.Current.DisplayAlertAsync(Loc.Format("Study_PracticeLocked", square), Loc["Study_WorldLockedInfo"], Loc["Common_Ok"]);
+    }
 
     private static async Task OpenLessonAsync(StudyLesson lesson)
     {

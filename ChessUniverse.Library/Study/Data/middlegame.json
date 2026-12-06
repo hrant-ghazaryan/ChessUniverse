@@ -1,0 +1,221 @@
+[
+  {
+    "key": "Plan",
+    "summary": { "hy": "Երբ տակտիկա չկա, նայիր զինվորային կառուցվածքին. այն ցույց է տալիս, թե որտեղ խաղալ։ Եթե պլան չկա, բարելավիր քո ամենավատ խաղաքարը։", "en": "When there is no tactic, look at the pawn structure: it shows where to play. If you have no plan, improve your worst piece." },
+    "steps": [
+      {
+        "kind": "show", "line": "d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c4d5 e6d5 c1g5 f8e7 e2e3 c7c6 f1d3 b8d7 d1c2 e8g8 g1f3 f8e8 e1g1 d7f8", "highlight": ["a2", "b2", "a7", "b7", "c6"],
+        "text": { "hy": "Տակտիկա չկա, բոլոր խաղաքարերը զարգացած են։ Ի՞նչ անել։ Նայիր զինվորներին. թագուհու թևում սպիտակն ունի երկու զինվոր (a2, b2), սևը՝ երեք (a7, b7, c6)։ Սա «Կարլսբադյան» կառուցվածքն է։", "en": "No tactics, every piece is developed. What now? Look at the pawns: on the queenside White has two (a2, b2), Black has three (a7, b7, c6). This is the Carlsbad structure." }
+      },
+      {
+        "kind": "quiz", "line": "d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c4d5 e6d5 c1g5 f8e7 e2e3 c7c6 f1d3 b8d7 d1c2 e8g8 g1f3 f8e8 e1g1 d7f8",
+        "text": { "hy": "Որտե՞ղ պետք է խաղա սպիտակը։", "en": "Where should White play?" },
+        "options": [ { "hy": "Թագուհու թևում. b4–b5 («փոքրամասնության գրոհ»)", "en": "On the queenside: b4–b5 (the minority attack)" }, { "hy": "Թագավորական թևում. g4–g5", "en": "On the kingside: g4–g5" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Երկու զինվորը գրոհում է երեքին, որ սևի կառուցվածքում թույլություն ստեղծի։", "en": "Right. Two pawns attack three to create a weakness in Black's structure." }
+      },
+      {
+        "kind": "move", "line": "d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c4d5 e6d5 c1g5 f8e7 e2e3 c7c6 f1d3 b8d7 d1c2 e8g8 g1f3 f8e8 e1g1 d7f8", "solution": ["a1b1", "g7g6", "b2b4"], "arrows": ["a1-b1", "b2-b4"],
+        "text": { "hy": "Սկսիր պլանը. նախ նավակը b1 (որ աջակցի զինվորին), ապա b4։", "en": "Start the plan: first the rook to b1 (to support the pawn), then b4." },
+        "success": { "hy": "Հաջորդը՝ b5. սպիտակը կփոխանակի c6-ի վրա, և սևը կմնա թույլ զինվորով։", "en": "Next comes b5: White exchanges on c6 and Black is left with a weak pawn." }
+      },
+      {
+        "kind": "show", "line": "d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c4d5 e6d5 c1g5 f8e7 e2e3 c7c6 f1d3 b8d7 d1c2 e8g8 g1f3 f8e8 e1g1 d7f8 a1b1 g7g6 b2b4 f8e6 a2a4 a7a6 b4b5", "arrows": ["b5-c6", "b5-a6"],
+        "text": { "hy": "b5-ից հետո, եթե սևը վերցնի ...axb5 axb5 կամ ...cxb5, նրա d5 կամ c6 զինվորը կդառնա թույլ, և սպիտակի բոլոր խաղաքարերը կհարձակվեն դրա վրա։", "en": "After b5, whether Black takes ...axb5 axb5 or ...cxb5, the d5 or c6 pawn becomes weak, and all of White's pieces will attack it." }
+      },
+      {
+        "kind": "quiz", "line": "d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c4d5 e6d5 c1g5 f8e7 e2e3 c7c6 f1d3 b8d7 d1c2 e8g8 g1f3 f8e8 e1g1 d7f8",
+        "text": { "hy": "Իսկ եթե չգիտես, ինչ պլան ընտրել, ո՞ր խաղաքարով զբաղվել։", "en": "And if you don't know which plan to choose, which piece should you work on?" },
+        "options": [ { "hy": "Ամենալավով", "en": "Your best one" }, { "hy": "Ամենավատով", "en": "Your worst one" } ],
+        "answer": 1,
+        "success": { "hy": "Ճիշտ է։ Գտիր ամենապասիվ խաղաքարը և տար այն ավելի լավ վանդակ։ Սա հաջորդ դասն է։", "en": "Right. Find your most passive piece and bring it to a better square. That's the next lesson." }
+      }
+    ]
+  },
+  {
+    "key": "Activity",
+    "summary": { "hy": "Ակտիվ խաղաքարը շատ վանդակներ է վերահսկում։ Գտիր ամենավատ խաղաքարդ և մի քանի քայլով տար այն լավ վանդակ, օրինակ՝ ձին կենտրոն։", "en": "An active piece controls many squares. Find your worst piece and spend a few moves bringing it to a good square, like a knight to the centre." },
+    "steps": [
+      {
+        "kind": "show", "fen": "6k1/1p2bppp/3p4/2p1p3/2P1P3/N7/PP3PPP/6K1 w", "movesOf": "a3",
+        "text": { "hy": "a3-ի ձին եզրին է և վերահսկում է միայն երեք վանդակ։ «Ձին եզրին՝ տխուր ձի»։ Սա սպիտակի ամենավատ խաղաքարն է։", "en": "The knight on a3 is on the rim and controls only three squares. \"A knight on the rim is dim.\" This is White's worst piece." }
+      },
+      {
+        "kind": "move", "fen": "6k1/1p2bppp/3p4/2p1p3/2P1P3/N7/PP3PPP/6K1 w", "solution": ["a3c2", "g8f8", "c2e3", "f8e8", "e3d5"], "highlight": ["d5"],
+        "text": { "hy": "Տար ձին d5. Nc2, Ne3, Nd5։ Երեք քայլ, բայց արժե։", "en": "Bring the knight to d5: Nc2, Ne3, Nd5. Three moves, but worth it." },
+        "success": { "hy": "Ձին d5-ում է. սև զինվորները երբեք չեն կարող նրան վանել։", "en": "The knight is on d5: Black's pawns can never chase it away." }
+      },
+      {
+        "kind": "show", "fen": "4k3/1p2bppp/3p4/2pNp3/2P1P3/8/PP3PPP/6K1 b", "movesOf": "d5",
+        "text": { "hy": "Հիմա ձին վերահսկում է ութ վանդակ և հարձակվում է e7 փղի վրա։ Նույն խաղաքարը, բայց երեք անգամ ավելի ուժեղ։", "en": "Now the knight controls eight squares and attacks the e7 bishop. The same piece, but nearly three times as strong." }
+      },
+      {
+        "kind": "quiz", "fen": "4k3/1p2bppp/3p4/2pNp3/2P1P3/8/PP3PPP/6K1 b", "highlight": ["c5", "d6", "e5"],
+        "text": { "hy": "Իսկ սևի ո՞ր խաղաքարն է ամենավատը։", "en": "And which black piece is the worst?" },
+        "options": [ { "hy": "e7 փիղը", "en": "The e7 bishop" }, { "hy": "e8 արքան", "en": "The e8 king" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Սեփական զինվորները (c5, d6, e5) փակում են փղին. նա պաշտպանում է զինվորներին, բայց ոչնչի վրա չի հարձակվում։", "en": "Right. Its own pawns (c5, d6, e5) block the bishop: it guards pawns but attacks nothing." }
+      }
+    ]
+  },
+  {
+    "key": "OpenFiles",
+    "summary": { "hy": "Բաց ուղղահայացը այն է, որտեղ զինվորներ չկան։ Նավակները պատկանում են բաց ուղղահայացներին, իսկ յոթերորդ հորիզոնականում նավակը հարձակվում է զինվորների վրա։", "en": "An open file has no pawns on it. Rooks belong on open files, and a rook on the seventh rank attacks pawns." },
+    "steps": [
+      {
+        "kind": "show", "fen": "r4rk1/ppp2pp1/2n4p/4p3/4P3/2N5/PPP2PPP/R4RK1 w", "highlight": ["d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8"],
+        "text": { "hy": "Նավակները սիրում են բաց գծեր։ Ուղղահայացը բաց է, եթե նրա վրա ոչ մի զինվոր չկա. նավակը այնտեղ կարող է հասնել մինչև հակառակորդի ճամբարը։", "en": "Rooks love open lines. A file is open if there are no pawns on it: a rook there can reach right into the enemy camp." }
+      },
+      {
+        "kind": "quiz", "fen": "r4rk1/ppp2pp1/2n4p/4p3/4P3/2N5/PPP2PPP/R4RK1 w",
+        "text": { "hy": "Ո՞ր ուղղահայացն է բաց։", "en": "Which file is open?" },
+        "options": [ { "hy": "c", "en": "c" }, { "hy": "d", "en": "d" }, { "hy": "e", "en": "e" } ],
+        "answer": 1,
+        "success": { "hy": "Ճիշտ է. d ուղղահայացում զինվորներ չկան։", "en": "Right: there are no pawns on the d-file." }
+      },
+      {
+        "kind": "move", "fen": "r4rk1/ppp2pp1/2n4p/4p3/4P3/2N5/PPP2PPP/R4RK1 w", "accept": "squares", "piece": "f1", "goal": ["d1"],
+        "text": { "hy": "Տար f1-ի նավակը բաց ուղղահայաց։", "en": "Bring the f1 rook to the open file." },
+        "success": { "hy": "Rfd1։ Առաջինը, ով գրավում է բաց ուղղահայացը, հաճախ տիրում է դրան ամբողջ խաղի ընթացքում։", "en": "Rfd1. Whoever takes the open file first often owns it for the rest of the game." }
+      },
+      {
+        "kind": "move", "fen": "r4rk1/ppp2pp1/2n4p/4p3/4P3/2N5/PPP2PPP/R2R2K1 w", "accept": "squares", "piece": "d1", "goal": ["d7"],
+        "text": { "hy": "Սևը չի պայքարում d ուղղահայացի համար։ Ներխուժիր յոթերորդ հորիզոնական։", "en": "Black isn't contesting the d-file. Invade the seventh rank." },
+        "success": { "hy": "Rd7։ Նավակը հարձակվում է c7 և f7 զինվորների վրա, և ոչ ոք չի կարող այն վերցնել։", "en": "Rd7. The rook attacks the c7 and f7 pawns, and nobody can take it." }
+      },
+      {
+        "kind": "quiz", "fen": "r4rk1/ppp2pp1/2n4p/4p3/4P3/2N5/PPP2PPP/R2R2K1 w", "arrows": ["a1-d1"],
+        "text": { "hy": "Ի՞նչ է նշանակում «կրկնապատկել» նավակները։", "en": "What does it mean to \"double\" the rooks?" },
+        "options": [ { "hy": "Երկու նավակը դնել նույն բաց ուղղահայացում", "en": "Put both rooks on the same open file" }, { "hy": "Փոխանակել նավակները", "en": "Trade the rooks" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Rad1-ով երկու նավակը միասին կպահեն d ուղղահայացը։", "en": "Right. After Rad1 both rooks hold the d-file together." }
+      }
+    ]
+  },
+  {
+    "key": "GoodBadBishop",
+    "summary": { "hy": "Փիղը «վատ» է, երբ սեփական զինվորները կանգնած են նրա գույնի վանդակներում։ Զինվորները դիր փղի հակառակ գույնի վանդակներում։", "en": "A bishop is \"bad\" when its own pawns stand on its colour. Put your pawns on the opposite colour to your bishop." },
+    "steps": [
+      {
+        "kind": "show", "fen": "6k1/p3b1p1/1p1p1p1p/2p1p3/3P4/P1PBP1P1/1P3P1P/6K1 w", "highlight": ["a7", "b6", "c5", "d6", "e5", "f6", "g7", "h6"],
+        "text": { "hy": "Սևի բոլոր զինվորները մուգ վանդակներում են, ինչպես նրա e7 փիղը։ Զինվորները փակում են փղի ճանապարհը։ Սպիտակի զինվորները նույնպես մուգ վանդակներում են, բայց նրա փիղը սպիտակ է և ազատ։", "en": "All Black's pawns are on dark squares, just like the e7 bishop. The pawns block the bishop's path. White's pawns are on dark squares too, but White's bishop is light-squared and free." }
+      },
+      {
+        "kind": "quiz", "fen": "6k1/p3b1p1/1p1p1p1p/2p1p3/3P4/P1PBP1P1/1P3P1P/6K1 w",
+        "text": { "hy": "Ո՞ր փիղն է վատ։", "en": "Which bishop is bad?" },
+        "options": [ { "hy": "Սպիտակի d3 փիղը", "en": "White's d3 bishop" }, { "hy": "Սևի e7 փիղը", "en": "Black's e7 bishop" } ],
+        "answer": 1,
+        "success": { "hy": "Ճիշտ է։ Սևի ութ զինվորն էլ e7 փղի գույնի վանդակներում են։", "en": "Right. All eight black pawns stand on the e7 bishop's colour." }
+      },
+      {
+        "kind": "tap", "fen": "6k1/p3b1p1/1p1p1p1p/2p1p3/3P4/P1PBP1P1/1P3P1P/6K1 b", "piece": "e7",
+        "text": { "hy": "Նշիր բոլոր վանդակները, ուր կարող է գնալ e7 փիղը։", "en": "Tap every square the e7 bishop can move to." },
+        "success": { "hy": "Ընդամենը երկու վանդակ, և երկուսն էլ հետևում են։ Սա իսկապես վատ փիղ է։", "en": "Just two squares, both backwards. That's a truly bad bishop." }
+      },
+      {
+        "kind": "tap", "fen": "6k1/p3b1p1/1p1p1p1p/2p1p3/3P4/P1PBP1P1/1P3P1P/6K1 w", "piece": "d3",
+        "text": { "hy": "Իսկ հիմա՝ բոլոր վանդակները, ուր կարող է գնալ d3 փիղը։", "en": "And now every square the d3 bishop can move to." },
+        "success": { "hy": "Շատ ավելի շատ։ Լավ փիղը ազատ է շարժվում և հարձակվում։", "en": "Many more. A good bishop moves and attacks freely." }
+      },
+      {
+        "kind": "quiz", "fen": "6k1/p3b1p1/1p1p1p1p/2p1p3/3P4/P1PBP1P1/1P3P1P/6K1 w",
+        "text": { "hy": "Ինչպե՞ս խուսափել վատ փղից։", "en": "How do you avoid a bad bishop?" },
+        "options": [ { "hy": "Զինվորները դնել փղի հակառակ գույնի վանդակներում", "en": "Put your pawns on the opposite colour to the bishop" }, { "hy": "Զինվորները դնել փղի գույնի վանդակներում", "en": "Put your pawns on the bishop's colour" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Կամ փոխանակիր վատ փիղը հակառակորդի լավ խաղաքարի հետ։", "en": "Right. Or trade the bad bishop for one of your opponent's good pieces." }
+      }
+    ]
+  },
+  {
+    "key": "PawnStructure",
+    "summary": { "hy": "Մեկուսի զինվորը հարևաններ չունի, կրկնակիները կանգնած են նույն ուղղահայացում, իսկ անցածի առջև հակառակորդի զինվորներ չկան։ Անցած զինվորը պետք է առաջ տանել։", "en": "An isolated pawn has no neighbours, doubled pawns share a file, and a passed pawn has no enemy pawns ahead. Passed pawns must be pushed." },
+    "steps": [
+      {
+        "kind": "show", "fen": "2r3k1/pp3ppp/8/3p4/3P4/4p1P1/PP4PP/2R3K1 w",
+        "text": { "hy": "Զինվորները ետ չեն գնում, ուստի դրանց թույլությունները մնում են երկար։ Երեք կարևոր տեսակ. մեկուսի (հարևան ուղղահայացներում իր զինվորներ չկան), կրկնակի (երկուսը նույն ուղղահայացում) և անցած (առջևում և կողքերում հակառակորդի զինվորներ չկան)։", "en": "Pawns can't move backwards, so their weaknesses last a long time. Three key types: isolated (no friendly pawns on the neighbouring files), doubled (two on one file) and passed (no enemy pawns ahead on its own or neighbouring files)." }
+      },
+      {
+        "kind": "tap", "fen": "2r3k1/pp3ppp/8/3p4/3P4/4p1P1/PP4PP/2R3K1 w", "goal": ["d4"],
+        "text": { "hy": "Նշիր սպիտակի մեկուսի զինվորը։", "en": "Tap White's isolated pawn." },
+        "success": { "hy": "d4-ը հարևաններ չունի c և e ուղղահայացներում. այն կարող են պաշտպանել միայն խաղաքարերը։", "en": "d4 has no neighbours on the c- and e-files: only pieces can defend it." }
+      },
+      {
+        "kind": "tap", "fen": "2r3k1/pp3ppp/8/3p4/3P4/4p1P1/PP4PP/2R3K1 w", "goal": ["g2", "g3"],
+        "text": { "hy": "Նշիր կրկնակի զինվորները։", "en": "Tap the doubled pawns." },
+        "success": { "hy": "g2 և g3. նրանք չեն կարող պաշտպանել միմյանց։", "en": "g2 and g3: they can't protect each other." }
+      },
+      {
+        "kind": "tap", "fen": "2r3k1/pp3ppp/8/3p4/3P4/4p1P1/PP4PP/2R3K1 w", "goal": ["e3"],
+        "text": { "hy": "Նշիր անցած զինվորը։", "en": "Tap the passed pawn." },
+        "success": { "hy": "e3. ոչ մի սպիտակ զինվոր չի կարող նրան կանգնեցնել։", "en": "e3: no white pawn can stop it." }
+      },
+      {
+        "kind": "quiz", "fen": "2r3k1/pp3ppp/8/3p4/3P4/4p1P1/PP4PP/2R3K1 w",
+        "text": { "hy": "Այս երեքից ո՞րն է սովորաբար ուժ, ոչ թե թուլություն։", "en": "Which of these three is usually a strength, not a weakness?" },
+        "options": [ { "hy": "Անցած զինվորը", "en": "The passed pawn" }, { "hy": "Կրկնակի զինվորները", "en": "Doubled pawns" }, { "hy": "Մեկուսի զինվորը", "en": "The isolated pawn" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Անցած զինվորը կարող է դառնալ թագուհի, իսկ հակառակորդը ստիպված է նրան հետևել։", "en": "Right. A passed pawn can become a queen, and the opponent has to keep watching it." }
+      }
+    ]
+  },
+  {
+    "key": "WeakSquares",
+    "summary": { "hy": "Թույլ վանդակը («անցք») այն է, որի վրա հակառակորդի զինվորներն այլևս չեն կարող հարձակվել։ Ձին այդպիսի վանդակում շատ ուժեղ է։", "en": "A weak square (a hole) is one the enemy pawns can no longer attack. A knight on such a square is very strong." },
+    "steps": [
+      {
+        "kind": "show", "fen": "5rk1/1p2bppp/p2p4/4p3/4P3/2N2N2/PPP2PPP/6K1 w", "highlight": ["d5"], "arrows": ["c3-d5"],
+        "text": { "hy": "Սևի զինվորները d6 և e5 են, իսկ c զինվոր չկա։ Ոչ մի սև զինվոր այլևս չի կարող հարձակվել d5-ի վրա։ Սա «անցք» է՝ իդեալական վանդակ սպիտակ ձիու համար։", "en": "Black's pawns are on d6 and e5, and there's no c-pawn. No black pawn can ever attack d5 again. It's a hole: the ideal square for a white knight." }
+      },
+      {
+        "kind": "quiz", "fen": "5rk1/1p2bppp/p2p4/4p3/4P3/2N2N2/PPP2PPP/6K1 w",
+        "text": { "hy": "Ո՞ր վանդակն է լավագույն ամրոցը սպիտակ ձիու համար։", "en": "Which square is the best outpost for a white knight?" },
+        "options": [ { "hy": "b5", "en": "b5" }, { "hy": "d5", "en": "d5" }, { "hy": "f5", "en": "f5" } ],
+        "answer": 1,
+        "success": { "hy": "d5։ b5-ի վրա հարձակվում է a6 զինվորը, իսկ f5-ին կարող է վանել ...g6-ը։", "en": "d5. b5 is hit by the a6 pawn, and ...g6 can chase a knight from f5." }
+      },
+      {
+        "kind": "move", "fen": "5rk1/1p2bppp/p2p4/4p3/4P3/2N2N2/PPP2PPP/6K1 w", "accept": "squares", "piece": "c3", "goal": ["d5"],
+        "text": { "hy": "Զբաղեցրու անցքը։", "en": "Occupy the hole." },
+        "success": { "hy": "Nd5։ Ձին հարձակվում է e7-ի վրա և վերահսկում է սևի ամբողջ ճամբարը։", "en": "Nd5. The knight hits e7 and controls Black's whole camp." }
+      },
+      {
+        "kind": "quiz", "fen": "5rk1/1p2bppp/p2p4/3Np3/4P3/5N2/PPP2PPP/6K1 b",
+        "text": { "hy": "Ինչո՞ւ է ձին ամրոցում այդքան ուժեղ։", "en": "Why is a knight on an outpost so strong?" },
+        "options": [ { "hy": "Զինվորները չեն կարող վանել այն", "en": "Pawns can't chase it away" }, { "hy": "Ոչ մի խաղաքար չի կարող վերցնել այն", "en": "No piece can ever capture it" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Ձին կարող է փոխանակվել խաղաքարի հետ, բայց զինվորներով այն վանել հնարավոր չէ։", "en": "Right. It can be traded for a piece, but pawns can never drive it away." }
+      }
+    ]
+  },
+  {
+    "key": "KingAttack",
+    "summary": { "hy": "Գրոհիր արքայի վրա, երբ նրա մոտ քո խաղաքարերը ավելի շատ են, քան պաշտպանները։ Թագուհին և փիղը նույն անկյունագծում («մարտկոց») հաճախ մատ են տալիս h7-ում։", "en": "Attack the king when you have more pieces near it than it has defenders. Queen and bishop on one diagonal (a battery) often mate on h7." },
+    "steps": [
+      {
+        "kind": "quiz", "fen": "r4rk1/2q2pp1/p3p2p/1pn1P3/4QN1b/3B4/PP3PPP/R3R1K1 w",
+        "text": { "hy": "Ե՞րբ է արժե հարձակվել արքայի վրա։", "en": "When is it worth attacking the king?" },
+        "options": [ { "hy": "Երբ նրա մոտ իմ խաղաքարերը ավելի շատ են, քան պաշտպանները", "en": "When I have more pieces near it than it has defenders" }, { "hy": "Միշտ, որքան շուտ, այնքան լավ", "en": "Always, the sooner the better" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Այստեղ սպիտակի թագուհին, փիղը և ձին նշան են բռնում արքային, իսկ նրան պաշտպանող սև խաղաքար գրեթե չկա։", "en": "Right. Here White's queen, bishop and knight are all aimed at the king, and hardly any black piece defends it." }
+      },
+      {
+        "kind": "show", "fen": "r4rk1/2q2pp1/p3p2p/1pn1P3/4QN1b/3B4/PP3PPP/R3R1K1 w", "arrows": ["d3-h7", "e4-h7"], "highlight": ["h7"],
+        "text": { "hy": "Թագուհին և փիղը նույն անկյունագծում են. սա «մարտկոց» է։ h7-ը պաշտպանում է միայն արքան, իսկ սևի ձին նոր հեռացավ d7-ից։", "en": "Queen and bishop on one diagonal: a battery. Only the king guards h7, and Black's knight has just left d7." }
+      },
+      {
+        "kind": "move", "fen": "r4rk1/2q2pp1/p3p2p/1pn1P3/4QN1b/3B4/PP3PPP/R3R1K1 w", "accept": "mate",
+        "text": { "hy": "Տուր մատ։", "en": "Give mate." },
+        "success": { "hy": "Qh7#։ Թագուհին պաշտպանված է փղով, իսկ արքան փախչելու տեղ չունի։", "en": "Qh7#. The bishop protects the queen and the king has nowhere to run." }
+      },
+      {
+        "kind": "move", "fen": "r4rk1/1b2bpp1/1q2p3/p2p2Np/1ppP1P1P/2P1P1P1/PPQ2nB1/R3K2R w KQ - 0 23", "accept": "mate",
+        "text": { "hy": "Նոր մարտկոց. թագուհին c2-ում է, իսկ ձին g5-ում պաշտպանում է h7-ը։ Սևը նոր վերցրեց f2-ը։ Տուր մատ։", "en": "Another battery: the queen is on c2 and the knight on g5 covers h7. Black has just taken on f2. Give mate." },
+        "success": { "hy": "Qh7#։ Սևը վերցրեց խաղաքար, բայց մոռացավ արքային։", "en": "Qh7#. Black grabbed a piece and forgot about the king." }
+      },
+      {
+        "kind": "show", "fen": "r1bq1rk1/ppp1bppp/2n1p3/3pP3/3P4/2PB1N2/PP3PPP/R1BQ1RK1 w", "arrows": ["d3-h7", "f3-g5", "d1-h5"],
+        "text": { "hy": "«Հունական նվեր». Bxh7+ Kxh7, Ng5+ և Qh5։ Զոհը աշխատում է, երբ սևի ձին f6-ում չէ (e5-ը վանել է այն), իսկ սպիտակի ձին և թագուհին կարող են արագ միանալ գրոհին։ Միշտ հաշվարկիր մինչև վերջ։", "en": "The Greek Gift: Bxh7+ Kxh7, Ng5+ and Qh5. The sacrifice works when Black has no knight on f6 (e5 has kept it away) and White's knight and queen can join the attack quickly. Always calculate it to the end." }
+      }
+    ]
+  }
+]

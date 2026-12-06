@@ -15,12 +15,12 @@ public sealed class StudyCurriculumTests
     }
 
     [Fact]
-    public void Curriculum_HasSevenSectionsAndSeventyLessons()
+    public void Curriculum_HasSevenSectionsAndNinetyThreeLessons()
     {
         Assert.Equal(
             ["Beginners", "Openings", "Middlegame", "Tactics", "Mates", "Endgames", "Interesting"],
             StudyCurriculum.Sections.Select(section => section.Key));
-        Assert.Equal(70, StudyCurriculum.LessonCount);
+        Assert.Equal(93, StudyCurriculum.LessonCount);
     }
 
     [Fact]

@@ -645,6 +645,24 @@
   <data name="Study_Group_BeautifulPuzzles" xml:space="preserve">
     <value>Գեղեցիկ խնդիրներ</value>
   </data>
+  <data name="Study_Group_OpeningBasics" xml:space="preserve">
+    <value>Հիմունքներ</value>
+  </data>
+  <data name="Study_Group_OpenGames" xml:space="preserve">
+    <value>Բաց խաղեր · 1.e4 e5</value>
+  </data>
+  <data name="Study_Group_SemiOpenGames" xml:space="preserve">
+    <value>Կիսաբաց խաղեր · 1.e4</value>
+  </data>
+  <data name="Study_Group_ClosedGames" xml:space="preserve">
+    <value>Փակ խաղեր · 1.d4</value>
+  </data>
+  <data name="Study_Group_IndianDefenses" xml:space="preserve">
+    <value>Հնդկական պաշտպանություններ · 1.d4 Nf6</value>
+  </data>
+  <data name="Study_Group_FlankOpenings" xml:space="preserve">
+    <value>Եզրային սկզբնախաղեր</value>
+  </data>
   <data name="Study_Lesson_Board" xml:space="preserve">
     <value>Տախտակ և վանդակներ</value>
   </data>
@@ -803,6 +821,144 @@
   </data>
   <data name="Study_Lesson_QueensGambit_Sub" xml:space="preserve">
     <value>1.d4 d5 2.c4</value>
+  </data>
+  <data name="Study_Lesson_TwoKnights" xml:space="preserve">
+    <value>Երկու ձիու պաշտպանություն</value>
+  </data>
+  <data name="Study_Lesson_TwoKnights_Sub" xml:space="preserve">
+    <value>3...Nf6 · «Տապակած լյարդ»</value>
+  </data>
+  <data name="Study_Lesson_Scotch" xml:space="preserve">
+    <value>Շոտլանդական խաղ</value>
+  </data>
+  <data name="Study_Lesson_Scotch_Sub" xml:space="preserve">
+    <value>1.e4 e5 2.Nf3 Nc6 3.d4</value>
+  </data>
+  <data name="Study_Lesson_Petrov" xml:space="preserve">
+    <value>Պետրովի պաշտպանություն</value>
+  </data>
+  <data name="Study_Lesson_Petrov_Sub" xml:space="preserve">
+    <value>1.e4 e5 2.Nf3 Nf6</value>
+  </data>
+  <data name="Study_Lesson_KingsGambit" xml:space="preserve">
+    <value>Արքայական գամբիտ</value>
+  </data>
+  <data name="Study_Lesson_KingsGambit_Sub" xml:space="preserve">
+    <value>1.e4 e5 2.f4</value>
+  </data>
+  <data name="Study_Lesson_Vienna" xml:space="preserve">
+    <value>Վիեննական խաղ</value>
+  </data>
+  <data name="Study_Lesson_Vienna_Sub" xml:space="preserve">
+    <value>1.e4 e5 2.Nc3</value>
+  </data>
+  <data name="Study_Lesson_Scandinavian" xml:space="preserve">
+    <value>Սկանդինավյան պաշտպանություն</value>
+  </data>
+  <data name="Study_Lesson_Scandinavian_Sub" xml:space="preserve">
+    <value>1.e4 d5</value>
+  </data>
+  <data name="Study_Lesson_Alekhine" xml:space="preserve">
+    <value>Ալյոխինի պաշտպանություն</value>
+  </data>
+  <data name="Study_Lesson_Alekhine_Sub" xml:space="preserve">
+    <value>1.e4 Nf6</value>
+  </data>
+  <data name="Study_Lesson_Pirc" xml:space="preserve">
+    <value>Պիրցի պաշտպանություն</value>
+  </data>
+  <data name="Study_Lesson_Pirc_Sub" xml:space="preserve">
+    <value>1.e4 d6 2.d4 Nf6 3.Nc3 g6</value>
+  </data>
+  <data name="Study_Lesson_Slav" xml:space="preserve">
+    <value>Սլավոնական պաշտպանություն</value>
+  </data>
+  <data name="Study_Lesson_Slav_Sub" xml:space="preserve">
+    <value>1.d4 d5 2.c4 c6</value>
+  </data>
+  <data name="Study_Lesson_London" xml:space="preserve">
+    <value>Լոնդոնյան համակարգ</value>
+  </data>
+  <data name="Study_Lesson_London_Sub" xml:space="preserve">
+    <value>1.d4 և 2.Bf4</value>
+  </data>
+  <data name="Study_Lesson_Dutch" xml:space="preserve">
+    <value>Հոլանդական պաշտպանություն</value>
+  </data>
+  <data name="Study_Lesson_Dutch_Sub" xml:space="preserve">
+    <value>1.d4 f5</value>
+  </data>
+  <data name="Study_Lesson_KingsIndian" xml:space="preserve">
+    <value>Արքայական հնդկական պաշտպանություն</value>
+  </data>
+  <data name="Study_Lesson_KingsIndian_Sub" xml:space="preserve">
+    <value>1.d4 Nf6 2.c4 g6</value>
+  </data>
+  <data name="Study_Lesson_NimzoIndian" xml:space="preserve">
+    <value>Նիմցո-հնդկական պաշտպանություն</value>
+  </data>
+  <data name="Study_Lesson_NimzoIndian_Sub" xml:space="preserve">
+    <value>1.d4 Nf6 2.c4 e6 3.Nc3 Bb4</value>
+  </data>
+  <data name="Study_Lesson_Grunfeld" xml:space="preserve">
+    <value>Գրյունֆելդի պաշտպանություն</value>
+  </data>
+  <data name="Study_Lesson_Grunfeld_Sub" xml:space="preserve">
+    <value>1.d4 Nf6 2.c4 g6 3.Nc3 d5</value>
+  </data>
+  <data name="Study_Lesson_English" xml:space="preserve">
+    <value>Անգլիական սկզբնախաղ</value>
+  </data>
+  <data name="Study_Lesson_English_Sub" xml:space="preserve">
+    <value>1.c4</value>
+  </data>
+  <data name="Study_Lesson_RetiOpening" xml:space="preserve">
+    <value>Ռետիի սկզբնախաղ</value>
+  </data>
+  <data name="Study_Lesson_RetiOpening_Sub" xml:space="preserve">
+    <value>1.Nf3 d5 2.c4</value>
+  </data>
+  <data name="Study_Lesson_KingsIndianAttack" xml:space="preserve">
+    <value>Արքայական հնդկական հարձակում</value>
+  </data>
+  <data name="Study_Lesson_KingsIndianAttack_Sub" xml:space="preserve">
+    <value>Nf3, g3, Bg2, d3, e4</value>
+  </data>
+  <data name="Study_Lesson_Philidor" xml:space="preserve">
+    <value>Ֆիլիդորի պաշտպանություն</value>
+  </data>
+  <data name="Study_Lesson_Philidor_Sub" xml:space="preserve">
+    <value>1.e4 e5 2.Nf3 d6</value>
+  </data>
+  <data name="Study_Lesson_Catalan" xml:space="preserve">
+    <value>Կատալոնական սկզբնախաղ</value>
+  </data>
+  <data name="Study_Lesson_Catalan_Sub" xml:space="preserve">
+    <value>1.d4 Nf6 2.c4 e6 3.g3</value>
+  </data>
+  <data name="Study_Lesson_QueensIndian" xml:space="preserve">
+    <value>Թագուհու հնդկական պաշտպանություն</value>
+  </data>
+  <data name="Study_Lesson_QueensIndian_Sub" xml:space="preserve">
+    <value>1.d4 Nf6 2.c4 e6 3.Nf3 b6</value>
+  </data>
+  <data name="Study_Lesson_Benoni" xml:space="preserve">
+    <value>Ժամանակակից Բենոնի</value>
+  </data>
+  <data name="Study_Lesson_Benoni_Sub" xml:space="preserve">
+    <value>1.d4 Nf6 2.c4 c5 3.d5 e6</value>
+  </data>
+  <data name="Study_Lesson_Benko" xml:space="preserve">
+    <value>Բենկոյի գամբիտ</value>
+  </data>
+  <data name="Study_Lesson_Benko_Sub" xml:space="preserve">
+    <value>1.d4 Nf6 2.c4 c5 3.d5 b5</value>
+  </data>
+  <data name="Study_Lesson_Bird" xml:space="preserve">
+    <value>Բըրդի սկզբնախաղ</value>
+  </data>
+  <data name="Study_Lesson_Bird_Sub" xml:space="preserve">
+    <value>1.f4 · Ֆրոմի գամբիտ</value>
   </data>
   <data name="Study_Lesson_Plan" xml:space="preserve">
     <value>Պլան կազմել</value>
@@ -977,4 +1133,18 @@
   <data name="Lesson_ToList" xml:space="preserve"><value>Դասերի ցանկ</value></data>
   <data name="Lesson_Next" xml:space="preserve"><value>Հաջորդ դաս</value></data>
   <data name="Lesson_NextName" xml:space="preserve"><value>Հաջորդը՝ {0}</value></data>
+  <data name="Test_Title" xml:space="preserve"><value>{0} · թեստ</value></data>
+  <data name="Test_Wrong" xml:space="preserve"><value>Այս անգամ՝ ոչ։ Ամեն առաջադրանքին մեկ փորձ է։</value></data>
+  <data name="Test_Passed" xml:space="preserve"><value>Թեստն անցած է</value></data>
+  <data name="Test_Failed" xml:space="preserve"><value>Դեռ չի անցել</value></data>
+  <data name="Test_Need" xml:space="preserve"><value>Անցնելու համար պետք է {0} ճիշտ պատասխան {1}-ից։</value></data>
+  <data name="Test_Review" xml:space="preserve"><value>կրկնիր դասը</value></data>
+  <data name="Test_Retry" xml:space="preserve"><value>Կրկին</value></data>
+  <data name="Test_NextSection" xml:space="preserve"><value>Հաջորդ բաժինը</value></data>
+  <data name="Study_TestPassed" xml:space="preserve"><value>Անցած է</value></data>
+  <data name="Study_PracticeIn" xml:space="preserve"><value>Վարժվիր {0} աշխարհում</value></data>
+  <data name="Study_PracticeCount" xml:space="preserve"><value>{0} խնդիր · {1} լուծված</value></data>
+  <data name="Study_PracticeLocked" xml:space="preserve"><value>{0} · դեռ փակ է</value></data>
+  <data name="Study_PracticeLockedSub" xml:space="preserve"><value>Կբացվի Տիեզերքում առաջ գնալով</value></data>
+  <data name="Study_WorldLockedInfo" xml:space="preserve"><value>Այս աշխարհը կբացվի, երբ զինվորդ հասնի նրան Տիեզերքում։ Շարունակիր լուծել խնդիրները։</value></data>
 </root>

@@ -63,10 +63,29 @@ public static class StudyCurriculum
 
         new("Openings", PieceType.Knight,
         [
-            new(null,
+            new("OpeningBasics",
             [
-                L("OpeningPrinciples"), L("OpeningTraps"), L("Italian"), L("Spanish"),
-                L("Sicilian"), L("French"), L("CaroKann"), L("QueensGambit"),
+                L("OpeningPrinciples"), L("OpeningTraps"),
+            ]),
+            new("OpenGames",
+            [
+                L("Italian"), L("TwoKnights"), L("Spanish"), L("Scotch"), L("Petrov"), L("Philidor"), L("KingsGambit"), L("Vienna"),
+            ]),
+            new("SemiOpenGames",
+            [
+                L("Sicilian"), L("French"), L("CaroKann"), L("Scandinavian"), L("Alekhine"), L("Pirc"),
+            ]),
+            new("ClosedGames",
+            [
+                L("QueensGambit"), L("Slav"), L("Catalan"), L("London"), L("Dutch"),
+            ]),
+            new("IndianDefenses",
+            [
+                L("KingsIndian"), L("NimzoIndian"), L("QueensIndian"), L("Grunfeld"), L("Benoni"), L("Benko"),
+            ]),
+            new("FlankOpenings",
+            [
+                L("English"), L("RetiOpening"), L("KingsIndianAttack"), L("Bird"),
             ]),
         ], StudyFinalKind.Test),
 

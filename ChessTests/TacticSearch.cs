@@ -60,6 +60,14 @@ internal static class TacticSearch
             .Select(root => root.Move)];
     }
 
+    // Արդյոք տվյալ քայլը ստիպողաբար մատ է տալիս ամենաշատը `moves` քայլում (միայն մեկ արմատ. արագ է)։
+    public static bool IsMatingMove(FenPosition position, MoveInfo move, int moves)
+    {
+        PieceColor side = position.ActiveTurn;
+        return LessonMoves.TryPlay(position.Board, move, position.PreviousMove, out ChessBoard after) &&
+               EveryReplyIsMated(after, ChessRules.Opposite(side), move, moves - 1);
+    }
+
     private static bool CanMate(ChessBoard board, PieceColor side, MoveInfo previous, int moves) =>
         Moves(board, side, previous, underpromotions: false)
             .Any(next => EveryReplyIsMated(next.After, ChessRules.Opposite(side), next.Move, moves - 1));

@@ -1,0 +1,853 @@
+[
+  {
+    "key": "OpeningPrinciples",
+    "summary": { "hy": "Սկզբնախաղի երեք կանոն. գրավիր կենտրոնը, զարգացրու խաղաքարերը, փոխատեղիր արքային։", "en": "Three opening rules: take the centre, develop your pieces, castle your king." },
+    "steps": [
+      {
+        "kind": "show", "line": "", "highlight": ["d4", "e4", "d5", "e5"], "arrows": ["e2-e4", "d2-d4"],
+        "text": { "hy": "Սկզբնախաղն ունի երեք կանոն. գրավիր կենտրոնը, զարգացրու խաղաքարերը, փոխատեղիր։ Կենտրոնի չորս վանդակները (d4, e4, d5, e5) ամենակարևորն են. այնտեղից խաղաքարերը վերահսկում են ամբողջ տախտակը։", "en": "The opening has three rules: take the centre, develop your pieces, castle. The four central squares (d4, e4, d5, e5) matter most: from there pieces control the whole board." }
+      },
+      {
+        "kind": "move", "line": "", "accept": "squares", "goal": ["d4", "e4"],
+        "text": { "hy": "Գրավիր կենտրոնը. կենտրոնական զինվորով քայլիր երկու վանդակ առաջ։", "en": "Take the centre: move a central pawn two squares forward." },
+        "success": { "hy": "Ճիշտ է։ Զինվորը կենտրոնում է և ճանապարհ է բացում փղի ու թագուհու համար։", "en": "Right. The pawn stands in the centre and opens lines for the bishop and the queen." }
+      },
+      {
+        "kind": "move", "line": "e2e4 e7e5", "solution": ["g1f3", "b8c6", "f1c4", "f8c5", "e1g1"],
+        "text": { "hy": "Զարգացրու և փոխատեղիր. 2.Nf3, 3.Bc4 և 4.O-O (արքան երկու վանդակ դեպի g1)։", "en": "Develop and castle: 2.Nf3, 3.Bc4 and 4.O-O (the king goes two squares to g1)." },
+        "success": { "hy": "Չորս քայլում ձին և փիղը խաղի մեջ են, իսկ արքան ապահով է։", "en": "In four moves the knight and bishop are in play and the king is safe." }
+      },
+      {
+        "kind": "quiz", "line": "e2e4 e7e5 d1h5", "arrows": ["b8-c6", "g8-f6"],
+        "text": { "hy": "Սպիտակը երկրորդ քայլով դուրս բերեց թագուհին։ Լա՞վ միտք է։", "en": "White brought the queen out on move two. Is that a good idea?" },
+        "options": [ { "hy": "Այո, թագուհին հարձակվում է", "en": "Yes, the queen attacks" }, { "hy": "Ոչ, սևը կհալածի այն և ժամանակ կշահի", "en": "No, Black will chase it and gain time" } ],
+        "answer": 1,
+        "success": { "hy": "Ճիշտ է։ Սևը զարգանում է ...Nc6 և ...Nf6 քայլերով՝ միաժամանակ հարձակվելով թագուհու վրա։", "en": "Right. Black develops with ...Nc6 and ...Nf6, attacking the queen at the same time." }
+      },
+      {
+        "kind": "quiz", "line": "",
+        "text": { "hy": "Ո՞ր առաջին քայլն է խախտում սկզբնախաղի կանոնները։", "en": "Which first move breaks the opening rules?" },
+        "options": [ { "hy": "1.e4", "en": "1.e4" }, { "hy": "1.Nf3", "en": "1.Nf3" }, { "hy": "1.h4", "en": "1.h4" } ],
+        "answer": 2,
+        "success": { "hy": "1.h4-ը չի պայքարում կենտրոնի համար և չի զարգացնում ոչ մի խաղաքար։", "en": "1.h4 doesn't fight for the centre and develops nothing." }
+      }
+    ]
+  },
+  {
+    "key": "OpeningTraps",
+    "summary": { "hy": "f7 և f2 զինվորները սկզբում պաշտպանված են միայն արքայով։ Մի՛ ընկիր թակարդը և ինքդ օգտվիր հակառակորդի սխալից։", "en": "At the start, the f7 and f2 pawns are guarded only by the king. Don't fall into traps, and punish your opponent's mistakes." },
+    "steps": [
+      {
+        "kind": "move", "line": "f2f3 e7e5 g2g4", "accept": "mate",
+        "text": { "hy": "Դու սևերով ես։ Սպիտակը թուլացրել է արքայի անկյունագիծը։ Տուր «հիմարի մատը»՝ ամենաարագ մատը շախմատում։", "en": "You're Black. White has weakened the king's diagonal. Give the Fool's mate, the fastest mate in chess." },
+        "success": { "hy": "Qh4#։ Երբեք մի թուլացրու արքայի շուրջը f և g զինվորներով։", "en": "Qh4#. Never weaken your king with the f- and g-pawns." }
+      },
+      {
+        "kind": "move", "line": "", "solution": ["e2e4", "e7e5", "f1c4", "b8c6", "d1h5", "g8f6", "h5f7"], "highlight": ["f7"],
+        "text": { "hy": "«Մանկական մատ». 1.e4 e5 2.Bc4 Nc6 3.Qh5 Nf6?? 4.Qxf7#։ Թագուհին և փիղը միասին հարձակվում են f7-ի վրա։", "en": "Scholar's mate: 1.e4 e5 2.Bc4 Nc6 3.Qh5 Nf6?? 4.Qxf7#. The queen and bishop attack f7 together." },
+        "success": { "hy": "Մատ։ f7-ը պաշտպանում էր միայն արքան։", "en": "Mate! Only the king was guarding f7." }
+      },
+      {
+        "kind": "move", "line": "e2e4 e7e5 f1c4 b8c6 d1h5", "solution": ["g7g6", "h5f3", "g8f6"],
+        "text": { "hy": "Հիմա դու սևերով ես, և սպիտակը սպառնում է Qxf7#։ Պաշտպանվիր 3...g6-ով, իսկ 4.Qf3-ից հետո (կրկին f7-ի վրա) փակիր 4...Nf6-ով։", "en": "Now you're Black and White threatens Qxf7#. Defend with 3...g6, and after 4.Qf3 (hitting f7 again) block with 4...Nf6." },
+        "success": { "hy": "Սպառնալիքը չկա, իսկ սևը զարգացել է։ Թագուհին շուտ դուրս բերելը ժամանակի կորուստ էր։", "en": "The threat is gone and Black has developed. Bringing the queen out early just lost time." }
+      },
+      {
+        "kind": "move", "line": "e2e4 e7e5 g1f3 d7d6 f1c4 c8g4 b1c3 g7g6", "solution": ["f3e5", "g4d1", "c4f7", "e8e7", "c3d5"], "arrows": ["g4-d1"],
+        "text": { "hy": "«Լեգալի մատ»։ Ձին կարծես կապված է թագուհուն, բայց զոհիր թագուհին. 5.Nxe5!, եթե 5...Bxd1, ապա 6.Bxf7+ Ke7 7.Nd5#։", "en": "Légal's mate. The knight looks pinned to the queen, but give up the queen: 5.Nxe5! If 5...Bxd1, then 6.Bxf7+ Ke7 7.Nd5#." },
+        "success": { "hy": "Մատ երեք թեթև խաղաքարով։ Թագուհին վերցնելը սևի սխալն էր։", "en": "Mate with three minor pieces. Taking the queen was Black's mistake." }
+      },
+      {
+        "kind": "quiz", "line": "e2e4 e7e5 g1f3 d7d6 f1c4 c8g4 b1c3 g7g6 f3e5",
+        "text": { "hy": "Սպիտակը նոր խաղաց 5.Nxe5։ Ի՞նչ պետք է անի սևը։", "en": "White just played 5.Nxe5. What should Black do?" },
+        "options": [ { "hy": "Վերցնել թագուհին. 5...Bxd1", "en": "Take the queen: 5...Bxd1" }, { "hy": "Վերցնել ձին. 5...dxe5", "en": "Take the knight: 5...dxe5" } ],
+        "answer": 1,
+        "success": { "hy": "5...dxe5 6.Qxg4. սևը կորցնում է միայն զինվոր, իսկ թագուհին վերցնելը մատի էր տանում։", "en": "5...dxe5 6.Qxg4: Black loses just a pawn, while taking the queen led to mate." }
+      }
+    ]
+  },
+  {
+    "key": "Italian",
+    "summary": { "hy": "Իտալական խաղ. 1.e4 e5 2.Nf3 Nc6 3.Bc4։ Փիղը նշան է բռնում f7-ին, իսկ c3 և d4 քայլերով սպիտակը կառուցում է կենտրոն։", "en": "Italian Game: 1.e4 e5 2.Nf3 Nc6 3.Bc4. The bishop aims at f7, and with c3 and d4 White builds a centre." },
+    "steps": [
+      {
+        "kind": "move", "line": "", "solution": ["e2e4", "e7e5", "g1f3", "b8c6", "f1c4"],
+        "text": { "hy": "Խաղա Իտալական խաղը. 1.e4 e5 2.Nf3 Nc6 3.Bc4։", "en": "Play the Italian Game: 1.e4 e5 2.Nf3 Nc6 3.Bc4." },
+        "success": { "hy": "Սա ամենահին սկզբնախաղերից է. այն խաղացել են դեռ 16-րդ դարում։", "en": "This is one of the oldest openings: it was played back in the 16th century." }
+      },
+      {
+        "kind": "show", "line": "e2e4 e7e5 g1f3 b8c6 f1c4", "arrows": ["c4-f7", "f3-e5"], "highlight": ["f7"],
+        "text": { "hy": "Փիղը նշան է բռնում f7-ին՝ ամենաթույլ կետին սև արքայի մոտ, իսկ ձին հարձակվում է e5-ի վրա։ Սևի գլխավոր պատասխաններն են 3...Bc5 (Ջուկո պիանո) և 3...Nf6 (Երկու ձիու պաշտպանություն)։", "en": "The bishop aims at f7, the weakest point near the black king, while the knight attacks e5. Black's main replies are 3...Bc5 (Giuoco Piano) and 3...Nf6 (the Two Knights Defence)." }
+      },
+      {
+        "kind": "move", "line": "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5", "solution": ["c2c3", "g8f6", "d2d4"], "arrows": ["c2-c3", "d2-d4"],
+        "text": { "hy": "Ջուկո պիանո. 3...Bc5։ Նախապատրաստիր կենտրոնը. 4.c3, իսկ 4...Nf6-ից հետո՝ 5.d4։", "en": "Giuoco Piano: 3...Bc5. Prepare the centre: 4.c3, and after 4...Nf6, 5.d4." },
+        "success": { "hy": "c3-ը պաշտպանում է d4-ը, և սպիտակը կառուցում է զինվորային կենտրոն։", "en": "c3 supports d4, and White builds a pawn centre." }
+      },
+      {
+        "kind": "move", "line": "e2e4 e7e5 g1f3 b8c6 f1c4 f8c5", "solution": ["b2b4", "c5b4", "c2c3"],
+        "text": { "hy": "Էվանսի գամբիտ. զոհիր զինվոր՝ 4.b4, իսկ 4...Bxb4-ից հետո 5.c3. սպիտակը շահում է ժամանակ d4-ի համար։", "en": "Evans Gambit: give a pawn with 4.b4, and after 4...Bxb4, 5.c3: White gains time for d4." },
+        "success": { "hy": "Փիղը պետք է նահանջի, իսկ սպիտակը կխաղա d4։ Սա Մորֆիի և Կասպարովի սիրելի զենքն էր։", "en": "The bishop must retreat and White will play d4. A favourite weapon of Morphy and Kasparov." }
+      },
+      {
+        "kind": "quiz", "line": "e2e4 e7e5 g1f3 b8c6 f1c4",
+        "text": { "hy": "Սևի ո՞ր քայլն է կոչվում Երկու ձիու պաշտպանություն։", "en": "Which black move is called the Two Knights Defence?" },
+        "options": [ { "hy": "3...Bc5", "en": "3...Bc5" }, { "hy": "3...Nf6", "en": "3...Nf6" } ],
+        "answer": 1,
+        "success": { "hy": "Ճիշտ է. 3...Nf6-ով երկու ձիերն էլ խաղի մեջ են։ Սա հաջորդ դասն է։", "en": "Right: with 3...Nf6 both knights are in play. That's the next lesson." }
+      }
+    ]
+  },
+  {
+    "key": "TwoKnights",
+    "summary": { "hy": "Երկու ձիու պաշտպանություն. 3...Nf6։ 4.Ng5-ից հետո ճիշտ է 4...d5 և 5...Na5, իսկ 5...Nxd5-ը տանում է «Տապակած լյարդ» գրոհին։", "en": "Two Knights Defence: 3...Nf6. After 4.Ng5 the right path is 4...d5 and 5...Na5, while 5...Nxd5 runs into the Fried Liver Attack." },
+    "steps": [
+      {
+        "kind": "move", "line": "e2e4 e7e5 g1f3 b8c6 f1c4", "solution": ["g8f6"], "arrows": ["f6-e4"],
+        "text": { "hy": "Դու սևերով ես։ Փղի փոխարեն հակահարձակվիր e4-ի վրա. 3...Nf6։", "en": "You're Black. Instead of the bishop, counterattack e4: 3...Nf6." },
+        "success": { "hy": "Սա Երկու ձիու պաշտպանությունն է։ Սևը արագ զարգանում է։", "en": "This is the Two Knights Defence. Black develops fast." }
+      },
+      {
+        "kind": "move", "line": "e2e4 e7e5 g1f3 b8c6 f1c4 g8f6", "solution": ["f3g5", "d7d5", "e4d5"],
+        "text": { "hy": "4.Ng5. ձին և փիղը միասին հարձակվում են f7-ի վրա։ Սևը փակում է 4...d5-ով, վերցրու. 5.exd5։", "en": "4.Ng5: knight and bishop attack f7 together. Black blocks with 4...d5; take: 5.exd5." },
+        "success": { "hy": "Հիմա սևը պետք է ընտրի, թե ինչպես վերցնել d5-ը։", "en": "Now Black must choose how to deal with d5." }
+      },
+      {
+        "kind": "quiz", "line": "e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 f3g5 d7d5 e4d5",
+        "text": { "hy": "Սևի հերթն է։ Ո՞ր քայլն է վտանգավոր։", "en": "Black to move. Which move is risky?" },
+        "options": [ { "hy": "5...Na5", "en": "5...Na5" }, { "hy": "5...Nxd5", "en": "5...Nxd5" } ],
+        "answer": 1,
+        "success": { "hy": "5...Nxd5-ից հետո սպիտակը զոհում է ձին f7-ում, և սև արքան դուրս է գալիս կենտրոն։", "en": "After 5...Nxd5, White sacrifices the knight on f7 and the black king is dragged into the centre." }
+      },
+      {
+        "kind": "move", "line": "e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 f3g5 d7d5 e4d5 f6d5", "solution": ["g5f7", "e8f7", "d1f3", "f7e6", "b1c3"],
+        "text": { "hy": "«Տապակած լյարդ». 6.Nxf7! Kxf7 7.Qf3+ Ke6 8.Nc3։ Սպիտակը հարձակվում է կապված d5 ձիու վրա։", "en": "The Fried Liver: 6.Nxf7! Kxf7 7.Qf3+ Ke6 8.Nc3. White piles up on the pinned knight on d5." },
+        "success": { "hy": "Սև արքան կենտրոնում է, և սպիտակի գրոհը շատ ուժեղ է։", "en": "The black king is stuck in the centre and White's attack is very strong." }
+      },
+      {
+        "kind": "show", "line": "e2e4 e7e5 g1f3 b8c6 f1c4 g8f6 f3g5 d7d5 e4d5 c6a5", "arrows": ["a5-c4"],
+        "text": { "hy": "Ճիշտն է 5...Na5. ձին հարձակվում է փղի վրա։ Սևը զոհում է զինվոր, բայց ստանում է արագ զարգացում և նախաձեռնություն։", "en": "The right move is 5...Na5, hitting the bishop. Black gives a pawn but gets fast development and the initiative." }
+      }
+    ]
+  },
+  {
+    "key": "Spanish",
+    "summary": { "hy": "Իսպանական խաղ. 3.Bb5։ Փիղը ճնշում է e5-ը պաշտպանող ձիուն։ Գլխավոր գիծը՝ 3...a6 4.Ba4 Nf6 5.O-O Be7։", "en": "Spanish Game: 3.Bb5. The bishop puts pressure on the knight that guards e5. Main line: 3...a6 4.Ba4 Nf6 5.O-O Be7." },
+    "steps": [
+      {
+        "kind": "move", "line": "", "solution": ["e2e4", "e7e5", "g1f3", "b8c6", "f1b5"],
+        "text": { "hy": "Խաղա Իսպանական խաղը (Ռուի Լոպես). 1.e4 e5 2.Nf3 Nc6 3.Bb5։", "en": "Play the Spanish Game (Ruy Lopez): 1.e4 e5 2.Nf3 Nc6 3.Bb5." },
+        "success": { "hy": "Սա ամենահայտնի սկզբնախաղերից է, այն խաղում են բոլոր չեմպիոնները։", "en": "One of the most famous openings, played by every world champion." }
+      },
+      {
+        "kind": "show", "line": "e2e4 e7e5 g1f3 b8c6 f1b5", "arrows": ["b5-c6", "c6-e5", "f3-e5"],
+        "text": { "hy": "Փիղը հարձակվում է c6 ձիու վրա, որը պաշտպանում է e5-ը։ Ճնշումը e5-ի վրա երկար է պահպանվում։", "en": "The bishop attacks the c6 knight, which defends e5. The pressure on e5 lasts a long time." }
+      },
+      {
+        "kind": "quiz", "line": "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5c6 d7c6",
+        "text": { "hy": "Սպիտակը փոխանակեց 4.Bxc6 dxc6։ e5-ն այլևս պաշտպանված չէ։ Կարո՞ղ է սպիտակը շահել այն. 5.Nxe5։", "en": "White exchanged 4.Bxc6 dxc6. e5 is no longer defended. Can White win it: 5.Nxe5?" },
+        "options": [ { "hy": "Այո, դա անվճար զինվոր է", "en": "Yes, it's a free pawn" }, { "hy": "Ոչ, 5...Qd4-ը վերադարձնում է այն", "en": "No, 5...Qd4 wins it back" } ],
+        "answer": 1,
+        "success": { "hy": "Ճիշտ է. 5.Nxe5 Qd4!-ով սևը վերադարձնում է զինվորը։ Ահա թե ինչու 3.Bb5-ը դեռ իրական սպառնալիք չէ։", "en": "Right: after 5.Nxe5 Qd4! Black wins the pawn back. That's why 3.Bb5 isn't yet a real threat." }
+      },
+      {
+        "kind": "move", "line": "e2e4 e7e5 g1f3 b8c6 f1b5", "solution": ["a7a6", "b5a4", "g8f6", "e1g1", "f8e7"],
+        "text": { "hy": "Դու սևերով ես։ Խաղա գլխավոր գիծը. 3...a6 4.Ba4 Nf6 5.O-O Be7։", "en": "You're Black. Play the main line: 3...a6 4.Ba4 Nf6 5.O-O Be7." },
+        "success": { "hy": "Մորֆիի պաշտպանությունը. սևը հարցնում է փղին, զարգանում և պատրաստվում փոխատեղմանը։", "en": "The Morphy Defence: Black questions the bishop, develops and gets ready to castle." }
+      },
+      {
+        "kind": "move", "line": "e2e4 e7e5 g1f3 b8c6 f1b5 a7a6 b5a4 g8f6 e1g1 f8e7", "solution": ["f1e1", "b7b5", "a4b3", "d7d6", "c2c3", "e8g8", "h2h3"],
+        "text": { "hy": "Փակ Իսպանական. 6.Re1 b5 7.Bb3 d6 8.c3 O-O 9.h3։ Սպիտակը պատրաստում է d4-ը, իսկ h3-ը թույլ չի տալիս ...Bg4։", "en": "The Closed Spanish: 6.Re1 b5 7.Bb3 d6 8.c3 O-O 9.h3. White prepares d4, and h3 stops ...Bg4." },
+        "success": { "hy": "Սա դասական դիրք է, որը խաղացվել է հազարավոր անգամներ։", "en": "A classical position played thousands of times." }
+      }
+    ]
+  },
+  {
+    "key": "Scotch",
+    "summary": { "hy": "Շոտլանդական խաղ. 3.d4 exd4 4.Nxd4։ Սպիտակը անմիջապես բացում է կենտրոնը և արագ զարգանում։", "en": "Scotch Game: 3.d4 exd4 4.Nxd4. White opens the centre at once and develops quickly." },
+    "steps": [
+      {
+        "kind": "move", "line": "", "solution": ["e2e4", "e7e5", "g1f3", "b8c6", "d2d4", "e5d4", "f3d4"],
+        "text": { "hy": "Բացիր կենտրոնը անմիջապես. 1.e4 e5 2.Nf3 Nc6 3.d4 exd4 4.Nxd4։", "en": "Open the centre at once: 1.e4 e5 2.Nf3 Nc6 3.d4 exd4 4.Nxd4." },
+        "success": { "hy": "Ձին կենտրոնում է, իսկ սպիտակ փղերը ազատ են։", "en": "The knight is centralised and White's bishops are free." }
+      },
+      {
+        "kind": "quiz", "line": "e2e4 e7e5 g1f3 b8c6 d2d4",
+        "text": { "hy": "Ինչո՞ւ է սպիտակը խաղում 3.d4։", "en": "Why does White play 3.d4?" },
+        "options": [ { "hy": "Կենտրոնը բացելու և խաղաքարերի համար տեղ ստանալու համար", "en": "To open the centre and make room for the pieces" }, { "hy": "Արքայի վրա անմիջապես հարձակվելու համար", "en": "To attack the king straight away" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Բաց կենտրոնում ավելի լավ զարգացածն է հաղթում։", "en": "Right. In an open centre the better-developed side wins." }
+      },
+      {
+        "kind": "move", "line": "e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4", "solution": ["g8f6", "d4c6", "b7c6", "e4e5", "d8e7"],
+        "text": { "hy": "Դու սևերով ես։ 4...Nf6-ով հարձակվիր e4-ի վրա։ 5.Nxc6 bxc6 6.e5-ից հետո կապիր զինվորը. 6...Qe7։", "en": "You're Black. Attack e4 with 4...Nf6. After 5.Nxc6 bxc6 6.e5, pin the pawn: 6...Qe7." },
+        "success": { "hy": "Միզեսի տարբերակը. e5 զինվորը կապված է արքային, և սևը կհարձակվի դրա վրա։", "en": "The Mieses Variation: the e5 pawn is pinned to the king and Black will attack it." }
+      },
+      {
+        "kind": "show", "line": "e2e4 e7e5 g1f3 b8c6 d2d4 e5d4 f3d4 f8c5", "arrows": ["c5-d4"],
+        "text": { "hy": "Մյուս գլխավոր պատասխանը 4...Bc5-ն է. փիղը անմիջապես հարձակվում է կենտրոնի ձիու վրա։", "en": "The other main reply is 4...Bc5: the bishop immediately attacks the centralised knight." }
+      }
+    ]
+  },
+  {
+    "key": "Petrov",
+    "summary": { "hy": "Պետրովի պաշտպանություն. 2...Nf6։ Սևը պաշտպանելու փոխարեն հակահարձակվում է e4-ի վրա։ Զինվորը վերցնելուց առաջ՝ 3...d6։", "en": "Petrov Defence: 2...Nf6. Instead of defending, Black counterattacks e4. Before taking the pawn, 3...d6." },
+    "steps": [
+      {
+        "kind": "move", "line": "e2e4 e7e5 g1f3", "solution": ["g8f6"], "arrows": ["f6-e4"],
+        "text": { "hy": "Դու սևերով ես։ e5-ը պաշտպանելու փոխարեն հարձակվիր e4-ի վրա. 2...Nf6։", "en": "You're Black. Instead of defending e5, attack e4: 2...Nf6." },
+        "success": { "hy": "Սա Պետրովի պաշտպանությունն է՝ շատ ամուր սկզբնախաղ։", "en": "This is the Petrov Defence, a very solid opening." }
+      },
+      {
+        "kind": "quiz", "line": "e2e4 e7e5 g1f3 g8f6 f3e5",
+        "text": { "hy": "Սպիտակը վերցրեց e5-ը։ Կարո՞ղ է սևը անմիջապես վերցնել. 3...Nxe4։", "en": "White took on e5. Can Black take straight back: 3...Nxe4?" },
+        "options": [ { "hy": "Այո", "en": "Yes" }, { "hy": "Ոչ, նախ 3...d6", "en": "No, first 3...d6" } ],
+        "answer": 1,
+        "success": { "hy": "3...Nxe4?-ից հետո 4.Qe2! Ձին հարձակման տակ է, իսկ e ուղղահայացը բաց է։", "en": "After 3...Nxe4? comes 4.Qe2! The knight is attacked and the e-file is open." }
+      },
+      {
+        "kind": "move", "line": "e2e4 e7e5 g1f3 g8f6 f3e5", "solution": ["d7d6", "e5f3", "f6e4"],
+        "text": { "hy": "Ճիշտ ձևը. 3...d6 (վանում ենք ձին), 4.Nf3, և միայն հիմա 4...Nxe4։", "en": "The right way: 3...d6 (kicking the knight), 4.Nf3, and only now 4...Nxe4." },
+        "success": { "hy": "Նյութը հավասար է, և սևը ամուր դիրք ունի։", "en": "Material is equal and Black has a solid position." }
+      },
+      {
+        "kind": "move", "line": "e2e4 e7e5 g1f3 g8f6 f3e5 f6e4", "solution": ["d1e2", "e4f6", "e5c6"],
+        "text": { "hy": "Պատժիր սխալը. 4.Qe2!, և եթե 4...Nf6??, ապա 5.Nc6+ բացված շախ է, և թագուհին կորած է։", "en": "Punish the mistake: 4.Qe2!, and if 4...Nf6??, then 5.Nc6+ is a discovered check and the queen is lost." },
+        "success": { "hy": "Բացված շախ. ձին հարձակվում է d8 թագուհու վրա, իսկ սևը պետք է պաշտպանվի շախից։", "en": "Discovered check: the knight attacks the queen on d8 while Black has to deal with the check." }
+      }
+    ]
+  },
+  {
+    "key": "KingsGambit",
+    "summary": { "hy": "Արքայական գամբիտ. 2.f4։ Սպիտակը զոհում է զինվոր՝ կենտրոնի և բաց f ուղղահայացի համար։ Ամենառոմանտիկ սկզբնախաղը։", "en": "King's Gambit: 2.f4. White gives a pawn for the centre and the open f-file. The most romantic opening." },
+    "steps": [
+      {
+        "kind": "move", "line": "", "solution": ["e2e4", "e7e5", "f2f4"],
+        "text": { "hy": "Խաղա Արքայական գամբիտը. 1.e4 e5 2.f4։", "en": "Play the King's Gambit: 1.e4 e5 2.f4." },
+        "success": { "hy": "19-րդ դարում սա ամենատարածված սկզբնախաղն էր։", "en": "In the 19th century this was the most popular opening." }
+      },
+      {
+        "kind": "show", "line": "e2e4 e7e5 f2f4", "arrows": ["f4-e5", "d2-d4", "h1-f1"],
+        "text": { "hy": "Զինվորը շեղում է e5-ը կենտրոնից։ Եթե սևը վերցնի, սպիտակը կխաղա d4, իսկ փոխատեղումից հետո նավակը կաշխատի բաց f ուղղահայացով։", "en": "The pawn lures e5 away from the centre. If Black takes, White plays d4, and after castling the rook works along the open f-file." }
+      },
+      {
+        "kind": "move", "line": "e2e4 e7e5 f2f4 e5f4", "solution": ["g1f3", "g7g5", "h2h4", "g5g4", "f3e5"],
+        "text": { "hy": "Ընդունված գամբիտ։ 3.Nf3 g5 4.h4 g4 5.Ne5 (Կիզերիցկիի գամբիտ). սպիտակը քանդում է սևի զինվորային շղթան։", "en": "The gambit accepted. 3.Nf3 g5 4.h4 g4 5.Ne5 (Kieseritzky Gambit): White breaks up Black's pawn chain." },
+        "success": { "hy": "Ձին կենտրոնում է, իսկ սևի զինվորները թուլացած են։", "en": "The knight is centralised and Black's pawns are weakened." }
+      },
+      {
+        "kind": "quiz", "line": "e2e4 e7e5 f2f4 f8c5", "arrows": ["c5-g1"],
+        "text": { "hy": "Սևը մերժեց գամբիտը. 2...Bc5։ Կարո՞ղ է սպիտակը վերցնել. 3.fxe5։", "en": "Black declined with 2...Bc5. Can White take: 3.fxe5?" },
+        "options": [ { "hy": "Այո, դա անվճար զինվոր է", "en": "Yes, it's a free pawn" }, { "hy": "Ոչ, 3...Qh4+ շատ վտանգավոր է", "en": "No, 3...Qh4+ is very dangerous" } ],
+        "answer": 1,
+        "success": { "hy": "3.fxe5?? Qh4+ 4.g3 Qxe4+, և հաջորդիվ ...Qxh1։ Փիղը c5-ում թույլ չի տալիս սպիտակ արքային փոխատեղվել։", "en": "3.fxe5?? Qh4+ 4.g3 Qxe4+ and then ...Qxh1. The bishop on c5 also stops White from castling." }
+      },
+      {
+        "kind": "move", "line": "e2e4 e7e5 f2f4", "solution": ["d7d5", "e4d5", "e5e4"],
+        "text": { "hy": "Դու սևերով ես։ Հակագամբիտ. 2...d5 3.exd5 e4 (Ֆալկբերի հակագամբիտ)։", "en": "You're Black. Strike back: 2...d5 3.exd5 e4 (Falkbeer Countergambit)." },
+        "success": { "hy": "e4 զինվորը խանգարում է սպիտակին՝ զարգացնել ձին f3-ում։", "en": "The e4 pawn gets in the way of White's knight going to f3." }
+      }
+    ]
+  },
+  {
+    "key": "Vienna",
+    "summary": { "hy": "Վիեննական խաղ. 2.Nc3։ Ձին պաշտպանում է e4-ը և պատրաստում f4-ը՝ «հետաձգված» Արքայական գամբիտ։", "en": "Vienna Game: 2.Nc3. The knight guards e4 and prepares f4, a delayed King's Gambit." },
+    "steps": [
+      {
+        "kind": "move", "line": "", "solution": ["e2e4", "e7e5", "b1c3"],
+        "text": { "hy": "Խաղա Վիեննական խաղը. 1.e4 e5 2.Nc3։", "en": "Play the Vienna Game: 1.e4 e5 2.Nc3." },
+        "success": { "hy": "Ձին զարգացած է և պաշտպանում է e4-ը։", "en": "The knight is developed and guards e4." }
+      },
+      {
+        "kind": "show", "line": "e2e4 e7e5 b1c3", "arrows": ["c3-d5", "c3-e4", "f2-f4"],
+        "text": { "hy": "f ուղղահայացի զինվորը ազատ է. սպիտակը կարող է խաղալ f4, ինչպես Արքայական գամբիտում, բայց արդեն զարգացած ձիով։", "en": "The f-pawn is still free: White can play f4 as in the King's Gambit, but with the knight already developed." }
+      },
+      {
+        "kind": "quiz", "line": "e2e4 e7e5 b1c3 g8f6 f2f4",
+        "text": { "hy": "Վիեննական գամբիտ. 3.f4։ Ինչպե՞ս պետք է պատասխանի սևը։", "en": "The Vienna Gambit: 3.f4. How should Black reply?" },
+        "options": [ { "hy": "3...d5. հարված կենտրոնում", "en": "3...d5, a strike in the centre" }, { "hy": "3...exf4. վերցնել զինվորը", "en": "3...exf4, take the pawn" } ],
+        "answer": 0,
+        "success": { "hy": "3...exf4?-ից հետո 4.e5-ը վանում է ձին։ Գամբիտին լավագույնս պատասխանում են կենտրոնում՝ 3...d5!", "en": "After 3...exf4? 4.e5 kicks the knight. The best answer to a gambit is in the centre: 3...d5!" }
+      },
+      {
+        "kind": "move", "line": "e2e4 e7e5 b1c3 g8f6 f2f4 d7d5", "solution": ["f4e5", "f6e4", "g1f3"],
+        "text": { "hy": "Գլխավոր գիծը. 4.fxe5 Nxe4 5.Nf3։ Սպիտակը ունի տարածություն թագավորական թևում, իսկ սևը՝ ակտիվ ձի կենտրոնում։", "en": "The main line: 4.fxe5 Nxe4 5.Nf3. White has space on the kingside, Black an active knight in the centre." },
+        "success": { "hy": "Սուր, հավասար խաղ։", "en": "A sharp, balanced game." }
+      }
+    ]
+  },
+  {
+    "key": "Sicilian",
+    "summary": { "hy": "Սիցիլիական պաշտպանություն. 1...c5։ Սևը պայքարում է d4-ի համար կողքից և ստանում անհավասարակշիռ, սուր խաղ։", "en": "Sicilian Defence: 1...c5. Black fights for d4 from the side and gets an unbalanced, sharp game." },
+    "steps": [
+      {
+        "kind": "move", "line": "e2e4", "solution": ["c7c5"], "arrows": ["c7-c5"],
+        "text": { "hy": "Դու սևերով ես։ Պատասխանիր 1.e4-ին Սիցիլիականով. 1...c5։", "en": "You're Black. Answer 1.e4 with the Sicilian: 1...c5." },
+        "success": { "hy": "Սա 1.e4-ի ամենատարածված պատասխանն է բարձր մակարդակում։", "en": "This is the most popular answer to 1.e4 at top level." }
+      },
+      {
+        "kind": "show", "line": "e2e4 c7c5", "arrows": ["c5-d4"], "highlight": ["d4"],
+        "text": { "hy": "c5 զինվորը վերահսկում է d4-ը, բայց դիրքը սիմետրիկ չէ։ d4 cxd4-ից հետո սևը կունենա կիսաբաց c ուղղահայաց և մեկ ավելի կենտրոնական զինվոր։", "en": "The c5 pawn controls d4, but the position isn't symmetrical. After d4 cxd4 Black gets the half-open c-file and an extra central pawn." }
+      },
+      {
+        "kind": "move", "line": "e2e4 c7c5", "solution": ["g1f3", "d7d6", "d2d4", "c5d4", "f3d4", "g8f6", "b1c3"],
+        "text": { "hy": "Բաց Սիցիլիական. 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3։", "en": "The Open Sicilian: 2.Nf3 d6 3.d4 cxd4 4.Nxd4 Nf6 5.Nc3." },
+        "success": { "hy": "Սպիտակն ունի զարգացման առավելություն, իսկ սևը՝ կենտրոնական զինվորներ և c ուղղահայաց։", "en": "White leads in development, Black has central pawns and the c-file." }
+      },
+      {
+        "kind": "move", "line": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3", "solution": ["a7a6"], "arrows": ["a7-a6"],
+        "text": { "hy": "Նայդորֆի տարբերակ. 5...a6։ Փոքր քայլ, որը պատրաստում է ...e5 կամ ...b5 և հսկում b5-ը։", "en": "The Najdorf: 5...a6. A small move that prepares ...e5 or ...b5 and covers b5." },
+        "success": { "hy": "Ֆիշերի և Կասպարովի սիրելի տարբերակը։", "en": "The favourite line of Fischer and Kasparov." }
+      },
+      {
+        "kind": "quiz", "line": "e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3 g7g6", "arrows": ["f8-g7"],
+        "text": { "hy": "Սևը խաղաց 5...g6, և փիղը կգնա g7։ Ինչպե՞ս է կոչվում այս տարբերակը։", "en": "Black played 5...g6 and the bishop will go to g7. What is this line called?" },
+        "options": [ { "hy": "Նայդորֆ", "en": "Najdorf" }, { "hy": "Վիշապ", "en": "Dragon" } ],
+        "answer": 1,
+        "success": { "hy": "Վիշապ։ Զինվորները d6, e7, f7, g6 նման են վիշապի համաստեղությանը, իսկ g7-ի փիղը կրակում է ամբողջ անկյունագծով։", "en": "The Dragon. The pawns on d6, e7, f7, g6 resemble the Draco constellation, and the bishop on g7 breathes fire along the diagonal." }
+      }
+    ]
+  },
+  {
+    "key": "French",
+    "summary": { "hy": "Ֆրանսիական պաշտպանություն. 1...e6 և 2...d5։ Ամուր զինվորային շղթա, որը սևը գրոհում է հիմքից՝ ...c5-ով։ Թույլ կողմը c8 փիղն է։", "en": "French Defence: 1...e6 and 2...d5. A solid pawn chain that Black attacks at its base with ...c5. The weak spot is the c8 bishop." },
+    "steps": [
+      {
+        "kind": "move", "line": "e2e4", "solution": ["e7e6", "d2d4", "d7d5"],
+        "text": { "hy": "Դու սևերով ես։ Խաղա Ֆրանսիականը. 1...e6 2.d4 d5։", "en": "You're Black. Play the French: 1...e6 2.d4 d5." },
+        "success": { "hy": "Սևը հարձակվում է e4-ի վրա, իսկ e6-ը պաշտպանում է d5-ը։", "en": "Black attacks e4, and e6 supports d5." }
+      },
+      {
+        "kind": "show", "line": "e2e4 e7e6 d2d4 d7d5", "arrows": ["d5-e4"], "highlight": ["c8"],
+        "text": { "hy": "Սևի կառուցվածքը ամուր է, բայց c8 փիղը փակված է e6 զինվորի հետևում։ Այս փիղը Ֆրանսիականի գլխավոր խնդիրն է։", "en": "Black's structure is solid, but the c8 bishop is shut in behind the e6 pawn. This bishop is the French Defence's main problem." }
+      },
+      {
+        "kind": "quiz", "line": "e2e4 e7e6 d2d4 d7d5 e4e5", "highlight": ["d4", "e5"],
+        "text": { "hy": "Սպիտակը առաջ անցավ. 3.e5։ Որտե՞ղ պետք է սևը հարվածի սպիտակի զինվորային շղթային։", "en": "White pushed 3.e5. Where should Black strike White's pawn chain?" },
+        "options": [ { "hy": "Հիմքին՝ d4-ին (...c5)", "en": "At the base, d4 (...c5)" }, { "hy": "Գլխին՝ e5-ին (...f6)", "en": "At the head, e5 (...f6)" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Շղթան գրոհում են հիմքից. ...c5-ը հարվածում է d4-ին։", "en": "Right. A chain is attacked at its base: ...c5 hits d4." }
+      },
+      {
+        "kind": "move", "line": "e2e4 e7e6 d2d4 d7d5 e4e5", "solution": ["c7c5", "c2c3", "b8c6", "g1f3", "d8b6"],
+        "text": { "hy": "Առաջացման տարբերակ. 3...c5 4.c3 Nc6 5.Nf3 Qb6։ Սևի բոլոր խաղաքարերը ճնշում են d4-ին։", "en": "The Advance Variation: 3...c5 4.c3 Nc6 5.Nf3 Qb6. All Black's pieces press on d4." },
+        "success": { "hy": "Զինվորը, ձին և թագուհին միասին հարձակվում են d4-ի վրա։", "en": "Pawn, knight and queen all attack d4 together." }
+      },
+      {
+        "kind": "show", "line": "e2e4 e7e6 d2d4 d7d5 b1c3 f8b4", "arrows": ["b4-c3", "b4-e1"],
+        "text": { "hy": "Մեկ այլ գլխավոր գիծ. 3.Nc3 Bb4 (Վինաուերի տարբերակ)։ Փիղը կապում է ձին, որը պաշտպանում է e4-ը։", "en": "Another main line: 3.Nc3 Bb4 (Winawer Variation). The bishop pins the knight that guards e4." }
+      }
+    ]
+  },
+  {
+    "key": "CaroKann",
+    "summary": { "hy": "Կարո-Կանն. 1...c6 և 2...d5։ Ֆրանսիականի պես ամուր է, բայց c8 փիղը ազատ է դուրս գալու f5։", "en": "Caro-Kann: 1...c6 and 2...d5. As solid as the French, but the c8 bishop is free to come out to f5." },
+    "steps": [
+      {
+        "kind": "move", "line": "e2e4", "solution": ["c7c6", "d2d4", "d7d5"],
+        "text": { "hy": "Դու սևերով ես։ Խաղա Կարո-Կանն. 1...c6 2.d4 d5։", "en": "You're Black. Play the Caro-Kann: 1...c6 2.d4 d5." },
+        "success": { "hy": "c6 զինվորը պաշտպանում է d5-ը և չի փակում c8 փղին։", "en": "The c6 pawn supports d5 without shutting in the c8 bishop." }
+      },
+      {
+        "kind": "show", "line": "e2e4 c7c6 d2d4 d7d5", "arrows": ["c8-f5", "d5-e4"],
+        "text": { "hy": "Ֆրանսիականի տարբերությունը. e6 զինվոր չկա, և փիղը կարող է դուրս գալ f5 կամ g4։ Այդ պատճառով Կարո-Կանը համարվում է շատ հուսալի։", "en": "Unlike the French there's no pawn on e6, so the bishop can come out to f5 or g4. That's why the Caro-Kann is considered so reliable." }
+      },
+      {
+        "kind": "move", "line": "e2e4 c7c6 d2d4 d7d5 b1c3", "solution": ["d5e4", "c3e4", "c8f5", "e4g3", "f5g6"],
+        "text": { "hy": "Դասական տարբերակ. 3...dxe4 4.Nxe4 Bf5 5.Ng3 Bg6։ Փիղը դուրս եկավ զինվորային շղթայից։", "en": "The Classical Variation: 3...dxe4 4.Nxe4 Bf5 5.Ng3 Bg6. The bishop is outside the pawn chain." },
+        "success": { "hy": "Սևի բոլոր խաղաքարերն ունեն լավ վանդակներ, և դիրքը չունի թուլություններ։", "en": "All Black's pieces have good squares and the position has no weaknesses." }
+      },
+      {
+        "kind": "move", "line": "e2e4 c7c6 d2d4 d7d5 b1c3 d5e4 c3e4 b8d7 d1e2 g8f6", "accept": "mate", "arrows": ["d1-e2"],
+        "text": { "hy": "Թակարդ. 4...Nd7 5.Qe2 Ngf6??։ Սևը մոռացավ, որ e7 զինվորը կապված է։ Տուր մատ մեկ քայլով։", "en": "A trap: 4...Nd7 5.Qe2 Ngf6??. Black forgot that the e7 pawn is pinned. Mate in one." },
+        "success": { "hy": "6.Nd6#։ e7 զինվորը չի կարող վերցնել, որովհետև կապված է e2 թագուհուն։", "en": "6.Nd6#. The e7 pawn can't take because it is pinned by the queen on e2." }
+      }
+    ]
+  },
+  {
+    "key": "Scandinavian",
+    "summary": { "hy": "Սկանդինավյան պաշտպանություն. 1...d5։ Սևը անմիջապես հարվածում է e4-ին։ 2.exd5 Qxd5-ից հետո թագուհին պետք է նահանջի ապահով տեղ (a5)։", "en": "Scandinavian Defence: 1...d5. Black hits e4 straight away. After 2.exd5 Qxd5 the queen must retreat to a safe square (a5)." },
+    "steps": [
+      {
+        "kind": "show", "line": "e2e4 d7d5", "arrows": ["d5-e4"],
+        "text": { "hy": "Սևը անմիջապես հարվածում է e4-ին։ 2.exd5-ից հետո սևը վերցնում է թագուհով և ստիպված է դուրս բերել այն շատ շուտ։", "en": "Black hits e4 at once. After 2.exd5 Black recaptures with the queen and has to bring it out very early." }
+      },
+      {
+        "kind": "quiz", "line": "e2e4 d7d5 e4d5 d8d5",
+        "text": { "hy": "Սև թագուհին d5-ում է։ Ո՞րն է սպիտակի լավագույն միտքը։", "en": "The black queen is on d5. What's White's best idea?" },
+        "options": [ { "hy": "3.Nc3. զարգանալ և հարձակվել թագուհու վրա", "en": "3.Nc3: develop with an attack on the queen" }, { "hy": "3.Qh5", "en": "3.Qh5" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Զարգացում «տեմպով». թագուհին պետք է կրկին քայլի։", "en": "Right. Development with tempo: the queen has to move again." }
+      },
+      {
+        "kind": "move", "line": "e2e4", "solution": ["d7d5", "e4d5", "d8d5", "b1c3", "d5a5"],
+        "text": { "hy": "Դու սևերով ես։ 1...d5 2.exd5 Qxd5 3.Nc3 Qa5։ a5-ում թագուհին ապահով է և կապում է c3 ձիուն։", "en": "You're Black. 1...d5 2.exd5 Qxd5 3.Nc3 Qa5. On a5 the queen is safe and pins the c3 knight." },
+        "success": { "hy": "Հաջորդիվ սևը կզարգացնի ...Nf6, ...Bf5 և ...c6։", "en": "Next Black develops with ...Nf6, ...Bf5 and ...c6." }
+      },
+      {
+        "kind": "move", "line": "e2e4 d7d5 e4d5", "solution": ["g8f6", "d2d4", "f6d5"],
+        "text": { "hy": "Ժամանակակից ձև. նախ 2...Nf6, իսկ 3.d4-ից հետո վերցրու ձիով. 3...Nxd5։ Թագուհին մնում է տանը։", "en": "The modern way: first 2...Nf6, and after 3.d4 take with the knight: 3...Nxd5. The queen stays at home." },
+        "success": { "hy": "Զինվորը հետ է վերցված, և թագուհին ժամանակ չի կորցրել։", "en": "The pawn is back and the queen lost no time." }
+      }
+    ]
+  },
+  {
+    "key": "Alekhine",
+    "summary": { "hy": "Ալյոխինի պաշտպանություն. 1...Nf6։ Սևը հրավիրում է սպիտակ զինվորներին առաջ գալ, ապա հարձակվում դրանց վրա։", "en": "Alekhine's Defence: 1...Nf6. Black invites White's pawns forward, then attacks them." },
+    "steps": [
+      {
+        "kind": "move", "line": "e2e4", "solution": ["g8f6", "e4e5", "f6d5", "d2d4", "d7d6"],
+        "text": { "hy": "Դու սևերով ես։ 1...Nf6 2.e5 Nd5 3.d4 d6։ Ձին հրավիրում է զինվորին առաջ, իսկ ...d6-ը անմիջապես հարվածում է նրան։", "en": "You're Black. 1...Nf6 2.e5 Nd5 3.d4 d6. The knight lures the pawn forward, and ...d6 immediately hits it." },
+        "success": { "hy": "Սա ժամանակակից (հիպերմոդեռն) միտք է. կենտրոնը կարելի է գրոհել, ոչ միայն գրավել։", "en": "A hypermodern idea: you can attack the centre instead of occupying it." }
+      },
+      {
+        "kind": "show", "line": "e2e4 g8f6 e4e5 f6d5 c2c4 d5b6 d2d4 d7d6 f2f4", "highlight": ["c4", "d4", "e5", "f4"],
+        "text": { "hy": "Չորս զինվորի գրոհ. սպիտակը ունի հսկայական կենտրոն։ Այն ուժեղ է, բայց ...dxe5, ...Bf5 և ...Nc6-ով սևը կհարձակվի զինվորների վրա։", "en": "The Four Pawns Attack: White has a huge centre. It's strong, but with ...dxe5, ...Bf5 and ...Nc6 Black will attack the pawns." }
+      },
+      {
+        "kind": "move", "line": "e2e4 g8f6 e4e5 f6d5 d2d4 d7d6", "solution": ["g1f3", "c8g4", "f1e2", "e7e6", "e1g1"],
+        "text": { "hy": "Ժամանակակից տարբերակ. 4.Nf3 Bg4 5.Be2 e6 6.O-O։ Սպիտակը չի շտապում և պարզապես զարգանում է։", "en": "The Modern Variation: 4.Nf3 Bg4 5.Be2 e6 6.O-O. White doesn't overreach and simply develops." },
+        "success": { "hy": "Սպիտակն ունի տարածություն, իսկ սևը՝ ամուր դիրք։", "en": "White has space, Black a solid position." }
+      }
+    ]
+  },
+  {
+    "key": "Pirc",
+    "summary": { "hy": "Պիրցի պաշտպանություն. 1...d6, ...Nf6, ...g6։ Սևը թողնում է կենտրոնը սպիտակին և հետո գրոհում է այն ...e5 կամ ...c5 քայլերով։", "en": "Pirc Defence: 1...d6, ...Nf6, ...g6. Black leaves White the centre and later attacks it with ...e5 or ...c5." },
+    "steps": [
+      {
+        "kind": "move", "line": "e2e4", "solution": ["d7d6", "d2d4", "g8f6", "b1c3", "g7g6"],
+        "text": { "hy": "Դու սևերով ես։ 1...d6 2.d4 Nf6 3.Nc3 g6։", "en": "You're Black. 1...d6 2.d4 Nf6 3.Nc3 g6." },
+        "success": { "hy": "Փիղը կգնա g7, որտեղից կկրակի կենտրոնի վրա։", "en": "The bishop will go to g7 and fire at the centre." }
+      },
+      {
+        "kind": "show", "line": "e2e4 d7d6 d2d4 g8f6 b1c3 g7g6", "arrows": ["f8-g7"], "highlight": ["d4", "e4"],
+        "text": { "hy": "Սևը համաձայնում է, որ սպիտակը ունենա կենտրոն, բայց պատրաստվում է գրոհել այն կողքերից։ 1...g6-ով սկսելը կոչվում է Ժամանակակից պաշտպանություն։", "en": "Black lets White have the centre but plans to attack it from the flanks. Starting with 1...g6 is called the Modern Defence." }
+      },
+      {
+        "kind": "move", "line": "e2e4 d7d6 d2d4 g8f6 b1c3 g7g6", "solution": ["f2f4", "f8g7", "g1f3", "e8g8", "f1d3"],
+        "text": { "hy": "Ավստրիական գրոհ. 4.f4 Bg7 5.Nf3 O-O 6.Bd3։ Սպիտակը կառուցում է հզոր կենտրոն և պատրաստում e5։", "en": "The Austrian Attack: 4.f4 Bg7 5.Nf3 O-O 6.Bd3. White builds a mighty centre and prepares e5." },
+        "success": { "hy": "Սպիտակի ամենասուր փորձը Պիրցի դեմ։", "en": "White's sharpest try against the Pirc." }
+      },
+      {
+        "kind": "quiz", "line": "e2e4 d7d6 d2d4 g8f6 b1c3 g7g6 f2f4 f8g7 g1f3 e8g8 f1d3",
+        "text": { "hy": "Սևի հերթն է։ Ինչպե՞ս պետք է սևը պայքարի կենտրոնի համար։", "en": "Black to move. How should Black fight for the centre?" },
+        "options": [ { "hy": "...c5 կամ ...e5 հարվածներով", "en": "With the ...c5 or ...e5 breaks" }, { "hy": "...h5-ով", "en": "With ...h5" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Օրինակ՝ 6...Na6 և ...c5. առանց զինվորային հարվածի սևը կխեղդվի։", "en": "Right. For example 6...Na6 and ...c5: without a pawn break Black would be squeezed." }
+      }
+    ]
+  },
+  {
+    "key": "QueensGambit",
+    "summary": { "hy": "Թագուհու գամբիտ. 1.d4 d5 2.c4։ Իրական գամբիտ չէ. զինվորը հեշտությամբ վերադառնում է։ Սևը կարող է մերժել (2...e6) կամ ընդունել (2...dxc4)։", "en": "Queen's Gambit: 1.d4 d5 2.c4. Not a real gambit: the pawn comes back easily. Black can decline (2...e6) or accept (2...dxc4)." },
+    "steps": [
+      {
+        "kind": "move", "line": "", "solution": ["d2d4", "d7d5", "c2c4"],
+        "text": { "hy": "Խաղա Թագուհու գամբիտը. 1.d4 d5 2.c4։", "en": "Play the Queen's Gambit: 1.d4 d5 2.c4." },
+        "success": { "hy": "c4-ը հարձակվում է d5-ի վրա՝ սևի կենտրոնական զինվորի։", "en": "c4 attacks d5, Black's central pawn." }
+      },
+      {
+        "kind": "show", "line": "d2d4 d7d5 c2c4", "arrows": ["c4-d5", "e2-e3", "f1-c4"],
+        "text": { "hy": "Եթե սևը վերցնի 2...dxc4, սպիտակը կխաղա e3 և Bxc4՝ հետ վերցնելով զինվորը։ Իսկ c զինվորը փոխանակում է իրեն d5-ի հետ՝ սպիտակին տալով կենտրոն։", "en": "If Black takes 2...dxc4, White plays e3 and Bxc4 to win the pawn back. Meanwhile the c-pawn trades itself for d5, giving White the centre." }
+      },
+      {
+        "kind": "move", "line": "d2d4 d7d5 c2c4", "solution": ["e7e6", "b1c3", "g8f6", "c1g5", "f8e7"],
+        "text": { "hy": "Դու սևերով ես։ Մերժված գամբիտ. 2...e6 3.Nc3 Nf6 4.Bg5 Be7։", "en": "You're Black. The Queen's Gambit Declined: 2...e6 3.Nc3 Nf6 4.Bg5 Be7." },
+        "success": { "hy": "Սևը ամուր պահում է d5-ը և վերացնում է կապը։", "en": "Black holds d5 firmly and breaks the pin." }
+      },
+      {
+        "kind": "move", "line": "d2d4 d7d5 c2c4 e7e6 b1c3 g8f6 c1g5 b8d7 c4d5 e6d5 c3d5", "solution": ["f6d5", "g5d8", "f8b4", "d1d2", "b4d2", "e1d2", "e8d8"],
+        "text": { "hy": "«Փղի թակարդ»։ Սպիտակը կարծեց, որ f6 ձին կապված է, և վերցրեց 6.Nxd5?։ Վերցրու. 6...Nxd5! 7.Bxd8 Bb4+ 8.Qd2 Bxd2+ 9.Kxd2 Kxd8։", "en": "The Elephant Trap. White thought the f6 knight was pinned and took 6.Nxd5?. Take back: 6...Nxd5! 7.Bxd8 Bb4+ 8.Qd2 Bxd2+ 9.Kxd2 Kxd8." },
+        "success": { "hy": "Սևը շահեց ամբողջ թեթև խաղաքար։ Կապը կեղծ էր։", "en": "Black has won a whole piece. The pin was an illusion." }
+      },
+      {
+        "kind": "move", "line": "d2d4 d7d5 c2c4 d5c4 e2e3 b7b5", "solution": ["a2a4", "c7c6", "a4b5", "c6b5", "d1f3"],
+        "text": { "hy": "Ընդունված գամբիտ. սևը փորձում է պահել զինվորը 3...b5-ով։ Պատժիր. 4.a4 c6 5.axb5 cxb5 6.Qf3, և a8 նավակը պաշտպանություն չունի։", "en": "Gambit accepted: Black tries to keep the pawn with 3...b5. Punish it: 4.a4 c6 5.axb5 cxb5 6.Qf3, and the a8 rook can't be defended." },
+        "success": { "hy": "Թագուհին հարձակվում է a8-ի վրա երկար անկյունագծով։ Զինվորը պահելու փորձը նյութ է կորցնում։", "en": "The queen hits a8 along the long diagonal. Trying to keep the pawn costs material." }
+      }
+    ]
+  },
+  {
+    "key": "Slav",
+    "summary": { "hy": "Սլավոնական պաշտպանություն. 2...c6։ Սևը պաշտպանում է d5-ը և չի փակում c8 փղին։", "en": "Slav Defence: 2...c6. Black supports d5 without shutting in the c8 bishop." },
+    "steps": [
+      {
+        "kind": "move", "line": "d2d4 d7d5 c2c4", "solution": ["c7c6", "g1f3", "g8f6", "b1c3", "d5c4"],
+        "text": { "hy": "Դու սևերով ես։ 2...c6 3.Nf3 Nf6 4.Nc3 dxc4։", "en": "You're Black. 2...c6 3.Nf3 Nf6 4.Nc3 dxc4." },
+        "success": { "hy": "Հիմա սևը վերցրեց զինվորը և սպառնում է պահել այն ...b5-ով։", "en": "Now Black has taken the pawn and threatens to keep it with ...b5." }
+      },
+      {
+        "kind": "show", "line": "d2d4 d7d5 c2c4 c7c6", "arrows": ["c6-d5", "c8-f5"],
+        "text": { "hy": "Մերժված գամբիտում (...e6) c8 փիղը փակված է, իսկ այստեղ ազատ է դուրս գալ f5 կամ g4։", "en": "In the Declined (...e6) the c8 bishop is shut in; here it is free to come out to f5 or g4." }
+      },
+      {
+        "kind": "quiz", "line": "d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 d5c4",
+        "text": { "hy": "Ինչո՞ւ է սպիտակը այստեղ խաղում 5.a4։", "en": "Why does White play 5.a4 here?" },
+        "options": [ { "hy": "Կանխելու ...b5-ը, որը կպահեր զինվորը", "en": "To stop ...b5, which would keep the pawn" }, { "hy": "Նավակի վրա հարձակվելու համար", "en": "To attack the rook" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Առանց ...b5-ի c4 զինվորը կընկնի։", "en": "Right. Without ...b5 the c4 pawn will fall." }
+      },
+      {
+        "kind": "move", "line": "d2d4 d7d5 c2c4 c7c6 g1f3 g8f6 b1c3 d5c4", "solution": ["a2a4", "c8f5", "e2e3", "e7e6", "f1c4"],
+        "text": { "hy": "5.a4 Bf5 6.e3 e6 7.Bxc4։ Սպիտակը վերադարձրեց զինվորը, իսկ սևի փիղը ակտիվ է։", "en": "5.a4 Bf5 6.e3 e6 7.Bxc4. White has won the pawn back, and Black's bishop is active." },
+        "success": { "hy": "Հավասար, դասական դիրք։", "en": "A balanced, classical position." }
+      }
+    ]
+  },
+  {
+    "key": "London",
+    "summary": { "hy": "Լոնդոնյան համակարգ. d4, Bf4, e3, Nf3, c3։ Նույն կառուցվածքը գրեթե ամեն պատասխանի դեմ։ Փիղը դուրս է բերվում e3-ից առաջ։", "en": "London System: d4, Bf4, e3, Nf3, c3. The same setup against almost anything. The bishop comes out before e3." },
+    "steps": [
+      {
+        "kind": "move", "line": "", "solution": ["d2d4", "d7d5", "c1f4", "g8f6", "e2e3", "e7e6", "g1f3"],
+        "text": { "hy": "Խաղա Լոնդոնյան համակարգը. 1.d4 d5 2.Bf4 Nf6 3.e3 e6 4.Nf3։", "en": "Play the London System: 1.d4 d5 2.Bf4 Nf6 3.e3 e6 4.Nf3." },
+        "success": { "hy": "Պարզ և ամուր կառուցվածք։", "en": "A simple, solid setup." }
+      },
+      {
+        "kind": "quiz", "line": "d2d4 d7d5 c1f4",
+        "text": { "hy": "Ինչո՞ւ է փիղը դուրս գալիս f4 e3 քայլից առաջ։", "en": "Why does the bishop go to f4 before e3?" },
+        "options": [ { "hy": "Որ չփակվի e3 զինվորի հետևում", "en": "So it isn't shut in behind the e3 pawn" }, { "hy": "h7-ի վրա հարձակվելու համար", "en": "To attack h7" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ e3-ից հետո c1 փիղը այլևս չէր կարողանա դուրս գալ։", "en": "Right. After e3 the c1 bishop could no longer get out." }
+      },
+      {
+        "kind": "show", "line": "d2d4 d7d5 c1f4 g8f6 e2e3 e7e6 g1f3 c7c5 c2c3 b8c6 b1d2 f8d6 f1d3", "highlight": ["c3", "d4", "e3"], "arrows": ["f4-d6"],
+        "text": { "hy": "Ամբողջական կառուցվածքը. c3, d4, e3 զինվորների «եռանկյունի», փիղը f4-ում՝ շղթայից դուրս, ձիերը f3 և d2։ Սպիտակը հաճախ ձին տանում է e5 և գրոհում թագավորական թևում։", "en": "The full setup: a c3–d4–e3 pawn triangle, the bishop on f4 outside the chain, knights on f3 and d2. White often puts a knight on e5 and attacks on the kingside." }
+      },
+      {
+        "kind": "move", "line": "d2d4 g8f6", "solution": ["c1f4", "g7g6", "e2e3", "f8g7", "g1f3"],
+        "text": { "hy": "Նույն կառուցվածքը 1...Nf6-ի դեմ. 2.Bf4 g6 3.e3 Bg7 4.Nf3։", "en": "The same setup against 1...Nf6: 2.Bf4 g6 3.e3 Bg7 4.Nf3." },
+        "success": { "hy": "Համակարգի ուժը. անգիր անելու քիչ տեսություն կա։", "en": "The system's strength: little theory to memorise." }
+      }
+    ]
+  },
+  {
+    "key": "Dutch",
+    "summary": { "hy": "Հոլանդական պաշտպանություն. 1...f5։ Սևը վերահսկում է e4-ը և պատրաստվում գրոհի, բայց թուլացնում է e8–h5 անկյունագիծը։", "en": "Dutch Defence: 1...f5. Black controls e4 and prepares an attack, but weakens the e8–h5 diagonal." },
+    "steps": [
+      {
+        "kind": "move", "line": "d2d4", "solution": ["f7f5", "g2g3", "g8f6", "f1g2", "e7e6"],
+        "text": { "hy": "Դու սևերով ես։ 1...f5 2.g3 Nf6 3.Bg2 e6։", "en": "You're Black. 1...f5 2.g3 Nf6 3.Bg2 e6." },
+        "success": { "hy": "Սևը վերահսկում է e4-ը և պատրաստում ...Be7 և ...O-O։", "en": "Black controls e4 and prepares ...Be7 and ...O-O." }
+      },
+      {
+        "kind": "quiz", "line": "d2d4 f7f5", "arrows": ["f5-e4"],
+        "text": { "hy": "1...f5-ը պայքարում է e4-ի համար։ Ո՞ր անկյունագիծն է այն թուլացնում։", "en": "1...f5 fights for e4. Which diagonal does it weaken?" },
+        "options": [ { "hy": "e8–h5", "en": "e8–h5" }, { "hy": "a8–h1", "en": "a8–h1" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ f7 զինվորն այլևս չի փակում e8–h5 անկյունագիծը, և արքան կարող է շախ ստանալ h5-ից։", "en": "Right. The f7 pawn no longer blocks the e8–h5 diagonal, so the king can be checked from h5." }
+      },
+      {
+        "kind": "move", "line": "d2d4 f7f5 c1g5 h7h6 g5h4 g7g5 h4g3 f5f4 e2e3 h6h5 f1d3 h8h6", "solution": ["d1h5", "h6h5", "d3g6"], "highlight": ["f7"],
+        "text": { "hy": "Սևը շատ զինվորներ առաջ տարավ, և e8–h5 անկյունագիծը բաց է։ Զոհիր թագուհին. 7.Qxh5+! Rxh5 8.Bg6#։", "en": "Black pushed too many pawns and the e8–h5 diagonal is open. Sacrifice the queen: 7.Qxh5+! Rxh5 8.Bg6#." },
+        "success": { "hy": "Մատ։ Փիղը g6-ում շախ է տալիս բաց անկյունագծով, և արքան փախչելու տեղ չունի։", "en": "Mate! The bishop on g6 checks along the open diagonal and the king has nowhere to go." }
+      }
+    ]
+  },
+  {
+    "key": "KingsIndian",
+    "summary": { "hy": "Արքայական հնդկական պաշտպանություն. ...Nf6, ...g6, ...Bg7, ...d6, ...O-O։ Սևը տալիս է կենտրոնը և հետո հարվածում է ...e5-ով, իսկ գրոհը թագավորական թևում է։", "en": "King's Indian Defence: ...Nf6, ...g6, ...Bg7, ...d6, ...O-O. Black concedes the centre, then strikes with ...e5 and attacks on the kingside." },
+    "steps": [
+      {
+        "kind": "move", "line": "d2d4", "solution": ["g8f6", "c2c4", "g7g6", "b1c3", "f8g7", "e2e4", "d7d6", "g1f3", "e8g8"],
+        "text": { "hy": "Դու սևերով ես։ 1...Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O։", "en": "You're Black. 1...Nf6 2.c4 g6 3.Nc3 Bg7 4.e4 d6 5.Nf3 O-O." },
+        "success": { "hy": "Սևի արքան ապահով է, իսկ g7 փիղը նշան է բռնում կենտրոնին։", "en": "Black's king is safe and the g7 bishop aims at the centre." }
+      },
+      {
+        "kind": "show", "line": "d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8", "highlight": ["c4", "d4", "e4"], "arrows": ["g7-d4", "e7-e5"],
+        "text": { "hy": "Սպիտակն ունի մեծ կենտրոն, բայց սևը պատրաստ է հարվածել նրան ...e5 կամ ...c5 քայլերով։ Սա Ֆիշերի և Կասպարովի սիրելի պաշտպանությունն էր։", "en": "White has a big centre, but Black is ready to strike it with ...e5 or ...c5. This was a favourite of Fischer and Kasparov." }
+      },
+      {
+        "kind": "move", "line": "d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 e7e5 e1g1 b8c6 d4d5", "solution": ["c6e7", "f3e1", "f6d7", "e1d3", "f7f5"],
+        "text": { "hy": "Կենտրոնը փակ է։ Սևը նախապատրաստում է ...f5. 8...Ne7 9.Ne1 Nd7 10.Nd3 f5։", "en": "The centre is closed. Black prepares ...f5: 8...Ne7 9.Ne1 Nd7 10.Nd3 f5." },
+        "success": { "hy": "Սա «Մար դել Պլատա» տարբերակն է, որտեղ սևը գրոհում է արքայի վրա։", "en": "This is the Mar del Plata, where Black storms the king." }
+      },
+      {
+        "kind": "quiz", "line": "d2d4 g8f6 c2c4 g7g6 b1c3 f8g7 e2e4 d7d6 g1f3 e8g8 f1e2 e7e5 e1g1 b8c6 d4d5 c6e7 f3e1 f6d7 e1d3 f7f5",
+        "text": { "hy": "Կենտրոնը փակ է։ Որտե՞ղ է գրոհելու սևը։", "en": "The centre is closed. Where will Black attack?" },
+        "options": [ { "hy": "Թագավորական թևում (...f4, ...g5)", "en": "On the kingside (...f4, ...g5)" }, { "hy": "Թագուհու թևում", "en": "On the queenside" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Սպիտակը գրոհում է թագուհու թևում (c5), իսկ սևը՝ արքայի վրա։ Մրցավազք է։", "en": "Right. White attacks on the queenside (c5), Black goes for the king. It's a race." }
+      }
+    ]
+  },
+  {
+    "key": "NimzoIndian",
+    "summary": { "hy": "Նիմցո-հնդկական պաշտպանություն. 3...Bb4։ Փիղը կապում է c3 ձիուն, որը պետք է պաշտպաներ e4-ը։ Սևը պատրաստ է փոխանակել փիղը ձիու հետ։", "en": "Nimzo-Indian Defence: 3...Bb4. The bishop pins the c3 knight, which should support e4. Black is ready to give the bishop for the knight." },
+    "steps": [
+      {
+        "kind": "move", "line": "d2d4", "solution": ["g8f6", "c2c4", "e7e6", "b1c3", "f8b4"],
+        "text": { "hy": "Դու սևերով ես։ 1...Nf6 2.c4 e6 3.Nc3 Bb4։", "en": "You're Black. 1...Nf6 2.c4 e6 3.Nc3 Bb4." },
+        "success": { "hy": "Սա ամենահարգված պաշտպանություններից է 1.d4-ի դեմ։", "en": "One of the most respected defences against 1.d4." }
+      },
+      {
+        "kind": "show", "line": "d2d4 g8f6 c2c4 e7e6 b1c3 f8b4", "arrows": ["b4-c3", "c3-e4", "f6-e4"],
+        "text": { "hy": "Կապը թույլ չի տալիս սպիտակին հեշտությամբ խաղալ e4։ Եթե սևը վերցնի ...Bxc3, սպիտակ զինվորները կարող են կրկնակի դառնալ։", "en": "The pin stops White from easily playing e4. If Black takes ...Bxc3, White's pawns may be doubled." }
+      },
+      {
+        "kind": "quiz", "line": "d2d4 g8f6 c2c4 e7e6 b1c3 f8b4 d1c2",
+        "text": { "hy": "Ինչո՞ւ է սպիտակը խաղում 4.Qc2։", "en": "Why does White play 4.Qc2?" },
+        "options": [ { "hy": "...Bxc3-ից հետո թագուհով վերցնելու համար, առանց կրկնակի զինվորների", "en": "To recapture with the queen after ...Bxc3, avoiding doubled pawns" }, { "hy": "h7-ի վրա հարձակվելու համար", "en": "To attack h7" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Դասական տարբերակում սպիտակը պահպանում է զինվորային կառուցվածքը և ստանում երկու փիղ։", "en": "Right. In the Classical Variation White keeps a healthy structure and gets the bishop pair." }
+      },
+      {
+        "kind": "move", "line": "d2d4 g8f6 c2c4 e7e6 b1c3 f8b4", "solution": ["d1c2", "e8g8", "a2a3", "b4c3", "c2c3"],
+        "text": { "hy": "Դասական տարբերակ. 4.Qc2 O-O 5.a3 Bxc3+ 6.Qxc3։", "en": "The Classical Variation: 4.Qc2 O-O 5.a3 Bxc3+ 6.Qxc3." },
+        "success": { "hy": "Սպիտակն ունի երկու փիղ, իսկ սևը՝ զարգացման առավելություն։", "en": "White has the bishop pair, Black a lead in development." }
+      }
+    ]
+  },
+  {
+    "key": "Grunfeld",
+    "summary": { "hy": "Գրյունֆելդի պաշտպանություն. 3...d5։ Սևը թույլ է տալիս սպիտակին կառուցել մեծ կենտրոն, ապա գրոհում է այն g7 փղով և ...c5-ով։", "en": "Grünfeld Defence: 3...d5. Black lets White build a big centre, then attacks it with the g7 bishop and ...c5." },
+    "steps": [
+      {
+        "kind": "move", "line": "d2d4", "solution": ["g8f6", "c2c4", "g7g6", "b1c3", "d7d5"],
+        "text": { "hy": "Դու սևերով ես։ 1...Nf6 2.c4 g6 3.Nc3 d5։", "en": "You're Black. 1...Nf6 2.c4 g6 3.Nc3 d5." },
+        "success": { "hy": "Սևը անմիջապես հարվածում է կենտրոնին։", "en": "Black strikes at the centre at once." }
+      },
+      {
+        "kind": "move", "line": "d2d4 g8f6 c2c4 g7g6 b1c3 d7d5", "solution": ["c4d5", "f6d5", "e2e4", "d5c3", "b2c3", "f8g7", "g1f3"],
+        "text": { "hy": "Փոխանակման տարբերակ. 4.cxd5 Nxd5 5.e4 Nxc3 6.bxc3 Bg7 7.Nf3։", "en": "The Exchange Variation: 4.cxd5 Nxd5 5.e4 Nxc3 6.bxc3 Bg7 7.Nf3." },
+        "success": { "hy": "Սպիտակն ունի հզոր զինվորային կենտրոն։", "en": "White has a powerful pawn centre." }
+      },
+      {
+        "kind": "show", "line": "d2d4 g8f6 c2c4 g7g6 b1c3 d7d5 c4d5 f6d5 e2e4 d5c3 b2c3 f8g7 g1f3", "arrows": ["g7-d4", "c7-c5"], "highlight": ["d4"],
+        "text": { "hy": "Սևի պլանը. g7 փիղը, ...c5 զինվորը և ...Nc6 ձին միասին ճնշում են d4-ին։ Կենտրոնը մեծ է, բայց կարող է դառնալ թիրախ։", "en": "Black's plan: the g7 bishop, the ...c5 pawn and a knight on c6 all press on d4. The centre is big but can become a target." }
+      },
+      {
+        "kind": "quiz", "line": "d2d4 g8f6 c2c4 g7g6 b1c3 d7d5 c4d5 f6d5 e2e4 d5c3 b2c3 f8g7 g1f3",
+        "text": { "hy": "Ո՞ր զինվորային քայլով է սևը հարվածում d4-ին։", "en": "Which pawn move does Black use to hit d4?" },
+        "options": [ { "hy": "...c5", "en": "...c5" }, { "hy": "...a5", "en": "...a5" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ ...c5-ը Գրյունֆելդի գլխավոր զենքն է։", "en": "Right. ...c5 is the Grünfeld's main weapon." }
+      }
+    ]
+  },
+  {
+    "key": "English",
+    "summary": { "hy": "Անգլիական սկզբնախաղ. 1.c4։ Սպիտակը վերահսկում է d5-ը կողքից, իսկ փիղը գնում է g2։ Նման է «շրջված» Սիցիլիականի։", "en": "English Opening: 1.c4. White controls d5 from the side and puts the bishop on g2. Like a Sicilian with colours reversed." },
+    "steps": [
+      {
+        "kind": "quiz", "line": "c2c4", "arrows": ["c4-d5"],
+        "text": { "hy": "1.c4-ը հիշեցնում է սևի պաշտպանություններից մեկը։ Ո՞րը։", "en": "1.c4 is like one of Black's defences. Which one?" },
+        "options": [ { "hy": "Սիցիլիականը՝ շրջված գույներով", "en": "The Sicilian with colours reversed" }, { "hy": "Ֆրանսիականը", "en": "The French" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Ինչպես 1...c5-ը, 1.c4-ը պայքարում է կենտրոնի համար կողքից և մեկ քայլ ավել ունի։", "en": "Right. Like 1...c5, 1.c4 fights for the centre from the side, with an extra move." }
+      },
+      {
+        "kind": "move", "line": "", "solution": ["c2c4", "e7e5", "b1c3", "g8f6", "g2g3"],
+        "text": { "hy": "Խաղա Անգլիականը. 1.c4 e5 2.Nc3 Nf6 3.g3։", "en": "Play the English: 1.c4 e5 2.Nc3 Nf6 3.g3." },
+        "success": { "hy": "Փիղը կգնա g2 և կկրակի երկար անկյունագծով։", "en": "The bishop will go to g2 and fire along the long diagonal." }
+      },
+      {
+        "kind": "move", "line": "c2c4 e7e5 b1c3 g8f6 g2g3 d7d5 c4d5 f6d5", "solution": ["f1g2", "d5b6", "g1f3", "b8c6", "e1g1"],
+        "text": { "hy": "Սևը խաղաց ...d5, ինչպես Սիցիլիականի դեմ։ 5.Bg2 Nb6 6.Nf3 Nc6 7.O-O։", "en": "Black played ...d5, like against a Sicilian. 5.Bg2 Nb6 6.Nf3 Nc6 7.O-O." },
+        "success": { "hy": "g2 փիղը ճնշում է կենտրոնին և թագուհու թևին։", "en": "The g2 bishop presses on the centre and the queenside." }
+      }
+    ]
+  },
+  {
+    "key": "RetiOpening",
+    "summary": { "hy": "Ռետիի սկզբնախաղ. 1.Nf3 և 2.c4։ Սպիտակը գրոհում է կենտրոնը կողքերից, այն անմիջապես չգրավելով։", "en": "Réti Opening: 1.Nf3 and 2.c4. White attacks the centre from the flanks instead of occupying it at once." },
+    "steps": [
+      {
+        "kind": "move", "line": "", "solution": ["g1f3", "d7d5", "c2c4"],
+        "text": { "hy": "Խաղա Ռետին. 1.Nf3 d5 2.c4։", "en": "Play the Réti: 1.Nf3 d5 2.c4." },
+        "success": { "hy": "c4-ը հարվածում է d5-ին, իսկ սպիտակ զինվորները դեռ կենտրոնում չեն։", "en": "c4 hits d5 while White's pawns still keep out of the centre." }
+      },
+      {
+        "kind": "quiz", "line": "g1f3",
+        "text": { "hy": "Ինչո՞վ է ճկուն 1.Nf3-ը։", "en": "What makes 1.Nf3 flexible?" },
+        "options": [ { "hy": "Կարող է հետո դառնալ բազմաթիվ սկզբնախաղեր (d4, c4 կամ e4)", "en": "It can later turn into many openings (d4, c4 or e4)" }, { "hy": "Պատրաստում է Ng5 և մատ", "en": "It prepares Ng5 and mate" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Ձին զարգացած է, իսկ սպիտակը դեռ չի բացել իր պլանը։", "en": "Right. The knight is developed and White hasn't shown a plan yet." }
+      },
+      {
+        "kind": "move", "line": "g1f3 d7d5 c2c4 e7e6", "solution": ["g2g3", "g8f6", "f1g2", "f8e7", "e1g1"],
+        "text": { "hy": "Ֆիանկետո և փոխատեղում. 3.g3 Nf6 4.Bg2 Be7 5.O-O։", "en": "Fianchetto and castle: 3.g3 Nf6 4.Bg2 Be7 5.O-O." },
+        "success": { "hy": "g2 փիղը և c4 զինվորը միասին ճնշում են d5-ին։", "en": "The g2 bishop and the c4 pawn press on d5 together." }
+      }
+    ]
+  },
+  {
+    "key": "KingsIndianAttack",
+    "summary": { "hy": "Արքայական հնդկական հարձակում. Nf3, g3, Bg2, O-O, d3, Nbd2, e4։ Համակարգ, որը խաղում են գրեթե ամեն պատասխանի դեմ, իսկ հետո՝ e5 և գրոհ արքայի վրա։", "en": "King's Indian Attack: Nf3, g3, Bg2, O-O, d3, Nbd2, e4. A system played against almost anything, followed by e5 and a kingside attack." },
+    "steps": [
+      {
+        "kind": "move", "line": "", "solution": ["g1f3", "d7d5", "g2g3", "g8f6", "f1g2", "e7e6", "e1g1", "f8e7", "d2d3", "e8g8", "b1d2", "c7c5", "e2e4"],
+        "text": { "hy": "Կառուցիր համակարգը. 1.Nf3, 2.g3, 3.Bg2, 4.O-O, 5.d3, 6.Nbd2, 7.e4։", "en": "Build the system: 1.Nf3, 2.g3, 3.Bg2, 4.O-O, 5.d3, 6.Nbd2, 7.e4." },
+        "success": { "hy": "Սա Արքայական հնդկական պաշտպանությունն է՝ շրջված գույներով և մեկ ավել քայլով։", "en": "This is the King's Indian Defence with colours reversed and an extra move." }
+      },
+      {
+        "kind": "show", "line": "g1f3 d7d5 g2g3 g8f6 f1g2 e7e6 e1g1 f8e7 d2d3 e8g8 b1d2 c7c5 e2e4", "arrows": ["e4-e5", "g2-d5"],
+        "text": { "hy": "Ֆիշերը հաճախ էր խաղում այս համակարգը։ Սովորական պլանը. e5, հետո Re1, Nf1, h4 և գրոհ սև արքայի վրա։", "en": "Fischer often played this system. The usual plan: e5, then Re1, Nf1, h4 and an attack on the black king." }
+      },
+      {
+        "kind": "quiz", "line": "g1f3 d7d5 g2g3 g8f6 f1g2 e7e6 e1g1 f8e7 d2d3 e8g8 b1d2 c7c5 e2e4 b8c6 f1e1 d8c7 e4e5",
+        "text": { "hy": "e5 զինվորը գրավեց տարածություն և հարձակվում է f6 ձիու վրա։ Որտե՞ղ է գրոհելու սպիտակը։", "en": "The e5 pawn gains space and attacks the f6 knight. Where will White attack?" },
+        "options": [ { "hy": "Թագավորական թևում (Nf1, h4, Bf4)", "en": "On the kingside (Nf1, h4, Bf4)" }, { "hy": "Թագուհու թևում", "en": "On the queenside" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ e5-ը կտրում է սևի պաշտպաններին արքայից, և սպիտակի խաղաքարերը շարժվում են դեպի այն։", "en": "Right. e5 cuts Black's defenders off from the king, and White's pieces swing over towards it." }
+      }
+    ]
+  },
+  {
+    "key": "Philidor",
+    "summary": { "hy": "Ֆիլիդորի պաշտպանություն. 2...d6։ Սևը ամուր պահում է e5-ը, բայց դիրքը նեղ է, իսկ f8 փիղը պասիվ։", "en": "Philidor Defence: 2...d6. Black holds e5 firmly, but the position is cramped and the f8 bishop passive." },
+    "steps": [
+      {
+        "kind": "move", "line": "e2e4 e7e5 g1f3", "solution": ["d7d6", "d2d4", "g8f6", "b1c3", "b8d7"],
+        "text": { "hy": "Դու սևերով ես։ Պաշտպանիր e5-ը զինվորով. 2...d6 3.d4 Nf6 4.Nc3 Nbd7։", "en": "You're Black. Defend e5 with a pawn: 2...d6 3.d4 Nf6 4.Nc3 Nbd7." },
+        "success": { "hy": "Սա Հենհեմի տարբերակն է. սևը պահում է e5 զինվորը ամեն գնով։", "en": "This is the Hanham Variation: Black keeps the e5 pawn at all costs." }
+      },
+      {
+        "kind": "quiz", "line": "e2e4 e7e5 g1f3 d7d6", "highlight": ["f8"],
+        "text": { "hy": "Ինչո՞ւ է Ֆիլիդորի պաշտպանությունը համարվում պասիվ։", "en": "Why is the Philidor Defence considered passive?" },
+        "options": [ { "hy": "d6 զինվորը փակում է f8 փղին, և սևն ունի քիչ տարածություն", "en": "The d6 pawn blocks the f8 bishop and Black has less space" }, { "hy": "Սևը չի կարող փոխատեղվել", "en": "Black can't castle" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Փիղը կարող է դուրս գալ միայն e7, իսկ սպիտակը գրավում է կենտրոնը d4-ով։", "en": "Right. The bishop can only come out to e7, while White takes the centre with d4." }
+      },
+      {
+        "kind": "show", "line": "e2e4 e7e5 g1f3 d7d6 d2d4 g8f6 b1c3 b8d7", "arrows": ["d4-e5", "f3-e5", "d6-e5", "d7-e5"],
+        "text": { "hy": "Պայքար e5-ի համար. սպիտակը երկու անգամ հարձակվում է, սևը երկու անգամ պաշտպանում։ Սևը կփակի դիրքը և կսպասի հնարավորության ...c6 և ...b5 քայլերով։", "en": "A fight over e5: White attacks it twice, Black defends it twice. Black keeps things closed and waits for a chance with ...c6 and ...b5." }
+      },
+      {
+        "kind": "move", "line": "e2e4 e7e5 g1f3 d7d6 d2d4 g8f6 b1c3 b8d7", "solution": ["f1c4", "f8e7", "e1g1", "e8g8", "f1e1"],
+        "text": { "hy": "Սպիտակի պարզ պլանը. 5.Bc4 Be7 6.O-O O-O 7.Re1։ Փիղը նշան է բռնում f7-ին, իսկ նավակը պաշտպանում է e4-ը։", "en": "White's simple plan: 5.Bc4 Be7 6.O-O O-O 7.Re1. The bishop eyes f7 and the rook supports e4." },
+        "success": { "hy": "Սպիտակն ունի ավելի շատ տարածություն և ազատ խաղ։", "en": "White has more space and free play." }
+      }
+    ]
+  },
+  {
+    "key": "Catalan",
+    "summary": { "hy": "Կատալոնական. Թագուհու գամբիտ գումարած g2 փիղ։ Փիղը երկար անկյունագծով ճնշում է d5-ին և b7-ին։", "en": "Catalan: a Queen's Gambit plus a bishop on g2. The bishop presses on d5 and b7 along the long diagonal." },
+    "steps": [
+      {
+        "kind": "move", "line": "", "solution": ["d2d4", "g8f6", "c2c4", "e7e6", "g2g3", "d7d5", "f1g2"],
+        "text": { "hy": "Խաղա Կատալոնականը. 1.d4 Nf6 2.c4 e6 3.g3 d5 4.Bg2։", "en": "Play the Catalan: 1.d4 Nf6 2.c4 e6 3.g3 d5 4.Bg2." },
+        "success": { "hy": "Կասպարովը, Կրամնիկը և Կառլսենը սիրում էին այս սկզբնախաղը։", "en": "Kasparov, Kramnik and Carlsen all loved this opening." }
+      },
+      {
+        "kind": "show", "line": "d2d4 g8f6 c2c4 e7e6 g2g3 d7d5 f1g2", "arrows": ["g2-d5", "c4-d5", "d5-b7"],
+        "text": { "hy": "g2 փիղը և c4 զինվորը միասին ճնշում են d5-ին։ Եթե կենտրոնը բացվի, փիղը կհասնի մինչև b7 և a8։", "en": "The g2 bishop and the c4 pawn press on d5 together. If the centre opens, the bishop reaches all the way to b7 and a8." }
+      },
+      {
+        "kind": "move", "line": "d2d4 g8f6 c2c4 e7e6 g2g3 d7d5 f1g2", "solution": ["d5c4", "g1f3", "f8e7", "e1g1", "e8g8"],
+        "text": { "hy": "Դու սևերով ես։ Բաց Կատալոնական. 4...dxc4 5.Nf3 Be7 6.O-O O-O։", "en": "You're Black. The Open Catalan: 4...dxc4 5.Nf3 Be7 6.O-O O-O." },
+        "success": { "hy": "Սևը վերցրեց զինվորը, բայց g2 փղի անկյունագիծը բացվեց։", "en": "Black has taken the pawn, but the g2 bishop's diagonal is now open." }
+      },
+      {
+        "kind": "quiz", "line": "d2d4 g8f6 c2c4 e7e6 g2g3 d7d5 f1g2 d5c4 g1f3 f8e7 e1g1 e8g8",
+        "text": { "hy": "Ինչպե՞ս է սպիտակը սովորաբար հետ վերցնում c4 զինվորը։", "en": "How does White usually win back the c4 pawn?" },
+        "options": [ { "hy": "Qc2 կամ Qa4, ապա Qxc4", "en": "Qc2 or Qa4, then Qxc4" }, { "hy": "b3 և bxc4", "en": "b3 and bxc4" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Թագուհին հետ է վերցնում զինվորը, իսկ g2 փիղը շարունակում է ճնշել թագուհու թևին։", "en": "Right. The queen wins the pawn back while the g2 bishop keeps pressing on the queenside." }
+      }
+    ]
+  },
+  {
+    "key": "QueensIndian",
+    "summary": { "hy": "Թագուհու հնդկական. 3...b6 և ...Bb7։ Սևը վերահսկում է e4-ը փղով. ամուր, ճկուն պաշտպանություն։", "en": "Queen's Indian: 3...b6 and ...Bb7. Black controls e4 with the bishop: a solid, flexible defence." },
+    "steps": [
+      {
+        "kind": "move", "line": "d2d4", "solution": ["g8f6", "c2c4", "e7e6", "g1f3", "b7b6"],
+        "text": { "hy": "Դու սևերով ես։ 1...Nf6 2.c4 e6 3.Nf3 b6։", "en": "You're Black. 1...Nf6 2.c4 e6 3.Nf3 b6." },
+        "success": { "hy": "c8 փիղը կգնա b7 կամ a6։", "en": "The c8 bishop will go to b7 or a6." }
+      },
+      {
+        "kind": "quiz", "line": "d2d4 g8f6 c2c4 e7e6 g1f3 b7b6", "arrows": ["c8-b7", "b7-e4"],
+        "text": { "hy": "Սպիտակը չխաղաց Nc3, ուստի Նիմցո-հնդկականի կապը չկա։ Ո՞ր վանդակի համար է պայքարում սևը փղով b7-ում։", "en": "White didn't play Nc3, so there's no Nimzo pin. Which square does Black fight for with the bishop on b7?" },
+        "options": [ { "hy": "e4", "en": "e4" }, { "hy": "h3", "en": "h3" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Ինչպես Նիմցոյում, սևի գլխավոր նպատակը e4 վանդակն է։", "en": "Right. As in the Nimzo, Black's main target is the e4 square." }
+      },
+      {
+        "kind": "move", "line": "d2d4 g8f6 c2c4 e7e6 g1f3 b7b6", "solution": ["g2g3", "c8a6", "b2b3", "f8b4", "c1d2"],
+        "text": { "hy": "Գլխավոր գիծը. 4.g3 Ba6 5.b3 Bb4+ 6.Bd2։ Սևի փիղը a6-ում հարձակվում է c4-ի վրա, իսկ սպիտակը պաշտպանում է այն b3-ով։", "en": "The main line: 4.g3 Ba6 5.b3 Bb4+ 6.Bd2. Black's bishop on a6 hits c4, and White guards it with b3." },
+        "success": { "hy": "Նուրբ դիրքային պայքար։", "en": "A subtle positional battle." }
+      }
+    ]
+  },
+  {
+    "key": "Benoni",
+    "summary": { "hy": "Ժամանակակից Բենոնի. 3...e6 և ...exd5։ Անհավասար կառուցվածք. սպիտակն ունի մեծամասնություն կենտրոնում, սևը՝ թագուհու թևում և g7 փիղ։", "en": "Modern Benoni: 3...e6 and ...exd5. An unbalanced structure: White has a central majority, Black a queenside majority and the g7 bishop." },
+    "steps": [
+      {
+        "kind": "move", "line": "d2d4", "solution": ["g8f6", "c2c4", "c7c5", "d4d5", "e7e6", "b1c3", "e6d5", "c4d5", "d7d6"],
+        "text": { "hy": "Դու սևերով ես։ 1...Nf6 2.c4 c5 3.d5 e6 4.Nc3 exd5 5.cxd5 d6։", "en": "You're Black. 1...Nf6 2.c4 c5 3.d5 e6 4.Nc3 exd5 5.cxd5 d6." },
+        "success": { "hy": "Սևը ընտրեց սուր, անհավասար խաղ։", "en": "Black has chosen a sharp, unbalanced game." }
+      },
+      {
+        "kind": "show", "line": "d2d4 g8f6 c2c4 c7c5 d4d5 e7e6 b1c3 e6d5 c4d5 d7d6", "highlight": ["d5", "e2", "c5", "b7", "a7"],
+        "text": { "hy": "Սպիտակը կխաղա e4 և կփորձի e5 հարվածը։ Սևը կխաղա ...g6, ...Bg7 և կշարժի թագուհու թևի զինվորները ...a6 և ...b5 քայլերով։", "en": "White will play e4 and aim for the e5 break. Black plays ...g6 and ...Bg7 and rolls the queenside pawns with ...a6 and ...b5." }
+      },
+      {
+        "kind": "move", "line": "d2d4 g8f6 c2c4 c7c5 d4d5 e7e6 b1c3 e6d5 c4d5 d7d6", "solution": ["e2e4", "g7g6", "f2f4", "f8g7", "f1b5"],
+        "text": { "hy": "Տայմանովի գրոհ. 6.e4 g6 7.f4 Bg7 8.Bb5+։ Շախը խանգարում է սևի զարգացմանը։", "en": "The Taimanov Attack: 6.e4 g6 7.f4 Bg7 8.Bb5+. The check disrupts Black's development." },
+        "success": { "hy": "Սա Բենոնիի դեմ ամենավտանգավոր տարբերակներից է։", "en": "One of the most dangerous lines against the Benoni." }
+      },
+      {
+        "kind": "quiz", "line": "d2d4 g8f6 c2c4 c7c5 d4d5 e7e6 b1c3 e6d5 c4d5 d7d6 e2e4 g7g6 f2f4 f8g7 f1b5",
+        "text": { "hy": "Ինչո՞վ պետք է սևը փակի շախը։", "en": "How should Black block the check?" },
+        "options": [ { "hy": "...Nfd7", "en": "...Nfd7" }, { "hy": "...Bd7", "en": "...Bd7" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ ...Bd7-ից հետո e5 հարվածը շատ ուժեղ է, իսկ ...Nfd7-ը նախապես պաշտպանում է e5 վանդակը։", "en": "Right. After ...Bd7 the e5 break is very strong; ...Nfd7 covers e5 in advance." }
+      }
+    ]
+  },
+  {
+    "key": "Benko",
+    "summary": { "hy": "Բենկոյի գամբիտ. 3...b5։ Սևը զոհում է զինվոր և ստանում երկարատև ճնշում բաց a և b ուղղահայացներով։", "en": "Benko Gambit: 3...b5. Black gives a pawn for long-term pressure along the open a- and b-files." },
+    "steps": [
+      {
+        "kind": "move", "line": "d2d4", "solution": ["g8f6", "c2c4", "c7c5", "d4d5", "b7b5", "c4b5", "a7a6"],
+        "text": { "hy": "Դու սևերով ես։ 1...Nf6 2.c4 c5 3.d5 b5 4.cxb5 a6։", "en": "You're Black. 1...Nf6 2.c4 c5 3.d5 b5 4.cxb5 a6." },
+        "success": { "hy": "Սևը երկրորդ զինվորն էլ է առաջարկում՝ ուղղահայացները բացելու համար։", "en": "Black offers a second pawn to open the files." }
+      },
+      {
+        "kind": "quiz", "line": "d2d4 g8f6 c2c4 c7c5 d4d5 b7b5",
+        "text": { "hy": "Ի՞նչ է ստանում սևը զինվորի փոխարեն։", "en": "What does Black get for the pawn?" },
+        "options": [ { "hy": "Երկարատև ճնշում a և b ուղղահայացներով", "en": "Long-term pressure along the a- and b-files" }, { "hy": "Արագ մատ", "en": "A quick mate" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Նավակները կանգնում են a8 և b8, իսկ g7 փիղը միանում է ճնշմանը։", "en": "Right. The rooks go to a8 and b8, and the g7 bishop joins the pressure." }
+      },
+      {
+        "kind": "move", "line": "d2d4 g8f6 c2c4 c7c5 d4d5 b7b5 c4b5 a7a6 b5a6", "solution": ["g7g6", "b1c3", "c8a6"],
+        "text": { "hy": "5.bxa6-ից հետո շտապ մի վերցրու. 5...g6 6.Nc3 Bxa6։", "en": "After 5.bxa6 don't rush to recapture: 5...g6 6.Nc3 Bxa6." },
+        "success": { "hy": "Փիղը a6-ում թույլ չի տալիս սպիտակին փոխատեղվել սովորական ձևով։", "en": "The bishop on a6 stops White from castling normally." }
+      },
+      {
+        "kind": "show", "line": "d2d4 g8f6 c2c4 c7c5 d4d5 b7b5 c4b5 a7a6 b5a6 g7g6 b1c3 c8a6", "arrows": ["a6-f1", "f8-g7", "a8-a2"],
+        "text": { "hy": "Սպիտակը մեկ զինվոր ավել ունի, բայց սևի բոլոր խաղաքարերը աշխատում են թագուհու թևում։ Վերջնախաղում էլ ճնշումը չի անհետանում։", "en": "White is a pawn up, but all of Black's pieces work on the queenside. The pressure lasts even into the endgame." }
+      }
+    ]
+  },
+  {
+    "key": "Bird",
+    "summary": { "hy": "Բըրդի սկզբնախաղ. 1.f4։ Սպիտակը վերահսկում է e5-ը, բայց թուլացնում է արքան։ Ֆրոմի գամբիտը (1...e5) պատժում է անզգույշներին։", "en": "Bird's Opening: 1.f4. White controls e5 but weakens the king. From's Gambit (1...e5) punishes the careless." },
+    "steps": [
+      {
+        "kind": "move", "line": "", "solution": ["f2f4", "d7d5", "g1f3", "g8f6", "e2e3"],
+        "text": { "hy": "Խաղա Բըրդի սկզբնախաղը. 1.f4 d5 2.Nf3 Nf6 3.e3։", "en": "Play Bird's Opening: 1.f4 d5 2.Nf3 Nf6 3.e3." },
+        "success": { "hy": "Սա Հոլանդական պաշտպանությունն է՝ շրջված գույներով։", "en": "This is the Dutch Defence with colours reversed." }
+      },
+      {
+        "kind": "show", "line": "f2f4 d7d5 g1f3 g8f6 e2e3", "arrows": ["f4-e5", "f3-e5"], "highlight": ["e5"],
+        "text": { "hy": "Սպիտակը վերահսկում է e5-ը և հետագայում կարող է գրոհել թագավորական թևում։ Թույլ կողմը. e1–h4 անկյունագիծը բաց է։", "en": "White controls e5 and can later attack on the kingside. The weak spot: the e1–h4 diagonal is open." }
+      },
+      {
+        "kind": "move", "line": "f2f4", "solution": ["e7e5", "f4e5", "d7d6", "e5d6", "f8d6"],
+        "text": { "hy": "Դու սևերով ես։ Ֆրոմի գամբիտ. 1...e5 2.fxe5 d6 3.exd6 Bxd6։ Փիղը նշան է բռնում թույլ g3-ին։", "en": "You're Black. From's Gambit: 1...e5 2.fxe5 d6 3.exd6 Bxd6. The bishop aims at the weak g3 square." },
+        "success": { "hy": "Սևը զոհեց զինվոր, բայց ունի արագ զարգացում և սպառնալիքներ արքայի դեմ։", "en": "Black is a pawn down but has fast development and threats against the king." }
+      },
+      {
+        "kind": "move", "line": "f2f4 e7e5 f4e5 d7d6 e5d6 f8d6 b1c3", "solution": ["d8h4", "g2g3", "h4g3", "h2g3", "d6g3"],
+        "text": { "hy": "Սպիտակը խաղաց 4.Nc3?? և մոռացավ սպառնալիքը։ Տուր մատ. 4...Qh4+ 5.g3 Qxg3+ 6.hxg3 Bxg3#։", "en": "White played 4.Nc3?? and missed the threat. Give mate: 4...Qh4+ 5.g3 Qxg3+ 6.hxg3 Bxg3#." },
+        "success": { "hy": "Մատ։ Փիղը g3-ում շախ է տալիս բաց e1–h4 անկյունագծով։", "en": "Mate! The bishop on g3 checks along the open e1–h4 diagonal." }
+      }
+    ]
+  }
+]

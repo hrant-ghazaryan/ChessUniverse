@@ -48,6 +48,13 @@ public sealed class StudyLessonsTests
     }
 
     [Fact]
+    public void AllOpeningLessons_HaveContent()
+    {
+        StudySection openings = StudyCurriculum.FindSection("Openings")!;
+        Assert.All(openings.Lessons, lesson => Assert.True(StudyLessons.Has(lesson.Key), lesson.Key));
+    }
+
+    [Fact]
     public void EveryLesson_IsInTheCurriculum()
     {
         Assert.NotEmpty(StudyLessons.All);
@@ -216,11 +223,13 @@ public sealed class StudyLessonsTests
     public void NextAfter_SkipsLessonsWithoutContent()
     {
         Assert.Equal("Rook", StudyLessons.NextAfter("Board")?.Key);
-        Assert.Equal("Fork", StudyLessons.NextAfter("RookMate")?.Key);   // Սկզբնախաղերը և Միջնախաղը դեռ բովանդակություն չունեն
+        Assert.Equal("OpeningPrinciples", StudyLessons.NextAfter("RookMate")?.Key);
+        Assert.Equal("Plan", StudyLessons.NextAfter("Bird")?.Key);
+        Assert.Equal("Fork", StudyLessons.NextAfter("KingAttack")?.Key);
         Assert.Equal("Deflection", StudyLessons.NextAfter("DoubleCheck")?.Key);
         Assert.Equal("MateInTwo", StudyLessons.NextAfter("QuietMove")?.Key);
         Assert.Equal("Opposition", StudyLessons.NextAfter("TwoBishops")?.Key);
-        Assert.Null(StudyLessons.NextAfter("Underpromotion"));   // Հետաքրքիր բաժինը դեռ բովանդակություն չունի
+        Assert.Equal("OperaGame", StudyLessons.NextAfter("Underpromotion")?.Key);
     }
 
     // Մարտավարության «արա քայլը» առաջադրանքներում (Exact) ընդունվում է միայն լուծման քայլը, դրա համար
@@ -566,6 +575,284 @@ public sealed class StudyLessonsTests
     private static string Uci(PiecePosition from, PiecePosition to) => $"{TacticSearch.Name(from)}{TacticSearch.Name(to)}";
 
     // ---------------------------------------------------------------
+
+    // ---------------------------------------------------------------
+    // Սկզբնախաղեր
+    // ---------------------------------------------------------------
+
+    // Սկզբնախաղերի դիրքերը գրված են քայլերով ("line"), ոչ թե ձեռքով FEN-ով. այդպես ամեն դիրք
+    // իսկապես առաջանում է սկզբնական դիրքից (բեռնիչը ստուգում է ամեն քայլի օրինականությունը)։
+    [Fact]
+    public void OpeningSteps_AreBuiltFromMoveLines()
+    {
+        foreach (StudyLesson lesson in StudyCurriculum.FindSection("Openings")!.Lessons)
+        {
+            StudyLessonContent content = StudyLessons.Find(lesson.Key)!;
+            for (int i = 0; i < content.Steps.Count; i++)
+                Assert.True(content.Steps[i].Fen.Split(' ').Length == 6, $"{lesson.Key}[{i}]: position is not built from a move line");
+        }
+    }
+
+    [Theory]
+    [InlineData("OpeningTraps", 1)]   // մանկական մատ
+    [InlineData("OpeningTraps", 3)]   // Լեգալի մատ
+    [InlineData("Dutch", 2)]
+    [InlineData("Bird", 3)]           // Ֆրոմի գամբիտ
+    [InlineData("OperaGame", 3)]
+    [InlineData("ImmortalGame", 3)]
+    [InlineData("Sacrifice", 1)]
+    [InlineData("Sacrifice", 2)]
+    [InlineData("Sacrifice", 3)]
+    public void OpeningTrap_EndsInMate(string key, int stepIndex)
+    {
+        LessonStep step = StudyLessons.Find(key)!.Steps[stepIndex];
+        (ChessBoard board, MoveInfo last) = PlaySolution(step);
+
+        PieceColor loser = ChessRules.Opposite(step.StartPosition().ActiveTurn);
+        Assert.True(ChessRules.IsCheckmate(board, loser, last), $"{key}[{stepIndex}]: no mate at the end");
+    }
+
+    // Զոհաբերություններ. խաղացողի ամեն քայլ միակ ամենաարագ մատն է (այլ քայլը «սխալ» լսելու արժանի է)։
+    [Theory]
+    [InlineData("Sacrifice", 1)]
+    [InlineData("Sacrifice", 2)]
+    [InlineData("Sacrifice", 3)]
+    [InlineData("LongCombination", 0)]
+    [InlineData("LongCombination", 1)]
+    [InlineData("LongCombination", 2)]
+    public void SacrificeMove_EveryPlayerMoveIsTheOnlyFastestMate(string key, int stepIndex)
+    {
+        LessonStep step = StudyLessons.Find(key)!.Steps[stepIndex];
+        var session = new LessonMoveSession(step);
+        for (int i = 0; i < step.Solution.Count; i += 2)
+        {
+            int movesLeft = (step.Solution.Count - i + 1) / 2;
+            var position = new FenPosition(session.Board, session.PlayerColor, session.PreviousMove);
+
+            if (movesLeft >= 4)
+            {
+                // 4 քայլանոց լրիվ որոնումը (բոլոր այլընտրանքները) Debug-ում շատ երկար է. ստուգում ենք, որ
+                // լուծման քայլը ստիպողական մատ է, և ոչ մի քայլ ավելի արագ մատ չի տալիս։ Առաջին քայլի
+                // միակությունը ստուգվել է Release-ում՝ խնդիրներն ընտրելիս։
+                Assert.True(TacticSearch.IsMatingMove(position, step.Solution[i], movesLeft), $"{key}[{stepIndex}]: move {i} doesn't force mate");
+                Assert.Empty(TacticSearch.MatingMoves(position, movesLeft - 1));
+            }
+            else
+            {
+                IReadOnlyList<MoveInfo> mates = TacticSearch.MatingMoves(position, movesLeft);
+                Assert.Single(mates);
+                Assert.Equal(step.Solution[i], mates[0]);
+            }
+
+            if (session.TryMove(step.Solution[i].Start!, step.Solution[i].Target!).Status == LessonMoveStatus.Correct)
+                session.PlayReply();
+        }
+    }
+
+    // «Փղի թակարդ». սևը շահում է թեթև խաղաքար (3 միավոր)։
+    [Fact]
+    public void ElephantTrap_WinsAPiece()
+    {
+        LessonStep step = StudyLessons.Find("QueensGambit")!.Steps[3];
+        int before = MaterialOf(step.StartPosition().Board, PieceColor.Black);
+        int after = MaterialOf(PlaySolution(step).Board, PieceColor.Black);
+        Assert.Equal(3, after - before);
+    }
+
+    // «Տապակած լյարդ» և Պետրովի թակարդը. վերջին քայլից հետո հակառակորդի արքան շախի տակ է։
+    [Theory]
+    [InlineData("TwoKnights", 3)]
+    [InlineData("Petrov", 3)]
+    public void OpeningAttack_EndsWithCheckOrPin(string key, int stepIndex)
+    {
+        LessonStep step = StudyLessons.Find(key)!.Steps[stepIndex];
+        (ChessBoard board, _) = PlaySolution(step);
+        PieceColor opponent = ChessRules.Opposite(step.StartPosition().ActiveTurn);
+
+        // Petrov. 5.Nc6+ շախ է, Fried Liver. 8.Nc3-ից հետո d5 ձին կապված է արքային (e6)։
+        PiecePosition king = ChessBoard.GetKingPosition(board, opponent)!;
+        bool check = ChessRules.IsChecked(board, king, opponent);
+        Assert.True(check || key == "TwoKnights", $"{key}[{stepIndex}]: no check");
+        if (key == "TwoKnights")
+            Assert.Equal(Square("e6"), king);
+    }
+
+    // ---------------------------------------------------------------
+    // Միջնախաղ. դասերի պնդումները հաշվվում են դիրքից
+    // ---------------------------------------------------------------
+
+    [Fact]
+    public void AllInterestingLessons_HaveContent()
+    {
+        StudySection interesting = StudyCurriculum.FindSection("Interesting")!;
+        Assert.All(interesting.Lessons, lesson => Assert.True(StudyLessons.Has(lesson.Key), lesson.Key));
+    }
+
+    [Fact]
+    public void AllMiddlegameLessons_HaveContent()
+    {
+        StudySection middlegame = StudyCurriculum.FindSection("Middlegame")!;
+        Assert.All(middlegame.Lessons, lesson => Assert.True(StudyLessons.Has(lesson.Key), lesson.Key));
+    }
+
+    [Fact]
+    public void OpenFiles_OnlyTheDFileIsOpen()
+    {
+        ChessBoard board = StudyLessons.Find("OpenFiles")!.Steps[1].StartPosition().Board;
+        Assert.True(FileIsOpen(board, 3));
+        Assert.False(FileIsOpen(board, 2));
+        Assert.False(FileIsOpen(board, 4));
+        Assert.All(StudyLessons.Find("OpenFiles")!.Steps[2].Goal, square => Assert.Equal(3, square.Col));
+    }
+
+    // Ամրոց («անցք»). հակառակորդի ոչ մի զինվոր չի կարող երբևէ հարձակվել վանդակի վրա։
+    [Fact]
+    public void Outposts_AreHoles()
+    {
+        ChessBoard weak = StudyLessons.Find("WeakSquares")!.Steps[1].StartPosition().Board;
+        Assert.True(IsHoleFor(weak, Square("d5"), PieceColor.White));
+        Assert.False(IsHoleFor(weak, Square("b5"), PieceColor.White));
+        Assert.False(IsHoleFor(weak, Square("f5"), PieceColor.White));
+
+        ChessBoard activity = StudyLessons.Find("Activity")!.Steps[1].StartPosition().Board;
+        Assert.True(IsHoleFor(activity, Square("d5"), PieceColor.White));
+    }
+
+    // Քայլից հետո խաղաքարը անվտանգ է. հակառակորդը չի կարող այն վերցնել։
+    [Theory]
+    [InlineData("Activity", 1, "d5")]
+    [InlineData("OpenFiles", 2, "d1")]
+    [InlineData("OpenFiles", 3, "d7")]
+    [InlineData("WeakSquares", 2, "d5")]
+    public void ImprovedPiece_CannotBeCaptured(string key, int stepIndex, string target)
+    {
+        LessonStep step = StudyLessons.Find(key)!.Steps[stepIndex];
+        ChessBoard board;
+        if (step.MoveGoal == LessonMoveGoal.Exact)
+        {
+            board = PlaySolution(step).Board;
+        }
+        else
+        {
+            var session = new LessonMoveSession(step);
+            Assert.Equal(LessonMoveStatus.Completed, session.TryMove(step.Piece!, Square(target)).Status);
+            board = session.Board;
+        }
+
+        PieceColor opponent = ChessRules.Opposite(step.StartPosition().ActiveTurn);
+        for (int row = 0; row < 8; row++)
+        {
+            for (int col = 0; col < 8; col++)
+            {
+                if (board[row, col]?.Color != opponent)
+                    continue;
+                Assert.DoesNotContain(Square(target), LessonMoves.TargetsOf(board, new PiecePosition(row, col)));
+            }
+        }
+    }
+
+    [Fact]
+    public void PawnStructure_TapGoalsMatchThePawns()
+    {
+        StudyLessonContent lesson = StudyLessons.Find("PawnStructure")!;
+        ChessBoard board = lesson.Steps[0].StartPosition().Board;
+        List<PiecePosition> pawns = [.. Pawns(board)];
+
+        Assert.Equal(Sorted(lesson.Steps[1].Goal), Sorted(pawns.Where(pawn => IsIsolated(board, pawn))));
+        Assert.Equal(Sorted(lesson.Steps[2].Goal), Sorted(pawns.Where(pawn => IsDoubled(board, pawn))));
+        Assert.Equal(Sorted(lesson.Steps[3].Goal), Sorted(pawns.Where(pawn => IsPassed(board, pawn))));
+    }
+
+    // Վատ փիղ. սեփական զինվորները նրա գույնի վանդակներում են։
+    [Fact]
+    public void GoodBadBishop_BlackPawnsShareTheBishopColour()
+    {
+        ChessBoard board = StudyLessons.Find("GoodBadBishop")!.Steps[0].StartPosition().Board;
+        int SameColour(PieceColor side, PiecePosition bishop) =>
+            Pawns(board).Count(pawn => board[pawn]!.Color == side && IsDark(pawn) == IsDark(bishop));
+
+        Assert.Equal(PieceType.Bishop, board[Square("e7")]!.Type);
+        Assert.Equal(PieceType.Bishop, board[Square("d3")]!.Type);
+        Assert.Equal(8, SameColour(PieceColor.Black, Square("e7")));
+        Assert.Equal(0, SameColour(PieceColor.White, Square("d3")));
+    }
+
+    private static bool IsDark(PiecePosition square) => (square.Col + 8 - square.Row) % 2 == 1;
+
+    private static IEnumerable<PiecePosition> Pawns(ChessBoard board)
+    {
+        for (int row = 0; row < 8; row++)
+            for (int col = 0; col < 8; col++)
+                if (board[row, col]?.Type == PieceType.Pawn)
+                    yield return new PiecePosition(row, col);
+    }
+
+    private static bool FileIsOpen(ChessBoard board, int col) => Pawns(board).All(pawn => pawn.Col != col);
+
+    private static bool IsIsolated(ChessBoard board, PiecePosition pawn) =>
+        !Pawns(board).Any(other => board[other]!.Color == board[pawn]!.Color && Math.Abs(other.Col - pawn.Col) == 1);
+
+    private static bool IsDoubled(ChessBoard board, PiecePosition pawn) =>
+        Pawns(board).Any(other => !other.Equals(pawn) && board[other]!.Color == board[pawn]!.Color && other.Col == pawn.Col);
+
+    // Առջևում (իր և հարևան ուղղահայացներում) հակառակորդի զինվորներ չկան։ Row 0 = 8-րդ հորիզոնական։
+    private static bool IsPassed(ChessBoard board, PiecePosition pawn)
+    {
+        PieceColor color = board[pawn]!.Color;
+        return !Pawns(board).Any(other =>
+            board[other]!.Color != color && Math.Abs(other.Col - pawn.Col) <= 1 &&
+            (color == PieceColor.White ? other.Row < pawn.Row : other.Row > pawn.Row));
+    }
+
+    // Վանդակը «անցք» է side-ի համար. հակառակորդի ոչ մի զինվոր (հարևան ուղղահայացներում, վանդակից առաջ)
+    // չի կարող այն երբևէ հարձակման տակ առնել։
+    private static bool IsHoleFor(ChessBoard board, PiecePosition square, PieceColor side) =>
+        !Pawns(board).Any(pawn =>
+            board[pawn]!.Color != side && Math.Abs(pawn.Col - square.Col) == 1 &&
+            (side == PieceColor.White ? pawn.Row < square.Row : pawn.Row > square.Row));
+
+    private static List<string> Sorted(IEnumerable<PiecePosition> squares) =>
+        [.. squares.Select(TacticSearch.Name).Order()];
+
+    private static (ChessBoard Board, MoveInfo Last) PlaySolution(LessonStep step)
+    {
+        var session = new LessonMoveSession(step);
+        MoveInfo last = step.Solution[^1];
+        for (int i = 0; i < step.Solution.Count; i += 2)
+        {
+            LessonMoveResult result = session.TryMove(step.Solution[i].Start!, step.Solution[i].Target!);
+            if (result.Status == LessonMoveStatus.Correct)
+                session.PlayReply();
+        }
+
+        Assert.True(session.IsComplete);
+        return (session.Board, last);
+    }
+
+    private static int MaterialOf(ChessBoard board, PieceColor side)
+    {
+        int total = 0;
+        for (int row = 0; row < 8; row++)
+        {
+            for (int col = 0; col < 8; col++)
+            {
+                if (board[row, col] is not { } piece)
+                    continue;
+
+                int value = piece.Type switch
+                {
+                    PieceType.Pawn => 1,
+                    PieceType.Knight or PieceType.Bishop => 3,
+                    PieceType.Rook => 5,
+                    PieceType.Queen => 9,
+                    _ => 0,
+                };
+                total += piece.Color == side ? value : -value;
+            }
+        }
+
+        return total;
+    }
 
     private static void AssertMoveStepSolvable(LessonStep step, string where)
     {

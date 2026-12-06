@@ -650,6 +650,24 @@
   <data name="Study_Group_BeautifulPuzzles" xml:space="preserve">
     <value>Beautiful puzzles</value>
   </data>
+  <data name="Study_Group_OpeningBasics" xml:space="preserve">
+    <value>Basics</value>
+  </data>
+  <data name="Study_Group_OpenGames" xml:space="preserve">
+    <value>Open games · 1.e4 e5</value>
+  </data>
+  <data name="Study_Group_SemiOpenGames" xml:space="preserve">
+    <value>Semi-open games · 1.e4</value>
+  </data>
+  <data name="Study_Group_ClosedGames" xml:space="preserve">
+    <value>Closed games · 1.d4</value>
+  </data>
+  <data name="Study_Group_IndianDefenses" xml:space="preserve">
+    <value>Indian defences · 1.d4 Nf6</value>
+  </data>
+  <data name="Study_Group_FlankOpenings" xml:space="preserve">
+    <value>Flank openings</value>
+  </data>
   <data name="Study_Lesson_Board" xml:space="preserve">
     <value>Board and squares</value>
   </data>
@@ -808,6 +826,144 @@
   </data>
   <data name="Study_Lesson_QueensGambit_Sub" xml:space="preserve">
     <value>1.d4 d5 2.c4</value>
+  </data>
+  <data name="Study_Lesson_TwoKnights" xml:space="preserve">
+    <value>Two Knights Defence</value>
+  </data>
+  <data name="Study_Lesson_TwoKnights_Sub" xml:space="preserve">
+    <value>3...Nf6 · Fried Liver</value>
+  </data>
+  <data name="Study_Lesson_Scotch" xml:space="preserve">
+    <value>Scotch Game</value>
+  </data>
+  <data name="Study_Lesson_Scotch_Sub" xml:space="preserve">
+    <value>1.e4 e5 2.Nf3 Nc6 3.d4</value>
+  </data>
+  <data name="Study_Lesson_Petrov" xml:space="preserve">
+    <value>Petrov Defence</value>
+  </data>
+  <data name="Study_Lesson_Petrov_Sub" xml:space="preserve">
+    <value>1.e4 e5 2.Nf3 Nf6</value>
+  </data>
+  <data name="Study_Lesson_KingsGambit" xml:space="preserve">
+    <value>King&apos;s Gambit</value>
+  </data>
+  <data name="Study_Lesson_KingsGambit_Sub" xml:space="preserve">
+    <value>1.e4 e5 2.f4</value>
+  </data>
+  <data name="Study_Lesson_Vienna" xml:space="preserve">
+    <value>Vienna Game</value>
+  </data>
+  <data name="Study_Lesson_Vienna_Sub" xml:space="preserve">
+    <value>1.e4 e5 2.Nc3</value>
+  </data>
+  <data name="Study_Lesson_Scandinavian" xml:space="preserve">
+    <value>Scandinavian Defence</value>
+  </data>
+  <data name="Study_Lesson_Scandinavian_Sub" xml:space="preserve">
+    <value>1.e4 d5</value>
+  </data>
+  <data name="Study_Lesson_Alekhine" xml:space="preserve">
+    <value>Alekhine&apos;s Defence</value>
+  </data>
+  <data name="Study_Lesson_Alekhine_Sub" xml:space="preserve">
+    <value>1.e4 Nf6</value>
+  </data>
+  <data name="Study_Lesson_Pirc" xml:space="preserve">
+    <value>Pirc Defence</value>
+  </data>
+  <data name="Study_Lesson_Pirc_Sub" xml:space="preserve">
+    <value>1.e4 d6 2.d4 Nf6 3.Nc3 g6</value>
+  </data>
+  <data name="Study_Lesson_Slav" xml:space="preserve">
+    <value>Slav Defence</value>
+  </data>
+  <data name="Study_Lesson_Slav_Sub" xml:space="preserve">
+    <value>1.d4 d5 2.c4 c6</value>
+  </data>
+  <data name="Study_Lesson_London" xml:space="preserve">
+    <value>London System</value>
+  </data>
+  <data name="Study_Lesson_London_Sub" xml:space="preserve">
+    <value>1.d4 and 2.Bf4</value>
+  </data>
+  <data name="Study_Lesson_Dutch" xml:space="preserve">
+    <value>Dutch Defence</value>
+  </data>
+  <data name="Study_Lesson_Dutch_Sub" xml:space="preserve">
+    <value>1.d4 f5</value>
+  </data>
+  <data name="Study_Lesson_KingsIndian" xml:space="preserve">
+    <value>King&apos;s Indian Defence</value>
+  </data>
+  <data name="Study_Lesson_KingsIndian_Sub" xml:space="preserve">
+    <value>1.d4 Nf6 2.c4 g6</value>
+  </data>
+  <data name="Study_Lesson_NimzoIndian" xml:space="preserve">
+    <value>Nimzo-Indian Defence</value>
+  </data>
+  <data name="Study_Lesson_NimzoIndian_Sub" xml:space="preserve">
+    <value>1.d4 Nf6 2.c4 e6 3.Nc3 Bb4</value>
+  </data>
+  <data name="Study_Lesson_Grunfeld" xml:space="preserve">
+    <value>Grünfeld Defence</value>
+  </data>
+  <data name="Study_Lesson_Grunfeld_Sub" xml:space="preserve">
+    <value>1.d4 Nf6 2.c4 g6 3.Nc3 d5</value>
+  </data>
+  <data name="Study_Lesson_English" xml:space="preserve">
+    <value>English Opening</value>
+  </data>
+  <data name="Study_Lesson_English_Sub" xml:space="preserve">
+    <value>1.c4</value>
+  </data>
+  <data name="Study_Lesson_RetiOpening" xml:space="preserve">
+    <value>Réti Opening</value>
+  </data>
+  <data name="Study_Lesson_RetiOpening_Sub" xml:space="preserve">
+    <value>1.Nf3 d5 2.c4</value>
+  </data>
+  <data name="Study_Lesson_KingsIndianAttack" xml:space="preserve">
+    <value>King&apos;s Indian Attack</value>
+  </data>
+  <data name="Study_Lesson_KingsIndianAttack_Sub" xml:space="preserve">
+    <value>Nf3, g3, Bg2, d3, e4</value>
+  </data>
+  <data name="Study_Lesson_Philidor" xml:space="preserve">
+    <value>Philidor Defence</value>
+  </data>
+  <data name="Study_Lesson_Philidor_Sub" xml:space="preserve">
+    <value>1.e4 e5 2.Nf3 d6</value>
+  </data>
+  <data name="Study_Lesson_Catalan" xml:space="preserve">
+    <value>Catalan Opening</value>
+  </data>
+  <data name="Study_Lesson_Catalan_Sub" xml:space="preserve">
+    <value>1.d4 Nf6 2.c4 e6 3.g3</value>
+  </data>
+  <data name="Study_Lesson_QueensIndian" xml:space="preserve">
+    <value>Queen&apos;s Indian Defence</value>
+  </data>
+  <data name="Study_Lesson_QueensIndian_Sub" xml:space="preserve">
+    <value>1.d4 Nf6 2.c4 e6 3.Nf3 b6</value>
+  </data>
+  <data name="Study_Lesson_Benoni" xml:space="preserve">
+    <value>Modern Benoni</value>
+  </data>
+  <data name="Study_Lesson_Benoni_Sub" xml:space="preserve">
+    <value>1.d4 Nf6 2.c4 c5 3.d5 e6</value>
+  </data>
+  <data name="Study_Lesson_Benko" xml:space="preserve">
+    <value>Benko Gambit</value>
+  </data>
+  <data name="Study_Lesson_Benko_Sub" xml:space="preserve">
+    <value>1.d4 Nf6 2.c4 c5 3.d5 b5</value>
+  </data>
+  <data name="Study_Lesson_Bird" xml:space="preserve">
+    <value>Bird&apos;s Opening</value>
+  </data>
+  <data name="Study_Lesson_Bird_Sub" xml:space="preserve">
+    <value>1.f4 · From&apos;s Gambit</value>
   </data>
   <data name="Study_Lesson_Plan" xml:space="preserve">
     <value>Making a plan</value>
@@ -982,4 +1138,18 @@
   <data name="Lesson_ToList" xml:space="preserve"><value>All lessons</value></data>
   <data name="Lesson_Next" xml:space="preserve"><value>Next lesson</value></data>
   <data name="Lesson_NextName" xml:space="preserve"><value>Next: {0}</value></data>
+  <data name="Test_Title" xml:space="preserve"><value>{0} · test</value></data>
+  <data name="Test_Wrong" xml:space="preserve"><value>Not this time. One try per task.</value></data>
+  <data name="Test_Passed" xml:space="preserve"><value>Test passed</value></data>
+  <data name="Test_Failed" xml:space="preserve"><value>Not passed yet</value></data>
+  <data name="Test_Need" xml:space="preserve"><value>You need {0} correct answers out of {1}.</value></data>
+  <data name="Test_Review" xml:space="preserve"><value>review the lesson</value></data>
+  <data name="Test_Retry" xml:space="preserve"><value>Try again</value></data>
+  <data name="Test_NextSection" xml:space="preserve"><value>Next section</value></data>
+  <data name="Study_TestPassed" xml:space="preserve"><value>Passed</value></data>
+  <data name="Study_PracticeIn" xml:space="preserve"><value>Practise in world {0}</value></data>
+  <data name="Study_PracticeCount" xml:space="preserve"><value>{0} puzzles · {1} solved</value></data>
+  <data name="Study_PracticeLocked" xml:space="preserve"><value>{0} · still locked</value></data>
+  <data name="Study_PracticeLockedSub" xml:space="preserve"><value>Unlocks as you travel the Universe</value></data>
+  <data name="Study_WorldLockedInfo" xml:space="preserve"><value>This world opens as your pawn travels through the Universe. Keep solving puzzles to reach it.</value></data>
 </root>
