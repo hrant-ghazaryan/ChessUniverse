@@ -1,0 +1,211 @@
+[
+  {
+    "key": "Opposition",
+    "summary": { "hy": "Օպոզիցիա. արքաները դեմ դիմաց են, մեկ վանդակ արանքով։ Ով պետք է քայլի, նա զիջում է ճանապարհը։", "en": "Opposition: the kings face each other with one square between them. Whoever has to move must give way." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/8/8/4k3/8/4K3/8/8 w", "highlight": ["e4"],
+        "text": { "hy": "Արքաները երբեք չեն կարող կանգնել կողք կողքի։ Երբ նրանք դեմ դիմաց են, մեկ վանդակ արանքով, դա կոչվում է օպոզիցիա։ Ով պետք է քայլի, նա ստիպված է զիջել ճանապարհը։", "en": "Kings can never stand next to each other. When they face each other with one square between them, it's called the opposition. The side that has to move must give way." }
+      },
+      {
+        "kind": "quiz", "fen": "8/8/8/4k3/8/4K3/8/8 w",
+        "text": { "hy": "Սպիտակների հերթն է։ Ո՞ւմ մոտ է օպոզիցիան։", "en": "It's White's move. Who has the opposition?" },
+        "options": [ { "hy": "Սպիտակների", "en": "White" }, { "hy": "Սևերի", "en": "Black" } ],
+        "answer": 1,
+        "success": { "hy": "Սևերի։ Օպոզիցիան նրա մոտ է, ով քայլելու հերթ չունի. սպիտակ արքան պետք է մի կողմ քաշվի։", "en": "Black. The opposition belongs to the side that does not have to move: White's king must step aside." }
+      },
+      {
+        "kind": "move", "fen": "8/4k3/8/8/3PK3/8/8/8 w", "solution": ["e4e5", "e7d7", "e5d5"],
+        "text": { "hy": "Վերցրու օպոզիցիան, իսկ երբ սև արքան մի կողմ քաշվի, նորից կանգնիր նրա դիմաց։", "en": "Take the opposition, and when the black king steps aside, stand in front of it again." },
+        "success": { "hy": "Ճիշտ է։ Սև արքան նահանջում է, իսկ քոնը առաջ է գնում։ Ուրիշ ոչ մի քայլ չէր հաղթի։", "en": "Right. The black king retreats while yours moves forward. No other move would have won." }
+      },
+      {
+        "kind": "move", "fen": "8/8/4k3/8/8/4KP2/8/8 w", "solution": ["e3e4", "e6f6", "e4f4"],
+        "text": { "hy": "Եվս մեկ անգամ. վերցրու օպոզիցիան և պահիր այն։", "en": "Once more: take the opposition and keep it." },
+        "success": { "hy": "Հիանալի է։ Օպոզիցիան զինվորային վերջնախաղերի գլխավոր զենքն է։", "en": "Well done. The opposition is the main weapon in pawn endgames." }
+      }
+    ]
+  },
+  {
+    "key": "SquareRule",
+    "summary": { "hy": "Քառակուսու կանոն. եթե արքան կարող է մտնել զինվորի քառակուսին, կբռնի զինվորին։", "en": "The square rule: if the king can step into the pawn's square, it catches the pawn." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/8/8/1P4k1/8/8/8/K7 b",
+        "highlight": ["b5", "c5", "d5", "e5", "b6", "c6", "d6", "e6", "b7", "c7", "d7", "e7", "b8", "c8", "d8", "e8"],
+        "text": { "hy": "Կհասնի՞ արքան զինվորին։ Գծիր քառակուսի զինվորից մինչև վերջին շարքը։ Եթե արքան կարող է մտնել այդ քառակուսին, կբռնի զինվորին։ g5-ի սև արքան չի կարող. զինվորը կդառնա թագուհի։", "en": "Will the king catch the pawn? Draw a square from the pawn to the last rank. If the king can step into it, it catches the pawn. The black king on g5 can't: the pawn will queen." }
+      },
+      {
+        "kind": "quiz", "fen": "8/8/8/1P3k2/8/8/8/K7 b",
+        "highlight": ["b5", "c5", "d5", "e5", "b6", "c6", "d6", "e6", "b7", "c7", "d7", "e7", "b8", "c8", "d8", "e8"],
+        "text": { "hy": "Սևերի հերթն է։ Արքան կբռնի՞ զինվորին։", "en": "It's Black's move. Will the king catch the pawn?" },
+        "options": [ { "hy": "Այո", "en": "Yes" }, { "hy": "Ոչ", "en": "No" } ],
+        "answer": 0,
+        "success": { "hy": "Այո. Ke5 կամ Ke6, և արքան քառակուսու մեջ է։", "en": "Yes: Ke5 or Ke6, and the king is inside the square." }
+      },
+      {
+        "kind": "move", "fen": "8/8/8/8/1P4k1/8/8/7K w", "solution": ["b4b5", "g4f5", "b5b6", "f5e6", "b6b7"],
+        "text": { "hy": "Քո հերթն է։ Առաջ տար զինվորը. ամեն քայլով քառակուսին փոքրանում է, և սև արքան չի հասցնում։", "en": "Your move. Push the pawn: each step makes the square smaller, and the black king is too late." },
+        "success": { "hy": "Արքան ուշացավ. զինվորը կդառնա թագուհի։", "en": "The king is too late: the pawn will queen." }
+      },
+      {
+        "kind": "move", "fen": "k7/8/8/8/2p3K1/8/8/8 w", "accept": "squares", "piece": "g4", "goal": ["f3", "f4"],
+        "highlight": ["c1", "d1", "e1", "f1", "c2", "d2", "e2", "f2", "c3", "d3", "e3", "f3", "c4", "d4", "e4", "f4"],
+        "text": { "hy": "Հիմա դու ես պաշտպանվում։ Մտիր սև զինվորի քառակուսին։", "en": "Now you're defending. Step into the black pawn's square." },
+        "success": { "hy": "Ճիշտ է. արքան քառակուսու մեջ է և կհասնի զինվորին։", "en": "Right: your king is inside the square and will catch the pawn." }
+      }
+    ]
+  },
+  {
+    "key": "PawnToQueen",
+    "summary": { "hy": "Արքան առաջ, զինվորը հետևից։ Երբ արքան առանցքային վանդակում է, զինվորը կդառնա թագուհի։", "en": "King first, pawn behind. With your king on a key square, the pawn will queen." },
+    "steps": [
+      {
+        "kind": "show", "fen": "4k3/8/8/8/4P3/4K3/8/8 w", "highlight": ["d6", "e6", "f6"],
+        "text": { "hy": "Զինվորը միայնակ չի հասնի. նրան պետք է ուղեկցի արքան։ Նշվածները e4 զինվորի առանցքային վանդակներն են (երկու շարք առաջ)։ Եթե քո արքան հասնի դրանցից մեկին, զինվորը կդառնա թագուհի, ինչ էլ անի սևը։", "en": "A pawn can't make it alone: the king has to escort it. The marked squares are the key squares of the e4 pawn (two ranks ahead). If your king reaches one of them, the pawn will queen whatever Black does." }
+      },
+      {
+        "kind": "move", "fen": "4k3/8/8/8/8/8/4P3/4K3 w", "accept": "squares", "piece": "e1", "goal": ["d2", "f2"],
+        "text": { "hy": "Արքան առաջինը։ Մի շտապիր զինվորով. քայլիր արքայով առաջ։", "en": "King first! Don't rush the pawn: step forward with your king." },
+        "success": { "hy": "Ճիշտ է։ Զինվորով քայլն այստեղ միայն ոչ-ոքի կտար։", "en": "Right. A pawn move here would only draw." }
+      },
+      {
+        "kind": "move", "fen": "8/4k3/8/8/5K2/4P3/8/8 w", "accept": "squares", "piece": "f4", "goal": ["e5", "f5"], "highlight": ["d5", "e5", "f5"],
+        "text": { "hy": "e3 զինվորի առանցքային վանդակներն են d5, e5 և f5։ Կանգնիր դրանցից մեկի վրա։", "en": "The key squares of the e3 pawn are d5, e5 and f5. Step onto one of them." },
+        "success": { "hy": "Արքան առանցքային վանդակում է. հաղթանակը երաշխավորված է։", "en": "Your king is on a key square: the win is guaranteed." }
+      },
+      {
+        "kind": "quiz", "fen": "4k3/8/4K3/4P3/8/8/8/8 b",
+        "text": { "hy": "Սևերի հերթն է։ Կարո՞ղ է սևը կանգնեցնել զինվորին։", "en": "It's Black's move. Can Black stop the pawn?" },
+        "options": [ { "hy": "Այո", "en": "Yes" }, { "hy": "Ոչ", "en": "No" } ],
+        "answer": 1,
+        "success": { "hy": "Ոչ. սպիտակ արքան 6-րդ շարքում է՝ իր զինվորի առջև։ Ինչ էլ անի սևը, զինվորը կհասնի e8։", "en": "No. The white king is on the 6th rank in front of its pawn. Whatever Black does, the pawn reaches e8." }
+      },
+      {
+        "kind": "quiz", "fen": "k7/8/K7/P7/8/8/8/8 w",
+        "text": { "hy": "Բացառություն՝ եզրի (a կամ h) զինվորը։ Կարո՞ղ է սպիտակը հաղթել։", "en": "The exception: an edge pawn (a- or h-file). Can White win?" },
+        "options": [ { "hy": "Այո", "en": "Yes" }, { "hy": "Ոչ, ոչ-ոքի է", "en": "No, it's a draw" } ],
+        "answer": 1,
+        "success": { "hy": "Ոչ-ոքի. սև արքան նստում է անկյունում, և վերջում սպիտակը կամ պատ է տալիս, կամ կորցնում է զինվորին։", "en": "A draw. The black king sits in the corner, and in the end White either gives stalemate or loses the pawn." }
+      }
+    ]
+  },
+  {
+    "key": "LucenaPhilidor",
+    "summary": { "hy": "Լուսենա. նավակով «կամուրջ» կառուցիր։ Ֆիլիդոր. պաշտպանվող նավակը պահում է 6-րդ շարքը։", "en": "Lucena: build a bridge with your rook. Philidor: the defending rook holds the 6th rank." },
+    "steps": [
+      {
+        "kind": "show", "fen": "1K6/1P1k4/8/8/8/8/r7/2R5 w",
+        "text": { "hy": "Լուսենայի դիրքը նավակային վերջնախաղի ամենակարևոր դիրքն է։ Զինվորը 7-րդ շարքում է, բայց արքան չի կարող դուրս գալ b8-ից. սև նավակը պահում է a սյունակը, իսկ արքան դուրս գալուն պես շախեր են սկսվում։", "en": "The Lucena position is the most important rook endgame. The pawn is on the 7th rank, but the king can't leave b8: the black rook guards the a-file, and as soon as the king steps out, the checks begin." }
+      },
+      {
+        "kind": "move", "fen": "1K6/1P1k4/8/8/8/8/r7/2R5 w", "solution": ["c1d1", "d7e7", "d1d4"],
+        "text": { "hy": "Կառուցիր «կամուրջ». նախ շախով հեռացրու սև արքային, հետո նավակը դիր 4-րդ շարքում։", "en": "Build a bridge: first drive the black king away with a check, then put your rook on the 4th rank." },
+        "success": { "hy": "Կամուրջը պատրաստ է։", "en": "The bridge is ready." }
+      },
+      {
+        "kind": "show", "fen": "1K6/1P2k3/8/8/3R4/8/8/r7 w", "arrows": ["b8-c7", "c7-b6", "b6-c6", "c6-b5", "d4-b4"],
+        "text": { "hy": "Հիմա արքան դուրս է գալիս։ Սև նավակը շախ է տալիս ներքևից, իսկ երբ արքան հասնում է b5, քո նավակը փակում է վերջին շախը՝ Rb4։ Շախերը վերջացան, և զինվորը կդառնա թագուհի։", "en": "Now the king walks out. The black rook checks from below, and once the king reaches b5, your rook blocks the last check with Rb4. The checks are over, and the pawn queens." }
+      },
+      {
+        "kind": "show", "fen": "4k3/R7/7r/3KP3/8/8/8/8 b", "highlight": ["a6", "b6", "c6", "d6", "e6", "f6", "g6", "h6"],
+        "text": { "hy": "Ֆիլիդորի դիրքը պաշտպանության գլխավոր ձևն է։ Սև արքան զինվորի առջև է, իսկ նավակը 6-րդ շարքում չի թողնում սպիտակ արքային առաջ գալ։ Սևը պարզապես սպասում է՝ նավակը շարժելով այդ շարքով։", "en": "The Philidor position is the key defence. The black king is in front of the pawn, and the rook on the 6th rank keeps the white king out. Black simply waits, moving the rook along that rank." }
+      },
+      {
+        "kind": "quiz", "fen": "4k3/R7/4P2r/3K4/8/8/8/8 b",
+        "text": { "hy": "Սպիտակը զինվորը տարավ e6։ Ի՞նչ անի հիմա սև նավակը։", "en": "White pushed the pawn to e6. What should the black rook do now?" },
+        "options": [ { "hy": "Գնալ հետ (h1) և շախ տալ ներքևից", "en": "Go back (h1) and check from behind" }, { "hy": "Մնալ 6-րդ շարքում", "en": "Stay on the 6th rank" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Զինվորը 6-րդ շարքում է, սպիտակ արքան այլևս թաքնվելու տեղ չունի, և ներքևից շախերը ոչ-ոքի են ապահովում։", "en": "Right. With the pawn on the 6th rank, the white king has nowhere to hide, and checks from behind secure the draw." }
+      }
+    ]
+  },
+  {
+    "key": "QueenEndgame",
+    "summary": { "hy": "Թագուհին ընդդեմ 7-րդ շարքի զինվորի. շախերով ստիպիր արքային կանգնել զինվորի առջև, հետո մոտեցրու քո արքան։", "en": "Queen against a pawn on the 7th: check until the king must stand in front of its pawn, then bring your king closer." },
+    "steps": [
+      {
+        "kind": "show", "fen": "K7/8/8/8/8/8/3pk3/7Q w", "highlight": ["d1"],
+        "text": { "hy": "Սև զինվորը մեկ քայլ է հեռու թագուհի դառնալուց։ Թագուհին հաղթում է պարզ պլանով. շախերով ստիպիր սև արքային կանգնել իր զինվորի առջև (d1)։ Այդ պահին զինվորը չի կարող քայլել, և քո արքան մեկ քայլ է մոտենում։ Կրկնիր, մինչև արքան հասնի։", "en": "The black pawn is one step from queening. The queen wins with a simple plan: give checks until the black king has to stand in front of its own pawn (d1). At that moment the pawn can't move, and your king takes one step closer. Repeat until your king arrives." }
+      },
+      {
+        "kind": "move", "fen": "K7/8/8/8/8/8/3pk3/7Q w", "accept": "squares", "piece": "h1", "goal": ["e4", "g2", "h2", "h5"],
+        "text": { "hy": "Զինվորը սպառնում է d1։ Շախ տուր, բայց այնպես, որ արքան չվերցնի թագուհուն։", "en": "The pawn threatens d1. Give a check, but not one where the king can take your queen." },
+        "success": { "hy": "Ճիշտ է. քանի դեռ արքան շախի տակ է, զինվորը չի կարող քայլել։", "en": "Right: while the king is in check, the pawn can't move." }
+      },
+      {
+        "kind": "move", "fen": "K7/8/8/8/8/4Q3/3p4/3k4 w", "accept": "squares", "piece": "a8", "goal": ["a7", "b7", "b8"],
+        "text": { "hy": "Ստացվեց. սև արքան կանգնած է զինվորի առջև և փակում է նրան։ Օգտվիր պահից. քայլիր քո արքայով։", "en": "It worked: the black king stands in front of its pawn and blocks it. Use the moment: move your king." },
+        "success": { "hy": "Ճիշտ է։ Կրկնելով այս պլանը՝ արքան կհասնի, և զինվորը կընկնի։", "en": "Right. Repeat the plan, and your king will arrive and win the pawn." }
+      },
+      {
+        "kind": "quiz", "fen": "K7/8/8/8/8/8/2pk4/7Q w",
+        "text": { "hy": "Իսկ եթե զինվորը c սյունակում է։ Կարո՞ղ է սպիտակը հաղթել։", "en": "What if the pawn is on the c-file? Can White win?" },
+        "options": [ { "hy": "Այո", "en": "Yes" }, { "hy": "Ոչ, ոչ-ոքի է", "en": "No, it's a draw" } ],
+        "answer": 1,
+        "success": { "hy": "Ոչ-ոքի։ Երբ սպիտակը ստիպում է արքային կանգնել զինվորի առջև, սևը փոխարենը գնում է a1 անկյուն։ Եթե վերցնես զինվորին՝ պատ է։ Նույնն է a և h զինվորների դեպքում։", "en": "A draw. When White forces the king in front, Black goes to the a1 corner instead. Take the pawn and it's stalemate. The same with a- and h-pawns." }
+      }
+    ]
+  },
+  {
+    "key": "Zugzwang",
+    "summary": { "hy": "Ցուգցվանգ. ցանկացած քայլ վատացնում է դիրքը։ Երբեմն լավագույն զենքը հերթը հակառակորդին փոխանցելն է։", "en": "Zugzwang: every move makes your position worse. Sometimes the best weapon is passing the move to your opponent." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/4k3/8/4K3/4P3/8/8/8 w",
+        "text": { "hy": "Ցուգցվանգ (գերմաներեն՝ «քայլելու պարտադրանք»). ցանկացած քայլ վատացնում է դիրքը։ Այստեղ, եթե սպիտակների հերթն է, ոչ-ոքի է, իսկ եթե սևերի հերթն է, սպիտակը հաղթում է։", "en": "Zugzwang (German for 'compulsion to move'): any move makes your position worse. Here, if it's White's move, it's a draw; if it's Black's move, White wins." }
+      },
+      {
+        "kind": "quiz", "fen": "8/4k3/8/4K3/4P3/8/8/8 b",
+        "text": { "hy": "Սևերի հերթն է։ Ի՞նչ կլինի։", "en": "It's Black's move. What happens?" },
+        "options": [ { "hy": "Սև արքան կզիջի ճանապարհը, սպիտակը հաղթում է", "en": "The black king must give way: White wins" }, { "hy": "Ոչ-ոքի", "en": "Draw" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է. ուր էլ գնա սև արքան, սպիտակ արքան առաջ կանցնի։", "en": "Right: wherever the black king goes, the white king walks past it." }
+      },
+      {
+        "kind": "move", "fen": "8/4k3/8/4K3/8/4P3/8/8 w", "piece": "e3", "solution": ["e3e4"],
+        "text": { "hy": "Նույն արքաները, բայց զինվորը մեկ վանդակ հետ է։ Քայլիր զինվորով, որ հերթն անցնի սևին։", "en": "The same kings, but the pawn is one square back. Move the pawn so that it's Black's turn." },
+        "success": { "hy": "Սևը ցուգցվանգում է։ Զինվորի այսպիսի «ավելորդ» քայլը որոշում է շատ վերջնախաղեր։", "en": "Black is in zugzwang. A spare pawn move like this decides many endgames." }
+      },
+      {
+        "kind": "move", "fen": "1k6/R7/1K6/8/8/8/8/8 w", "solution": ["a7c7", "b8a8", "c7c8"],
+        "text": { "hy": "Ցուգցվանգն օգնում է նաև մատ տալ։ Սև արքան ունի միայն c8 վանդակը։ Խլիր այն հանգիստ քայլով. սևը ստիպված կգնա անկյուն։ Հետո՝ մատ։", "en": "Zugzwang helps to give mate too. The black king only has c8. Take it away with a quiet move: Black will have to go to the corner. Then mate." },
+        "success": { "hy": "Մատ։ Սևը չէր ուզում քայլել, բայց ստիպված էր։", "en": "Mate! Black didn't want to move, but had to." }
+      },
+      {
+        "kind": "quiz", "fen": "4k3/8/3KP3/8/8/8/8/8 b",
+        "text": { "hy": "Սևերի հերթն է։ Ո՞ր քայլն է փրկում։", "en": "It's Black's move. Which move saves the game?" },
+        "options": [ { "hy": "Kd8", "en": "Kd8" }, { "hy": "Kf8", "en": "Kf8" } ],
+        "answer": 0,
+        "success": { "hy": "Kd8։ e7+-ից հետո Ke8, և սպիտակը կամ պատ է տալիս (Ke6), կամ կորցնում է զինվորին։ Kf8-ից հետո՝ Kd7, և զինվորը կդառնա թագուհի։", "en": "Kd8. After e7+ Ke8, White must either give stalemate (Ke6) or lose the pawn. After Kf8, Kd7 follows and the pawn queens." }
+      }
+    ]
+  },
+  {
+    "key": "Underpromotion",
+    "summary": { "hy": "Երբեմն թագուհին սխալ ընտրություն է. նավակը խուսափում է պատից, իսկ ձին կարող է պատառաքաղ տալ։", "en": "Sometimes a queen is the wrong choice: a rook avoids stalemate, and a knight can fork." },
+    "steps": [
+      {
+        "kind": "show", "fen": "2Q5/k7/8/K7/8/8/8/8 b", "highlight": ["a8", "b8", "b7", "a6", "b6"],
+        "text": { "hy": "Սպիտակը զինվորը դարձրեց թագուհի (c8)։ Բայց նայիր. սևերի հերթն է, արքան շախի տակ չէ և ոչ մի վանդակ չունի։ Պատ է՝ ոչ-ոքի։", "en": "White promoted the pawn to a queen on c8. But look: it's Black's move, the king isn't in check, and it has no square to go to. Stalemate: a draw." }
+      },
+      {
+        "kind": "quiz", "fen": "8/k1P5/8/K7/8/8/8/8 w",
+        "text": { "hy": "Ի՞նչ դարձնել զինվորին այս դիրքում։", "en": "What should the pawn become here?" },
+        "options": [ { "hy": "Թագուհի", "en": "A queen" }, { "hy": "Նավակ", "en": "A rook" } ],
+        "answer": 1,
+        "success": { "hy": "Նավակ։ Այն նույնպես պահում է 8-րդ շարքը, բայց b7-ն ազատ է մնում, ուստի պատ չկա։ Նավակով մատ տալն արդեն գիտես։", "en": "A rook. It also controls the 8th rank but leaves b7 free, so there's no stalemate. You already know how to mate with a rook." }
+      },
+      {
+        "kind": "move", "fen": "8/k1P5/8/K7/8/8/8/8 w", "solution": ["c7c8r"],
+        "text": { "hy": "Տար զինվորը c8. այստեղ այն կդառնա նավակ։", "en": "Push the pawn to c8: here it becomes a rook." },
+        "success": { "hy": "Պատ չկա, և սպիտակը հաղթում է։", "en": "No stalemate, and White wins." }
+      },
+      {
+        "kind": "move", "fen": "8/2q1P3/5k2/8/8/8/6P1/6K1 w", "solution": ["e7e8n", "f6e6", "e8c7"],
+        "text": { "hy": "Իսկ այստեղ զինվորը կդառնա ձի. տար այն e8։ Նոր ձին շախ կտա արքային և կհարձակվի թագուհու վրա։ Հետո վերցրու թագուհուն։", "en": "Here the pawn becomes a knight: push it to e8. The new knight checks the king and attacks the queen. Then take the queen." },
+        "success": { "hy": "Պատառաքաղ ձիով։ Նոր թագուհու դեպքում սևը կպահեր իր թագուհին։", "en": "A knight fork! With a new queen, Black would have kept the queen." }
+      }
+    ]
+  }
+]

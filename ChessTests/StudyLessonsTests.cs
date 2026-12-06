@@ -34,6 +34,20 @@ public sealed class StudyLessonsTests
     }
 
     [Fact]
+    public void AllMateLessons_HaveContent()
+    {
+        StudySection mates = StudyCurriculum.FindSection("Mates")!;
+        Assert.All(mates.Lessons, lesson => Assert.True(StudyLessons.Has(lesson.Key), lesson.Key));
+    }
+
+    [Fact]
+    public void AllEndgameLessons_HaveContent()
+    {
+        StudySection endgames = StudyCurriculum.FindSection("Endgames")!;
+        Assert.All(endgames.Lessons, lesson => Assert.True(StudyLessons.Has(lesson.Key), lesson.Key));
+    }
+
+    [Fact]
     public void EveryLesson_IsInTheCurriculum()
     {
         Assert.NotEmpty(StudyLessons.All);
@@ -204,7 +218,9 @@ public sealed class StudyLessonsTests
         Assert.Equal("Rook", StudyLessons.NextAfter("Board")?.Key);
         Assert.Equal("Fork", StudyLessons.NextAfter("RookMate")?.Key);   // Սկզբնախաղերը և Միջնախաղը դեռ բովանդակություն չունեն
         Assert.Equal("Deflection", StudyLessons.NextAfter("DoubleCheck")?.Key);
-        Assert.Null(StudyLessons.NextAfter("QuietMove"));   // Մատեր և հաջորդ բաժինները դեռ բովանդակություն չունեն
+        Assert.Equal("MateInTwo", StudyLessons.NextAfter("QuietMove")?.Key);
+        Assert.Equal("Opposition", StudyLessons.NextAfter("TwoBishops")?.Key);
+        Assert.Null(StudyLessons.NextAfter("Underpromotion"));   // Հետաքրքիր բաժինը դեռ բովանդակություն չունի
     }
 
     // Մարտավարության «արա քայլը» առաջադրանքներում (Exact) ընդունվում է միայն լուծման քայլը, դրա համար
@@ -299,6 +315,255 @@ public sealed class StudyLessonsTests
 
         Assert.Equal([(Square("e4"), Square("g6"))], mates);
     }
+
+    // ---------------------------------------------------------------
+    // Մատեր
+    // ---------------------------------------------------------------
+
+    // Մատեր բաժնի «արա քայլը» առաջադրանքները (Exact)։
+    public static TheoryData<string, int> MateMoveSteps()
+    {
+        var data = new TheoryData<string, int>();
+        foreach (StudyLesson lesson in StudyCurriculum.FindSection("Mates")!.Lessons)
+        {
+            if (StudyLessons.Find(lesson.Key) is not { } content)
+                continue;
+
+            for (int i = 0; i < content.Steps.Count; i++)
+            {
+                if (content.Steps[i] is { Kind: LessonStepKind.Move, MoveGoal: LessonMoveGoal.Exact })
+                    data.Add(lesson.Key, i);
+            }
+        }
+
+        return data;
+    }
+
+    // Լուծման ամեն քայլ (ոչ միայն առաջինը) պետք է լինի միակը, որը մատ է տալիս մնացած քայլերում։ Այլապես
+    // խաղացողը մեկ այլ, նույնքան արագ մատի համար կլսեր «սխալ է»։
+    [Theory]
+    [MemberData(nameof(MateMoveSteps))]
+    public void MateMove_EveryPlayerMoveIsTheOnlyFastestMate(string key, int stepIndex)
+    {
+        LessonStep step = StudyLessons.Find(key)!.Steps[stepIndex];
+        var session = new LessonMoveSession(step);
+
+        for (int i = 0; i < step.Solution.Count; i += 2)
+        {
+            var position = FenNotation.ParsePosition(Fen(session.Board, session.PlayerColor));
+            int movesLeft = (step.Solution.Count - i + 1) / 2;
+            IReadOnlyList<MoveInfo> mating = TacticSearch.MatingMoves(position, movesLeft);
+            string report = string.Join(" ", mating.Select(move => Uci(move.Start!, move.Target!)));
+
+            Assert.True(mating.Count == 1 && mating[0].Equals(step.Solution[i]),
+                $"{key}[{stepIndex}] move {i}: moves that mate in {movesLeft}: [{report}]");
+
+            if (session.TryMove(step.Solution[i].Start!, step.Solution[i].Target!).Status != LessonMoveStatus.Correct)
+                break;
+
+            session.PlayReply();
+        }
+
+        Assert.True(ChessRules.IsCheckmate(session.Board, ChessRules.Opposite(session.PlayerColor), session.PreviousMove), $"{key}[{stepIndex}]: the last move is not mate");
+    }
+
+    // Մատի պատկերը ցույց տվող դիրքերը պետք է իսկապես մատ լինեն։
+    [Theory]
+    [InlineData("Smothered", 0)]
+    [InlineData("Anastasia", 0)]
+    [InlineData("Arabian", 0)]
+    [InlineData("Boden", 0)]
+    [InlineData("Hook", 0)]
+    [InlineData("TwoBishops", 0)]
+    public void MatePattern_IsCheckmate(string key, int stepIndex)
+    {
+        FenPosition position = StudyLessons.Find(key)!.Steps[stepIndex].StartPosition();
+        Assert.True(ChessRules.IsCheckmate(position.Board, position.ActiveTurn), $"{key}[{stepIndex}] is not mate");
+    }
+
+    // ---------------------------------------------------------------
+    // Վերջնախաղեր
+    // ---------------------------------------------------------------
+
+    public static TheoryData<string, int> EndgameTableMoveSteps() => EndgameMoveSteps(covered: true);
+
+    public static TheoryData<string, int> EndgameOtherMoveSteps() => EndgameMoveSteps(covered: false);
+
+    // Վերջնախաղի «արա քայլը» առաջադրանքները. covered՝ դիրքը կա վերջնախաղային աղյուսակներում (EndgameTable)։
+    private static TheoryData<string, int> EndgameMoveSteps(bool covered)
+    {
+        var data = new TheoryData<string, int>();
+        foreach (StudyLesson lesson in StudyCurriculum.FindSection("Endgames")!.Lessons)
+        {
+            if (StudyLessons.Find(lesson.Key) is not { } content)
+                continue;
+
+            for (int i = 0; i < content.Steps.Count; i++)
+            {
+                if (content.Steps[i].Kind == LessonStepKind.Move && EndgameTable.Covers(content.Steps[i].Fen) == covered)
+                    data.Add(lesson.Key, i);
+            }
+        }
+
+        return data;
+    }
+
+    // Աղյուսակով ստուգում. խաղացողի ընդունվող քայլերը պետք է լինեն ճիշտ այն քայլերը, որոնք պահում են
+    // լավագույն արդյունքը (հաղթանակ/ոչ-ոքի). առանց զինվորի դիրքերում (KQK, KRK)՝ ամենաարագ մատը։
+    //   Exact   — լուծման ամեն քայլ միակն է (մնացածի համար խաղացողը կլսեր «սխալ է», ուստի դրանք պետք է իսկապես վատ լինեն),
+    //             իսկ հակառակորդի պատասխանը նրա լավագույն պաշտպանությունն է;
+    //   Squares — goal-ի վանդակներ տանող քայլերի բազմությունը հավասար է լավագույն քայլերի բազմությանը։
+    [Theory]
+    [MemberData(nameof(EndgameTableMoveSteps))]
+    public void EndgameMove_TablesConfirmTheTask(string key, int stepIndex)
+    {
+        LessonStep step = StudyLessons.Find(key)!.Steps[stepIndex];
+        string where = $"{key}[{stepIndex}]";
+        var session = new LessonMoveSession(step);
+        PieceColor opponent = ChessRules.Opposite(session.PlayerColor);
+
+        if (step.MoveGoal == LessonMoveGoal.Squares)
+        {
+            string fen = Fen(session.Board, session.PlayerColor);
+            List<EndgameTable.MoveResult> moves = ReachableResults(session, fen, expected: null);
+            HashSet<string> accepted = [.. OwnMoves(session)
+                .Where(move => new LessonMoveSession(step).TryMove(move.From, move.To).Status == LessonMoveStatus.Completed)
+                .Select(move => Uci(move.From, move.To))];
+
+            Assert.True(moves.Max(move => move.Outcome) >= 0, $"{where}: the position is lost ({string.Join(" ", moves)})");
+            Assert.True(BestMoves(moves, fen).Select(move => move[..4]).ToHashSet().SetEquals(accepted),
+                $"{where}: accepted {string.Join(" ", accepted.Order())}, table {string.Join(" ", moves)}");
+            return;
+        }
+
+        Assert.Equal(LessonMoveGoal.Exact, step.MoveGoal);
+        for (int i = 0; i < step.Solution.Count; i += 2)
+        {
+            string fen = Fen(session.Board, session.PlayerColor);
+            if (!EndgameTable.Covers(fen))
+                break;
+
+            MoveInfo expected = step.Solution[i];
+            List<EndgameTable.MoveResult> moves = ReachableResults(session, fen, expected);
+            string expectedMove = moves.Single(move => move.Move[..4] == Uci(expected.Start!, expected.Target!)).Move;
+
+            Assert.True(moves.Max(move => move.Outcome) >= 0, $"{where}: move {i}: the position is lost ({string.Join(" ", moves)})");
+            Assert.True(BestMoves(moves, fen).SetEquals([expectedMove]), $"{where}: move {i} ({expectedMove}): table {string.Join(" ", moves)}");
+
+            if (session.TryMove(expected.Start!, expected.Target!).Status != LessonMoveStatus.Correct)
+                break;
+
+            string replyFen = Fen(session.Board, opponent);
+            if (EndgameTable.Covers(replyFen))
+            {
+                IReadOnlyList<EndgameTable.MoveResult> replies = EndgameTable.Analyze(replyFen);
+                MoveInfo reply = step.Solution[i + 1];
+                EndgameTable.MoveResult played = replies.First(move => move.Move[..4] == Uci(reply.Start!, reply.Target!));
+                Assert.True(played.Outcome == replies.Max(move => move.Outcome),
+                    $"{where}: reply {i + 1} ({played}) is not the best defence: {string.Join(" ", replies)}");
+            }
+
+            session.PlayReply();
+        }
+    }
+
+    // Լուսենայի և Ֆիլիդորի դիրքերը (5 խաղաքար) աղյուսակներում չկան. դրանք գրքային դիրքեր են, և այստեղ
+    // միայն ստուգում ենք, որ լուծման քայլը նյութ չի կորցնում։ Մնացածը (օր. ձիով փոխակերպումը) պետք է լինի
+    // միակ լավագույն քայլը, ինչպես մարտավարության դասերում։
+    private static readonly HashSet<string> TextbookEndgames = ["LucenaPhilidor"];
+
+    [Theory]
+    [MemberData(nameof(EndgameOtherMoveSteps))]
+    public void EndgameMove_OutsideTheTables_IsTheBestMove(string key, int stepIndex)
+    {
+        LessonStep step = StudyLessons.Find(key)!.Steps[stepIndex];
+        IReadOnlyList<TacticSearch.RootMove> moves = TacticSearch.Analyze(step.StartPosition(), Math.Max(4, step.Solution.Count), underpromotions: true);
+
+        string solution = new TacticSearch.RootMove(step.Solution[0], 0).Uci;
+        int best = moves[0].Gain;
+        List<string> bestMoves = [.. moves.Where(move => move.Gain == best).Select(move => move.Uci)];
+        string report = string.Join(" ", moves.Take(6));
+
+        if (TextbookEndgames.Contains(key))
+        {
+            Assert.True(bestMoves.Contains(solution), $"{key}[{stepIndex}]: {solution} loses material ({report})");
+            return;
+        }
+
+        Assert.True(best > 0, $"{key}[{stepIndex}]: nothing is won ({report})");
+        Assert.True(bestMoves.SequenceEqual([solution]), $"{key}[{stepIndex}]: best moves {report}");
+    }
+
+    // Դասերի տեքստերում պնդվող արդյունքները (քայլողի տեսանկյունից. 1՝ հաղթում է, 0՝ ոչ-ոքի, -1՝ պարտվում է)։
+    [Theory]
+    [InlineData("SquareRule", 0, -1)]      // g5-ի արքան չի հասնում
+    [InlineData("SquareRule", 1, 0)]       // f5-ի արքան հասնում է
+    [InlineData("PawnToQueen", 3, -1)]     // արքան 6-րդ շարքում, զինվորի առջև
+    [InlineData("PawnToQueen", 4, 0)]      // եզրի զինվոր
+    [InlineData("QueenEndgame", 0, 1)]     // թագուհին հաղթում է d զինվորին
+    [InlineData("QueenEndgame", 3, 0)]     // c զինվորը՝ ոչ-ոքի
+    [InlineData("Zugzwang", 0, 0)]         // սպիտակի քայլով՝ ոչ-ոքի
+    [InlineData("Zugzwang", 1, -1)]        // սևի քայլով՝ սպիտակը հաղթում է
+    [InlineData("Zugzwang", 4, 0)]         // Kd8-ով սևը փրկվում է
+    [InlineData("Underpromotion", 0, 0)]   // պատ
+    [InlineData("Underpromotion", 1, 1)]   // նավակով սպիտակը հաղթում է
+    public void EndgameClaims_MatchTheTables(string key, int stepIndex, int outcome)
+    {
+        Assert.Equal(outcome, Math.Sign(EndgameTable.Evaluate(StudyLessons.Find(key)!.Steps[stepIndex].Fen)));
+    }
+
+    [Fact]
+    public void ZugzwangQuiz_OnlyKd8Saves()
+    {
+        IReadOnlyList<EndgameTable.MoveResult> moves = EndgameTable.Analyze(StudyLessons.Find("Zugzwang")!.Steps[4].Fen);
+        Assert.Equal(["e8d8"], moves.Where(move => move.Outcome == 0).Select(move => move.Move));
+    }
+
+    [Fact]
+    public void UnderpromotionQuiz_QueenStalematesAndRookWins()
+    {
+        Dictionary<string, int> moves = EndgameTable.Analyze(StudyLessons.Find("Underpromotion")!.Steps[1].Fen)
+            .ToDictionary(move => move.Move, move => move.Outcome);
+
+        Assert.Equal(0, moves["c7c8q"]);
+        Assert.Equal(1, moves["c7c8r"]);
+    }
+
+    // Աղյուսակի քայլերը, որոնք խաղացողը կարող է անել այս պահին (խաղաքարի սահմանափակումով)։ Փոխակերպման
+    // տեսակը էջում չի ընտրվում. լուծման քայլի համար այն վերցվում է լուծումից, մնացածի համար՝ թագուհի։
+    private static List<EndgameTable.MoveResult> ReachableResults(LessonMoveSession session, string fen, MoveInfo? expected)
+    {
+        HashSet<string> allowed = [.. OwnMoves(session).Select(move => Uci(move.From, move.To))];
+        string? expectedSquares = expected is null ? null : Uci(expected.Start!, expected.Target!);
+        string expectedPromotion = expected?.PromotionType switch
+        {
+            PieceType.Rook => "r",
+            PieceType.Bishop => "b",
+            PieceType.Knight => "n",
+            _ => "q",
+        };
+
+        return [.. EndgameTable.Analyze(fen).Where(move =>
+            allowed.Contains(move.Move[..4]) &&
+            (move.Move.Length == 4 || move.Move[4..] == (move.Move[..4] == expectedSquares ? expectedPromotion : "q")))];
+    }
+
+    // Լավագույն քայլերը. արդյունքով (հաղթանակ/ոչ-ոքի), իսկ առանց զինվորի հաղթող դիրքերում՝ ամենաարագ մատը։
+    private static HashSet<string> BestMoves(List<EndgameTable.MoveResult> moves, string fen)
+    {
+        bool pawnless = !fen.Split(' ')[0].Any(c => c is 'p' or 'P');
+        int bestOutcome = moves.Max(move => move.Outcome);
+        int bestScore = moves.Max(move => move.Score);
+
+        return [.. moves
+            .Where(move => pawnless && bestOutcome > 0 ? move.Score == bestScore : move.Outcome == bestOutcome)
+            .Select(move => move.Move)];
+    }
+
+    private static string Fen(ChessBoard board, PieceColor turn) =>
+        $"{FenNotation.ToBoardPlacement(board)} {(turn == PieceColor.White ? "w" : "b")}";
+
+    private static string Uci(PiecePosition from, PiecePosition to) => $"{TacticSearch.Name(from)}{TacticSearch.Name(to)}";
 
     // ---------------------------------------------------------------
 

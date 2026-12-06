@@ -1,0 +1,181 @@
+[
+  {
+    "key": "MateInTwo",
+    "summary": { "hy": "Մատ երկու քայլում. առաջին քայլը ստիպում է, երկրորդը՝ մատ է։ Սկսիր շախերից։", "en": "Mate in two: the first move forces, the second one mates. Start with checks." },
+    "steps": [
+      {
+        "kind": "show", "fen": "6rk/6p1/4Q2p/1p6/7R/2p4P/1q4PK/8 w", "arrows": ["h4-h6"],
+        "text": { "hy": "Մատ երկու քայլում փնտրելիս նախ նայիր շախերին և վերցնումներին։ Լավագույն առաջին քայլը հաճախ զոհաբերություն է, որը բացում է արքային։", "en": "When looking for mate in two, check the checks and captures first. The best first move is often a sacrifice that opens up the king." }
+      },
+      {
+        "kind": "move", "fen": "6rk/6p1/4Q2p/1p6/7R/2p4P/1q4PK/8 w", "solution": ["h4h6", "g7h6", "e6h6"],
+        "text": { "hy": "Մատ տուր երկու քայլում։", "en": "Mate in two." },
+        "success": { "hy": "Նավակի զոհաբերությունը բացեց h սյունակը, և թագուհին մատ տվեց։", "en": "The rook sacrifice opened the h-file, and the queen gave mate." }
+      },
+      {
+        "kind": "move", "fen": "3R2bk/1q4pp/p6r/4Q3/4P3/P7/1P3PPP/6K1 w", "solution": ["d8g8", "h8g8", "e5e8"],
+        "text": { "hy": "Եվս մեկը. մատ երկու քայլում։", "en": "One more: mate in two." },
+        "success": { "hy": "Նավակը տարավ արքային g8, և վերջին շարքը դարձավ թակարդ։", "en": "The rook dragged the king to g8, and the back rank became a trap." }
+      },
+      {
+        "kind": "quiz", "fen": "1kr5/p1p5/1pP5/5Q2/4R3/P4P1p/1P5q/1K6 w",
+        "text": { "hy": "Որտեղի՞ց սկսել մատ փնտրելը։", "en": "Where should you start looking for mate?" },
+        "options": [ { "hy": "Շախերից և վերցնումներից", "en": "Checks and captures" }, { "hy": "Հանգիստ քայլերից", "en": "Quiet moves" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է։ Այստեղ՝ Qxc8+ Kxc8 Re8#։", "en": "Right. Here: Qxc8+ Kxc8 Re8#." },
+        "arrows": ["f5-c8", "e4-e8"]
+      }
+    ]
+  },
+  {
+    "key": "Smothered",
+    "summary": { "hy": "Խեղդված մատ. արքան շրջապատված է իր խաղաքարերով, և ձին մատ է տալիս։", "en": "Smothered mate: the king is boxed in by its own pieces, and a knight gives mate." },
+    "steps": [
+      {
+        "kind": "show", "fen": "6rk/5Npp/8/8/8/8/8/6K1 b", "highlight": ["h8"],
+        "text": { "hy": "Խեղդված մատ. սև արքան չի կարող շարժվել, որովհետև իր խաղաքարերն են շուրջը։ Ձին ցատկում է նրանց վրայով և մատ տալիս։", "en": "Smothered mate: the black king can't move because its own pieces surround it. The knight jumps over them and gives mate." }
+      },
+      {
+        "kind": "move", "fen": "7k/6pp/3N1p2/3q4/r6P/6P1/5P2/4R1K1 w", "solution": ["e1e8", "d5g8", "d6f7"],
+        "text": { "hy": "Ստիպիր սևին փակել արքայի վերջին վանդակը, հետո մատ տուր ձիով։", "en": "Force Black to block the king's last square, then mate with the knight." },
+        "success": { "hy": "Թագուհին ինքը փակեց g8-ը. խեղդված մատ։", "en": "The queen blocked g8 itself: smothered mate." }
+      },
+      {
+        "kind": "move", "fen": "7k/p5pp/7n/6N1/8/P6P/1r4P1/5R1K w", "solution": ["f1f8", "h6g8", "g5f7"],
+        "text": { "hy": "Նույն գաղափարը. մատ երկու քայլում։", "en": "The same idea: mate in two." },
+        "success": { "hy": "Սևի ձին փակեց g8-ը, իսկ քոնը մատ տվեց։", "en": "Black's knight blocked g8, and yours gave mate." }
+      },
+      {
+        "kind": "quiz", "fen": "6rk/5Npp/8/8/8/8/8/6K1 b",
+        "text": { "hy": "Ո՞ր խաղաքարը կարող է խեղդված մատ տալ։", "en": "Which piece can give a smothered mate?" },
+        "options": [ { "hy": "Ձին", "en": "The knight" }, { "hy": "Թագուհին", "en": "The queen" } ],
+        "answer": 0,
+        "success": { "hy": "Ձին. միայն նա է ցատկում խաղաքարերի վրայով, և նրա շախը չի կարելի փակել։", "en": "The knight: only it jumps over pieces, and its check can't be blocked." }
+      }
+    ]
+  },
+  {
+    "key": "Anastasia",
+    "summary": { "hy": "Անաստասիայի մատ. ձին փակում է փախուստը, նավակը մատ է տալիս եզրի սյունակով։", "en": "Anastasia's mate: the knight cuts off the escape, and the rook mates along the edge file." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/4N1pk/8/8/8/8/8/4K2R b", "highlight": ["g8", "g6"],
+        "text": { "hy": "Անաստասիայի մատ. e7-ի ձին խլում է g8 և g6 վանդակները, սեփական g7 զինվորը փակում է արքային, իսկ նավակը մատ է տալիս h սյունակով։", "en": "Anastasia's mate: the knight on e7 takes away g8 and g6, the king's own g7 pawn hems it in, and the rook mates along the h-file." }
+      },
+      {
+        "kind": "move", "fen": "8/2p3p1/1bNp2k1/1P3R2/6K1/1r6/8/8 w", "solution": ["c6e7", "g6h7", "f5h5"],
+        "text": { "hy": "Մատ տուր երկու քայլում։", "en": "Mate in two." },
+        "success": { "hy": "Ձին շախ տվեց և խլեց վանդակները, նավակը մատ տվեց։", "en": "The knight checked and took away the squares; the rook gave mate." }
+      },
+      {
+        "kind": "move", "fen": "5R2/8/8/6p1/1r1n2k1/5N2/5P1K/8 w", "solution": ["f3e5", "g4h5", "f8h8"],
+        "text": { "hy": "Եվս մեկը. մատ երկու քայլում։", "en": "One more: mate in two." },
+        "success": { "hy": "Ձին արքային քշեց եզր, իսկ նավակը մատ տվեց h սյունակով։", "en": "The knight drove the king to the edge, and the rook mated on the h-file." }
+      }
+    ]
+  },
+  {
+    "key": "Arabian",
+    "summary": { "hy": "Արաբական մատ. նավակը մատ է տալիս անկյունում, իսկ ձին պաշտպանում է նավակին։", "en": "Arabian mate: the rook mates in the corner, and the knight protects the rook." },
+    "steps": [
+      {
+        "kind": "show", "fen": "7k/7R/5N2/8/8/8/8/6K1 b", "arrows": ["f6-h7"],
+        "text": { "hy": "Արաբական մատ՝ ամենահին հայտնի մատերից մեկը։ Նավակը մատ է տալիս արքային անկյունում, ձին պաշտպանում է նավակին և խլում g8-ը։", "en": "Arabian mate, one of the oldest known mates. The rook mates the king in the corner, while the knight protects the rook and covers g8." }
+      },
+      {
+        "kind": "move", "fen": "5bk1/1R6/6p1/r6N/6K1/8/8/8 w", "solution": ["h5f6", "g8h8", "b7h7"],
+        "text": { "hy": "Մատ տուր երկու քայլում։", "en": "Mate in two." },
+        "success": { "hy": "Ձին շախով քշեց արքային անկյուն և պաշտպանեց նավակին։", "en": "The knight drove the king into the corner with check and protected the rook." }
+      },
+      {
+        "kind": "move", "fen": "4Nbk1/3R4/4p1p1/8/1p2KPP1/2r5/8/8 w", "solution": ["e8f6", "g8h8", "d7h7"],
+        "text": { "hy": "Նույն պատկերը. մատ երկու քայլում։", "en": "The same pattern: mate in two." },
+        "success": { "hy": "Արաբական մատ։", "en": "Arabian mate!" }
+      }
+    ]
+  },
+  {
+    "key": "MateInThree",
+    "summary": { "hy": "Մատ երեք քայլում. երբեմն առաջին քայլը հանգիստ է, բայց ստեղծում է անխուսափելի սպառնալիք։", "en": "Mate in three: sometimes the first move is quiet but creates a threat that can't be stopped." },
+    "steps": [
+      {
+        "kind": "show", "fen": "6k1/3R1p2/5P2/6K1/7p/8/8/7r w", "arrows": ["g5-h6", "d7-d8"],
+        "text": { "hy": "Ամեն մատ չէ, որ սկսվում է շախով։ Այստեղ սպիտակ արքան մոտենում է (Kh6), և սպառնում է Rd8 մատը։ Սևը կարող է միայն հետաձգել այն։", "en": "Not every mate starts with a check. Here the white king steps up (Kh6) and threatens mate with Rd8. Black can only delay it." }
+      },
+      {
+        "kind": "move", "fen": "6k1/3R1p2/5P2/6K1/7p/8/8/7r w", "solution": ["g5h6", "h1e1", "d7d8", "e1e8", "d8e8"],
+        "text": { "hy": "Մատ տուր երեք քայլում։", "en": "Mate in three." },
+        "success": { "hy": "Հանգիստ արքայի քայլը որոշեց ամեն ինչ։", "en": "The quiet king move decided everything." }
+      },
+      {
+        "kind": "move", "fen": "R7/7k/6p1/6b1/P4P2/1r4r1/3R4/7K w", "solution": ["d2d7", "g5e7", "d7e7", "h7h6", "a8h8"],
+        "text": { "hy": "Եվս մեկը. մատ երեք քայլում։", "en": "One more: mate in three." },
+        "success": { "hy": "Երկու նավակները միասին մատ տվեցին։", "en": "The two rooks mated together." }
+      }
+    ]
+  },
+  {
+    "key": "Boden",
+    "summary": { "hy": "Բոդենի մատ. երկու փիղ խաչաձև անկյունագծերով մատ են տալիս երկար փոխատեղված արքային։", "en": "Boden's mate: two bishops on crossing diagonals mate a king castled queenside." },
+    "steps": [
+      {
+        "kind": "show", "fen": "2kr4/3p4/B7/8/5B2/8/8/6K1 b", "arrows": ["a6-c8", "f4-b8"],
+        "text": { "hy": "Բոդենի մատ. a6-ի փիղը շախ է տալիս, f4-ի փիղը խլում է b8 և c7 վանդակները, իսկ սեփական d8 նավակն ու d7 զինվորը փակում են արքային։", "en": "Boden's mate: the bishop on a6 gives check, the bishop on f4 covers b8 and c7, and the king's own rook on d8 and pawn on d7 box it in." }
+      },
+      {
+        "kind": "move", "fen": "2kr3r/pp1n1p2/q1b5/3P3p/2R2Bp1/8/4BPPP/2R3K1 w", "solution": ["c4c6", "a6c6", "c1c6", "b7c6", "e2a6"],
+        "text": { "hy": "Մատ տուր երեք քայլում. բացիր անկյունագիծը քո փղի համար։", "en": "Mate in three: open the diagonal for your bishop." },
+        "success": { "hy": "Երկու նավակների զոհաբերությունը բացեց ճանապարհը, և փղերը մատ տվեցին։", "en": "Sacrificing both rooks cleared the way, and the bishops gave mate." }
+      },
+      {
+        "kind": "quiz", "fen": "2kr4/3p4/B7/8/5B2/8/8/6K1 b",
+        "text": { "hy": "Ի՞նչն է օգնում Բոդենի մատին։", "en": "What helps Boden's mate work?" },
+        "options": [ { "hy": "Սևի սեփական խաղաքարերը, որոնք փակում են արքային", "en": "Black's own pieces boxing the king in" }, { "hy": "Սպիտակ արքան", "en": "The white king" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է. d8 նավակն ու d7 զինվորը արքային թողնում են առանց վանդակների։", "en": "Right: the rook on d8 and pawn on d7 leave the king with no squares." }
+      }
+    ]
+  },
+  {
+    "key": "Hook",
+    "summary": { "hy": "Կեռիկ մատ. նավակը պաշտպանում է ձին, ձիուն՝ զինվորը, և միասին նրանք փակում են արքային։", "en": "Hook mate: the knight protects the rook, a pawn protects the knight, and together they trap the king." },
+    "steps": [
+      {
+        "kind": "show", "fen": "5R2/5kp1/6N1/5P2/8/8/8/6K1 b", "arrows": ["g6-f8", "f5-g6"],
+        "text": { "hy": "Կեռիկ մատ. նավակը f8-ում մատ է տալիս, ձին պաշտպանում է նավակին և խլում e7-ը, իսկ զինվորը պաշտպանում է ձիուն և խլում e6-ը։ Շղթան կեռիկի պես է։", "en": "Hook mate: the rook on f8 gives mate, the knight protects the rook and covers e7, and the pawn protects the knight and covers e6. The chain looks like a hook." }
+      },
+      {
+        "kind": "move", "fen": "R7/6pk/2ppN2p/4nP2/2r5/8/3K4/8 w", "solution": ["e6f8", "h7g8", "f8g6", "g8f7", "a8f8"],
+        "text": { "hy": "Մատ տուր երեք քայլում։ Ձին պետք է հասնի g6, զինվորի պաշտպանության տակ։", "en": "Mate in three. The knight must reach g6, under the pawn's protection." },
+        "success": { "hy": "Նավակը, ձին և զինվորը կազմեցին կեռիկը։", "en": "Rook, knight and pawn formed the hook." }
+      },
+      {
+        "kind": "quiz", "fen": "5R2/5kp1/6N1/5P2/8/8/8/6K1 b",
+        "text": { "hy": "Ո՞վ է պաշտպանում g6-ի ձիուն։", "en": "What protects the knight on g6?" },
+        "options": [ { "hy": "f5 զինվորը", "en": "The f5 pawn" }, { "hy": "f8 նավակը", "en": "The f8 rook" } ],
+        "answer": 0,
+        "success": { "hy": "f5 զինվորը. առանց նրա արքան կվերցներ ձիուն։", "en": "The f5 pawn. Without it, the king would take the knight." }
+      }
+    ]
+  },
+  {
+    "key": "TwoBishops",
+    "summary": { "hy": "Երկու փղերի մատ. մեկը շախ է տալիս, մյուսը խլում է փախուստի վանդակները։", "en": "Two-bishop mate: one bishop gives check, the other covers the escape squares." },
+    "steps": [
+      {
+        "kind": "show", "fen": "7k/5B1p/6p1/4B3/8/8/8/6K1 b", "arrows": ["e5-h8", "f7-g8"],
+        "text": { "hy": "Երկու փիղ կողք կողքի անկյունագծերով։ e5-ի փիղը շախ է տալիս և խլում g7-ը, f7-ի փիղը խլում է g8-ը։", "en": "Two bishops on neighbouring diagonals. The bishop on e5 gives check and covers g7, the bishop on f7 covers g8." }
+      },
+      {
+        "kind": "move", "fen": "3r3k/2b2B1p/b5p1/8/8/5P2/4p1PP/4B1K1 w", "solution": ["e1c3", "d8d4", "c3d4", "c7e5", "d4e5"],
+        "text": { "hy": "Մատ տուր երեք քայլում։", "en": "Mate in three." },
+        "success": { "hy": "Մեծ անկյունագիծը քոնն է, և երկու փղերը մատ տվեցին։", "en": "The long diagonal is yours, and the two bishops gave mate." }
+      },
+      {
+        "kind": "move", "fen": "7k/1p5p/4Bbp1/nP3p2/4p3/2r1B1P1/5PK1/3R4 w", "solution": ["d1d8", "f6d8", "e3d4", "d8f6", "d4f6"],
+        "text": { "hy": "Եվս մեկը. մատ երեք քայլում։ Նախ շեղիր սևի փղին։", "en": "One more: mate in three. First lure Black's bishop away." },
+        "success": { "hy": "Նավակի զոհաբերությունից հետո փղերը մատ տվեցին։", "en": "After the rook sacrifice, the bishops gave mate." }
+      }
+    ]
+  }
+]
