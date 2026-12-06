@@ -1,0 +1,147 @@
+[
+  {
+    "key": "Fork",
+    "summary": { "hy": "Պատառաքաղ. մեկ խաղաքարը միանգամից հարձակվում է երկուսի վրա, և հակառակորդը կարող է փրկել միայն մեկին։", "en": "Fork: one piece attacks two at once, and the opponent can save only one." },
+    "steps": [
+      {
+        "kind": "show", "fen": "r3k3/2N5/8/8/8/8/8/4K3 b", "arrows": ["c7-e8", "c7-a8"],
+        "text": { "hy": "Ձին c7-ում շախ է տալիս արքային և միաժամանակ հարձակվում a8-ի նավակի վրա։ Սևերը պետք է փրկեն արքային, իսկ հետո ձին կվերցնի նավակին։ Սա պատառաքաղ է։", "en": "The knight on c7 checks the king and attacks the rook on a8 at the same time. Black must save the king, and then the knight takes the rook. This is a fork." }
+      },
+      {
+        "kind": "move", "fen": "6k1/5ppp/2q5/3N4/8/8/5PPP/6K1 w", "solution": ["d5e7", "g8h8", "e7c6"],
+        "text": { "hy": "Թագուհին հարձակվում է ձիու վրա, բայց ձին ունի ավելի լավ քայլ։ Պատառաքաղ տուր արքային և թագուհուն։", "en": "The queen attacks your knight, but the knight has a better move. Fork the king and the queen." },
+        "success": { "hy": "Ճիշտ է. շախից հետո ձին վերցրեց թագուհուն։", "en": "Right. After the check, the knight took the queen." }
+      },
+      {
+        "kind": "move", "fen": "6k1/5ppp/2r1n3/8/3P4/8/5PPP/6K1 w", "solution": ["d4d5", "c6c8", "d5e6"],
+        "text": { "hy": "Պատառաքաղ կարող է տալ նաև զինվորը։ Հարձակվիր միանգամից նավակի և ձիու վրա։", "en": "A pawn can fork too. Attack the rook and the knight at once." },
+        "success": { "hy": "Ճիշտ է. նավակը փախավ, և զինվորը վերցրեց ձիուն։", "en": "Right. The rook ran away, and the pawn took the knight." }
+      },
+      {
+        "kind": "move", "fen": "r5k1/6pp/8/8/8/8/5PPP/3Q2K1 w", "solution": ["d1d5", "g8f8", "d5a8"],
+        "text": { "hy": "Թագուհին հարձակվում է բոլոր ուղղություններով։ Շախ տուր այնպես, որ միաժամանակ հարձակվես a8-ի նավակի վրա։", "en": "The queen attacks in every direction. Give a check that also attacks the rook on a8." },
+        "success": { "hy": "Ճիշտ է. թագուհին d5-ից շախ տվեց, հետո վերցրեց նավակին։", "en": "Right. The queen checked from d5, then took the rook." }
+      },
+      {
+        "kind": "quiz", "fen": "8/8/8/2n1n3/3K4/8/8/7k w", "arrows": ["d4-c5", "d4-e5"],
+        "text": { "hy": "Ո՞ր խաղաքարերը կարող են պատառաքաղ տալ։", "en": "Which pieces can give a fork?" },
+        "options": [ { "hy": "Միայն ձին", "en": "Only the knight" }, { "hy": "Ցանկացած խաղաքար", "en": "Any piece" } ],
+        "answer": 1,
+        "success": { "hy": "Ճիշտ է. ցանկացած խաղաքար, նույնիսկ արքան։ Այստեղ արքան հարձակվում է երկու ձիու վրա։", "en": "Right. Any piece, even the king. Here the king attacks both knights." }
+      }
+    ]
+  },
+  {
+    "key": "Pin",
+    "summary": { "hy": "Կապ. խաղաքարը չի կարող հեռանալ, որովհետև նրա հետևում ավելի արժեքավոր խաղաքար է, հաճախ՝ արքան։", "en": "Pin: a piece can't move away because a more valuable piece, often the king, stands behind it." },
+    "steps": [
+      {
+        "kind": "show", "fen": "4k3/8/2n5/1B6/8/8/8/4K3 b", "arrows": ["b5-e8"], "highlight": ["c6"],
+        "text": { "hy": "Փիղը հարձակվում է c6-ի ձիու վրա, իսկ ձիու հետևում արքան է։ Եթե ձին հեռանա, արքան կմնա շախի տակ, իսկ այդպես քայլել չի կարելի։ Ձին կապված է։", "en": "The bishop attacks the knight on c6, and the king stands behind it. If the knight moved, the king would be in check, which isn't allowed. The knight is pinned." }
+      },
+      {
+        "kind": "quiz", "fen": "4k3/8/2n5/1B6/8/8/8/4K3 b", "arrows": ["b5-e8"],
+        "text": { "hy": "Կարո՞ղ է c6-ի ձին քայլել։", "en": "Can the knight on c6 move?" },
+        "options": [ { "hy": "Այո", "en": "Yes" }, { "hy": "Ոչ", "en": "No" } ],
+        "answer": 1,
+        "success": { "hy": "Ոչ. արքային կապված խաղաքարը ոչ մի օրինական քայլ չունի։", "en": "No. A piece pinned to the king has no legal moves." }
+      },
+      {
+        "kind": "move", "fen": "4k3/5ppp/8/4q3/8/8/5PPP/R4K2 w", "solution": ["a1e1", "e5e1", "f1e1"],
+        "text": { "hy": "Թագուհին և արքան նույն սյունակում են։ Կապիր թագուհուն նավակով։", "en": "The queen and king are on the same file. Pin the queen with your rook." },
+        "success": { "hy": "Ճիշտ է. կապված թագուհին կարող էր քայլել միայն e սյունակով։ Նա վերցրեց նավակին, իսկ արքան՝ նրան. թագուհի՝ նավակի դիմաց։", "en": "Right. The pinned queen could only move along the e-file. She took the rook, and your king took her: a queen for a rook." }
+      },
+      {
+        "kind": "move", "fen": "4k3/5ppp/2n5/1B6/3P4/8/5PPP/6K1 w", "solution": ["d4d5", "e8e7", "d5c6"],
+        "text": { "hy": "Կապված ձին չի կարող փախչել։ Հարձակվիր նրա վրա զինվորով։", "en": "The pinned knight can't run away. Attack it with a pawn." },
+        "success": { "hy": "Ճիշտ է. ձին չհասցրեց հեռանալ, և զինվորը վերցրեց նրան։", "en": "Right. The knight had no time to escape, and the pawn took it." }
+      },
+      {
+        "kind": "quiz", "fen": "3q2k1/5ppp/5n2/6B1/8/8/5PPP/6K1 b", "arrows": ["g5-d8"],
+        "text": { "hy": "Այստեղ ձիու հետևում թագուհին է, ոչ թե արքան։ Կարո՞ղ է f6-ի ձին քայլել։", "en": "Here the queen stands behind the knight, not the king. Can the knight on f6 move?" },
+        "options": [ { "hy": "Կարող է, բայց թագուհին կկորչի", "en": "Yes, but the queen will be lost" }, { "hy": "Չի կարող. դա օրինական չէ", "en": "No, it's illegal" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է. եթե հետևում թագուհին է, քայլն օրինական է, բայց թանկ կարժենա։", "en": "Right. With the queen behind, the move is legal, but it costs a lot." }
+      }
+    ]
+  },
+  {
+    "key": "Skewer",
+    "summary": { "hy": "Շամփուր. հարձակվում ես թանկ խաղաքարի վրա, որի հետևում մեկ այլ խաղաքար է։ Երբ առաջինը հեռանում է, վերցնում ես երկրորդին։", "en": "Skewer: attack a valuable piece with another piece behind it. When the first one moves away, you take the second." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/8/8/R3k2q/8/8/8/2K5 b", "arrows": ["a5-h5"], "highlight": ["e5", "h5"],
+        "text": { "hy": "Նավակը շախ է տալիս արքային, իսկ արքայի հետևում թագուհին է։ Արքան պետք է հեռանա, և նավակը կվերցնի թագուհուն։ Սա շամփուր է՝ կապի հակառակը. այստեղ թանկ խաղաքարն է առջևում։", "en": "The rook checks the king, and the queen stands behind the king. The king must step aside, and the rook takes the queen. This is a skewer, the opposite of a pin: the valuable piece is in front." }
+      },
+      {
+        "kind": "move", "fen": "8/8/2k3q1/8/8/8/5PPP/R5K1 w", "solution": ["a1a6", "c6d7", "a6g6"],
+        "text": { "hy": "Արքան և թագուհին նույն շարքում են։ Շախ տուր նավակով և շահիր թագուհուն։", "en": "The king and queen are on the same rank. Check with the rook and win the queen." },
+        "success": { "hy": "Ճիշտ է. արքան հեռացավ շարքից, և նավակը վերցրեց թագուհուն։", "en": "Right. The king left the rank, and the rook took the queen." }
+      },
+      {
+        "kind": "move", "fen": "r7/8/2k5/8/8/3B4/5PPP/6K1 w", "solution": ["d3e4", "c6d6", "e4a8"],
+        "text": { "hy": "Շամփուր կարող է տալ նաև փիղը։ Շախ տուր այնպես, որ արքայի հետևում մնա նավակը։", "en": "A bishop can skewer too. Give a check with the rook standing behind the king." },
+        "success": { "hy": "Ճիշտ է. արքան հեռացավ, և փիղը վերցրեց a8-ի նավակին։", "en": "Right. The king stepped aside, and the bishop took the rook on a8." }
+      },
+      {
+        "kind": "quiz", "fen": "7q/8/5k2/8/8/2B5/8/6K1 b", "arrows": ["c3-h8"],
+        "text": { "hy": "Սա շամփուր է։ Ո՞ր խաղաքարն է կանգնած առջևում։", "en": "This is a skewer. Which piece stands in front?" },
+        "options": [ { "hy": "Ավելի արժեքավորը", "en": "The more valuable one" }, { "hy": "Պակաս արժեքավորը", "en": "The less valuable one" } ],
+        "answer": 0,
+        "success": { "hy": "Ճիշտ է. շամփուրում թանկն է առջևում և ստիպված է հեռանալ։ Կապում հակառակն է՝ էժանն է առջևում և չի կարող շարժվել։", "en": "Right. In a skewer the valuable piece is in front and has to move. A pin is the opposite: the cheaper piece is in front and can't move." }
+      }
+    ]
+  },
+  {
+    "key": "Discovered",
+    "summary": { "hy": "Բաց հարձակում. խաղաքարը հեռանում է և բացում հետևում կանգնած խաղաքարի գիծը։ Մեկ քայլով՝ երկու հարձակում։", "en": "Discovered attack: a piece moves away and opens the line of the piece behind it. Two attacks in one move." },
+    "steps": [
+      {
+        "kind": "show", "fen": "8/3q4/8/8/8/3B4/8/3Q4 w", "arrows": ["d1-d7"], "highlight": ["d3"],
+        "text": { "hy": "Թագուհու գիծը փակել է սեփական փիղը։ Հենց որ փիղը հեռանա, թագուհին կհարձակվի d7-ի թագուհու վրա։ Իսկ եթե փիղն էլ նույն քայլով ինչ-որ բանի վրա հարձակվի, հակառակորդը չի հասցնի պատասխանել երկուսին։", "en": "Your own bishop blocks the queen's line. As soon as the bishop moves, the queen attacks the queen on d7. And if the bishop attacks something with that same move, the opponent can't answer both." }
+      },
+      {
+        "kind": "tap", "fen": "8/6k1/8/8/3N4/8/1B6/4R1K1 w", "goal": ["d4"],
+        "text": { "hy": "Ո՞ր խաղաքարի քայլը կբացի շախ։ Հպիր նրան։", "en": "Which piece will uncover a check when it moves? Tap it." },
+        "success": { "hy": "Ճիշտ է. ձին փակում է փղի գիծը։ Նրա ցանկացած քայլ շախ կտա g7-ի արքային։", "en": "Right. The knight blocks the bishop's line. Any knight move gives check to the king on g7." }
+      },
+      {
+        "kind": "move", "fen": "6k1/3q1ppp/8/8/8/3B4/5PPP/3Q2K1 w", "solution": ["d3h7", "g8h7", "d1d7"],
+        "text": { "hy": "Սևերի թագուհին հարձակվում է փղի վրա։ Տեղափոխիր փիղը շախով և բաց թագուհուդ գիծը։", "en": "Black's queen attacks your bishop. Move the bishop with check and open your queen's line." },
+        "success": { "hy": "Ճիշտ է. սևերը պետք է պատասխանեին շախին, և թագուհին վերցրեց թագուհուն։", "en": "Right. Black had to answer the check, and your queen took the queen." }
+      },
+      {
+        "kind": "move", "fen": "4k3/8/1q6/4N3/8/8/5PPP/4R1K1 w", "solution": ["e5c4", "e8f8", "c4b6"],
+        "text": { "hy": "Ձին հեռանալով կբացի նավակի շախը։ Ընտրիր այնպիսի վանդակ, որտեղից ձին կհարձակվի թագուհու վրա, և արքան չի կարողանա նրան վերցնել։", "en": "When the knight moves, the rook gives check. Choose a square where the knight attacks the queen and the king can't take it." },
+        "success": { "hy": "Ճիշտ է. նավակը շախ տվեց, իսկ ձին վերցրեց թագուհուն։", "en": "Right. The rook gave check, and the knight took the queen." }
+      }
+    ]
+  },
+  {
+    "key": "DoubleCheck",
+    "summary": { "hy": "Կրկնակի շախ. երկու խաղաքար միաժամանակ շախ են տալիս։ Միակ փրկությունը արքայի քայլն է։", "en": "Double check: two pieces give check at once. The only defence is to move the king." },
+    "steps": [
+      {
+        "kind": "show", "fen": "4k3/8/5N2/8/8/8/8/4R1K1 b", "arrows": ["e1-e8", "f6-e8"],
+        "text": { "hy": "Նավակը և ձին միաժամանակ շախ են տալիս։ Մեկ քայլով չես փակի երկու շախը և չես վերցնի երկու խաղաքարը։ Մնում է միայն արքայով քայլել։", "en": "The rook and the knight check at the same time. One move can't block both checks or take both pieces. The only way out is a king move." }
+      },
+      {
+        "kind": "quiz", "fen": "3qk3/8/5N2/8/8/8/8/4R1K1 b", "arrows": ["e1-e8"],
+        "text": { "hy": "Սևերի թագուհին կարող է վերցնել ձիուն։ Դա կփրկի՞ արքային։", "en": "Black's queen can take the knight. Does that save the king?" },
+        "options": [ { "hy": "Այո", "en": "Yes" }, { "hy": "Ոչ", "en": "No" } ],
+        "answer": 1,
+        "success": { "hy": "Ոչ. նավակի շախը կմնա։ Կրկնակի շախից փրկվում են միայն արքայի քայլով։", "en": "No. The rook's check would remain. Only a king move escapes a double check." }
+      },
+      {
+        "kind": "move", "fen": "4k3/1q6/8/8/4N3/8/5PPP/4R1K1 w", "solution": ["e4d6", "e8f8", "d6b7"],
+        "text": { "hy": "Տուր կրկնակի շախ այնպես, որ ձին միաժամանակ հարձակվի թագուհու վրա։", "en": "Give a double check where the knight also attacks the queen." },
+        "success": { "hy": "Ճիշտ է. սևերը կարող էին միայն արքայով քայլել, և ձին վերցրեց թագուհուն։", "en": "Right. Black could only move the king, and the knight took the queen." }
+      },
+      {
+        "kind": "move", "fen": "3qkb2/3p4/8/8/4B3/8/5PPP/4R1K1 w", "accept": "mate",
+        "text": { "hy": "Կրկնակի շախը հաճախ մատ է։ Մատ տուր մեկ քայլով։", "en": "A double check is often mate. Checkmate in one move." },
+        "success": { "hy": "Ճիշտ է. երկու շախ միանգամից, իսկ արքան փախչելու վանդակ չունի։", "en": "Right. Two checks at once, and the king has nowhere to go." }
+      }
+    ]
+  }
+]

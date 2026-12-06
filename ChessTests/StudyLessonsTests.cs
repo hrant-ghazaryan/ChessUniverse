@@ -27,6 +27,13 @@ public sealed class StudyLessonsTests
     }
 
     [Fact]
+    public void AllBasicTacticsLessons_HaveContent()
+    {
+        StudyGroup basic = StudyCurriculum.FindSection("Tactics")!.Groups.Single(group => group.Key == "BasicTactics");
+        Assert.All(basic.Lessons, lesson => Assert.True(StudyLessons.Has(lesson.Key), lesson.Key));
+    }
+
+    [Fact]
     public void EveryLesson_IsInTheCurriculum()
     {
         Assert.NotEmpty(StudyLessons.All);
@@ -195,7 +202,57 @@ public sealed class StudyLessonsTests
     public void NextAfter_SkipsLessonsWithoutContent()
     {
         Assert.Equal("Rook", StudyLessons.NextAfter("Board")?.Key);
-        Assert.Null(StudyLessons.NextAfter("RookMate"));   // հաջորդ բաժնի դասերը դեռ բովանդակություն չունեն
+        Assert.Equal("Fork", StudyLessons.NextAfter("RookMate")?.Key);   // Սկզբնախաղերը և Միջնախաղը դեռ բովանդակություն չունեն
+        Assert.Null(StudyLessons.NextAfter("DoubleCheck"));               // բարդ մարտավարությունը նույնպես
+    }
+
+    // Մարտավարության «արա քայլը» առաջադրանքներում (Exact) ընդունվում է միայն լուծման քայլը, դրա համար
+    // նույն գաղափարով այլ քայլ չպետք է լինի (այլապես խաղացողը կլսեր «սխալ է» ճիշտ գաղափարի համար)։
+    // Ստուգում ենք. լուծման շախը միակ անվտանգ շախն է (խաղաքարին չեն կարող վերցնել), որից հետո
+    // քայլած խաղաքարը հարձակվում է թիրախի վրա (շամփուրում՝ արքայի «միջով»)։
+    [Theory]
+    [InlineData("Fork", 1, "e7", "c6")]
+    [InlineData("Fork", 3, "d5", "a8")]
+    [InlineData("Skewer", 1, "a6", "g6")]
+    [InlineData("Skewer", 2, "e4", "a8")]
+    [InlineData("Discovered", 3, "c4", "b6")]
+    public void TacticCheck_IsTheOnlySafeCheckThatAttacksTheTarget(string key, int stepIndex, string checkSquare, string target)
+    {
+        LessonStep step = StudyLessons.Find(key)!.Steps[stepIndex];
+        FenPosition position = step.StartPosition();
+        PieceColor player = position.ActiveTurn;
+        PieceColor opponent = ChessRules.Opposite(player);
+
+        var winning = new List<PiecePosition>();
+        foreach ((PiecePosition from, PiecePosition to) in OwnMoves(new LessonMoveSession(step)))
+        {
+            if (!LessonMoves.TryPlay(position.Board, new MoveInfo(from, to), null, out ChessBoard after))
+                continue;
+
+            PiecePosition king = ChessBoard.GetKingPosition(after, opponent)!;
+            if (!ChessRules.IsChecked(after, king, opponent) || ChessRules.IsSquareAttacked(after, to, opponent))
+                continue;
+
+            var xray = (ChessBoard)after.Clone();
+            xray[king.Row, king.Col] = null;
+            if (ChessRules.MoveValidation(xray, to, Square(target), player))
+                winning.Add(to);
+        }
+
+        Assert.Equal([Square(checkSquare)], winning);
+    }
+
+    [Fact]
+    public void DoubleCheckMate_HasOneMatingMove()
+    {
+        LessonStep step = StudyLessons.Find("DoubleCheck")!.Steps[3];
+        var session = new LessonMoveSession(step);
+
+        var mates = OwnMoves(session)
+            .Where(move => new LessonMoveSession(step).TryMove(move.From, move.To).Status == LessonMoveStatus.Completed)
+            .ToList();
+
+        Assert.Equal([(Square("e4"), Square("g6"))], mates);
     }
 
     // ---------------------------------------------------------------
