@@ -1,7 +1,10 @@
 # Տիգրան պապ — ձեռքերը խաչած (Grandpa Tigran, arms crossed)
 
-The study-tab guide character, waist-up, arms crossed ("waiting for your move").
-Approved in the Chess Universe design canvas.
+The guide character of the app, waist-up, arms crossed. Approved in the Chess Universe design canvas.
+
+**This is the one and only picture of Grandpa Tigran.** Use it everywhere he appears in the app
+(Study tab, lesson pages, hints, praise, greetings, waiting for a move, and any future screen) for every state;
+there are no other poses for now. Only his speech-bubble text changes from place to place.
 
 | File | What it is |
 | --- | --- |
